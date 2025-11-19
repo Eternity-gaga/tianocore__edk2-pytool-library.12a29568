@@ -133,9 +133,7 @@ class DscTranslator:
         depth += 4
         lines.append(f"{org_depth_pad}{comp.inf} {{")
         if len(comp.pcds) > 0:
-            for section, pcds in comp.pcds.items():
-                lines.append(f"{depth_pad}<{section}>")
-                lines += cls._GetDscLinesFromDscObj(pcds, depth)
+            pass
         if len(comp.library_classes) > 0:
             lines.append(f"{depth_pad}<LibraryClasses>")
             lines += cls._GetDscLinesFromDscObj(comp.library_classes, depth)
