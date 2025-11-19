@@ -36,7 +36,6 @@ class IVRS_TABLE(object):
         # Start from the end of ACPI header, but store the parsed length for verification
         t_length = self.acpi_header.Length
         self.acpi_header.Length = IVRS_TABLE.ACPI_TABLE_HEADER.struct_format_size
-        t_data = data[IVRS_TABLE.ACPI_TABLE_HEADER.struct_format_size :]
 
         # sanity check on incoming data
         Checksum8 = IVRS_TABLE.validateChecksum8(data)
@@ -47,8 +46,6 @@ class IVRS_TABLE(object):
             )
 
         while len(t_data) > 0:
-            # Get type and length of remapping struct
-            remapping_header = self.REMAPPING_STRUCT_HEADER(t_data)
 
             # Parse remapping struct
             if (
@@ -56,7 +53,6 @@ class IVRS_TABLE(object):
                 or (remapping_header.Type == IVRS_TABLE.IVHD_STRUCT.IVHD_TYPE.TYPE_11H)
                 or (remapping_header.Type == IVRS_TABLE.IVHD_STRUCT.IVHD_TYPE.TYPE_40H)
             ):
-                remapping_header = self.IVHD_STRUCT(t_data)
                 self.addIVHDEntry(remapping_header)
             elif (
                 (remapping_header.Type == IVRS_TABLE.IVMD_STRUCT.IVMD_TYPE.TYPE_20H)
