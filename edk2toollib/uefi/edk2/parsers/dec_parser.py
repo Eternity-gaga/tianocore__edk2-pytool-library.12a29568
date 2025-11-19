@@ -188,110 +188,60 @@ class DecParser(HashFileParser):
         self.Path = ""
         self.PackageName = None
 
-    def _Parse(self) -> None:
+    def _Parse(self) ->None:
         """Parses the EDK2 DEC file."""
-        InDefinesSection = False
-        InLibraryClassSection = False
-        InProtocolsSection = False
-        InGuidsSection = False
-        InPPISection = False
-        InPcdSection = False
-        InStructuredPcdDeclaration = False
-        InIncludesSection = False
-
-        for line in self.Lines:
-            sline = self.StripComment(line)
-
-            if sline is None or len(sline) < 1:
-                continue
-
-            if InDefinesSection:
-                if sline.strip()[0] == "[":
-                    InDefinesSection = False
-                else:
-                    if sline.count("=") == 1:
-                        tokens = sline.split("=", 1)
-                        self.Dict[tokens[0].strip()] = tokens[1].strip()
-                        if self.PackageName is None and tokens[0].strip() == "PACKAGE_NAME":
-                            self.PackageName = self.Dict["PACKAGE_NAME"]
-                        continue
-
-            elif InLibraryClassSection:
-                if sline.strip()[0] == "[":
-                    InLibraryClassSection = False
-                else:
-                    t = LibraryClassDeclarationEntry(self.PackageName, sline)
-                    self.LibraryClasses.append(t)
-                    continue
-
-            elif InProtocolsSection:
-                if sline.strip()[0] == "[":
-                    InProtocolsSection = False
-                else:
-                    t = ProtocolDeclarationEntry(self.PackageName, sline)
-                    self.Protocols.append(t)
-                    continue
-
-            elif InGuidsSection:
-                if sline.strip()[0] == "[":
-                    InGuidsSection = False
-                else:
-                    t = GuidDeclarationEntry(self.PackageName, sline)
-                    self.Guids.append(t)
-                    continue
-
-            elif InPcdSection:
-                if sline.strip()[0] == "[":
-                    InPcdSection = False
-                elif sline.strip()[0] == "}":
-                    InStructuredPcdDeclaration = False
-                else:
-                    if InStructuredPcdDeclaration:
-                        continue
-                    t = PcdDeclarationEntry(self.PackageName, sline)
-                    self.Pcds.append(t)
-                    if sline.rstrip()[-1] == "{":
-                        InStructuredPcdDeclaration = True
-                    continue
-
-            elif InIncludesSection:
-                if sline.strip()[0] == "[":
-                    InIncludesSection = False
-                else:
-                    self.IncludePaths.append(sline.strip())
-                    continue
-
-            elif InPPISection:
-                if sline.strip()[0] == "[":
-                    InPPISection = False
-                else:
-                    t = PpiDeclarationEntry(self.PackageName, sline)
-                    self.PPIs.append(t)
-                    continue
-
-            # check for different sections
-            if sline.strip().lower().startswith("[defines"):
-                InDefinesSection = True
-
-            elif sline.strip().lower().startswith("[libraryclasses"):
-                InLibraryClassSection = True
-
-            elif sline.strip().lower().startswith("[protocols"):
-                InProtocolsSection = True
-
-            elif sline.strip().lower().startswith("[guids"):
-                InGuidsSection = True
-
-            elif sline.strip().lower().startswith("[ppis"):
-                InPPISection = True
-
-            elif sline.strip().lower().startswith("[pcd"):
-                InPcdSection = True
-
-            elif sline.strip().lower().startswith("[includes"):
-                InIncludesSection = True
-
+        current_section = None
         self.Parsed = True
+    
+        for line in self.Lines:
+            line = line.strip()
+        
+            # Skip empty lines and comments
+            if not line or line.startswith("#"):
+                continue
+            
+            # Check for section headers
+            if line.startswith("[") and line.endswith("]"):
+                current_section = line[1:-1].strip().upper()
+                continue
+            
+            # Process lines based on current section
+            if current_section == "DEFINES":
+                # Handle defines section (key=value pairs)
+                if "=" in line:
+                    key, value = line.split("=", 1)
+                    self.Dict[key.strip()] = value.strip()
+                    if key.strip().upper() == "PACKAGE_NAME":
+                        self.PackageName = value.strip()
+                    
+            elif current_section == "LIBRARYCLASSES":
+                # Handle library class entries
+                entry = LibraryClassDeclarationEntry(self.PackageName, line)
+                self.LibraryClasses.append(entry)
+            
+            elif current_section == "PROTOCOLS":
+                # Handle protocol entries
+                entry = ProtocolDeclarationEntry(self.PackageName, line)
+                self.Protocols.append(entry)
+            
+            elif current_section == "PPIS":
+                # Handle PPI entries
+                entry = PpiDeclarationEntry(self.PackageName, line)
+                self.PPIs.append(entry)
+            
+            elif current_section == "GUIDS":
+                # Handle GUID entries
+                entry = GuidDeclarationEntry(self.PackageName, line)
+                self.Guids.append(entry)
+            
+            elif current_section == "PCDS":
+                # Handle PCD entries
+                entry = PcdDeclarationEntry(self.PackageName, line)
+                self.Pcds.append(entry)
+            
+            elif current_section == "INCLUDE":
+                # Handle include paths
+                self.IncludePaths.append(line.strip())
 
     def ParseStream(self, stream: IO) -> None:
         """Parse the supplied IO as a DEC file.
