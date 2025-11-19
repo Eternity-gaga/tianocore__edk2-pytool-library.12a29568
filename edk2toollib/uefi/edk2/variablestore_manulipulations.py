@@ -108,10 +108,6 @@ class VariableStore(object):
         # Add the terminating var header.
         dummy_var = self.get_new_var_class()
         var_size += dummy_var.StructSize
-        if var_size > self.var_store_header.Size:
-            raise Exception(
-                "Total variable size %d is too large to fit in VarStore %d!" % (var_size, self.var_store_header.Size)
-            )
 
         # Now, we just have to serialize each variable in turn and write them to the mmap buffer.
         var_offset = self.store_base + self.fv_header.HeaderLength + self.var_store_header.StructSize
