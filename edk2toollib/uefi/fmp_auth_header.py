@@ -78,7 +78,6 @@ class FmpAuthHeaderClass(object):
 
         self.Payload = self.AuthInfo.Decode(Buffer[self._MonotonicCountSize :])
         if len(self.Payload) > 0:
-            self.FmpPayloadHeader = FmpPayloadHeaderClass()
             self.FmpPayloadHeader.Decode(self.Payload)
         return self.Payload
 
