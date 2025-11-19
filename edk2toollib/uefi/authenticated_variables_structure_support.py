@@ -890,6 +890,42 @@ class EfiSignatureDatabase(CommonUefiStructure):
     Useful for parsing and building the contents of the Secure Boot variables
     """
 
+    def print(self, compact: bool = False, outfs: IO = sys.stdout) -> None:
+        """Prints to the console."""
+        for Esl in self.esl_list:
+            Esl.print(compact=compact, outfs=outfs)
+
+    def Write(self, fs: BinaryIO) -> None:
+        """Serializes the object and writes it to a filestream.
+
+        Raises:
+            (Exception): Invalid filestream
+        """
+        warn("Write() is deprecated, use write() instead.", DeprecationWarning, 2)
+        self.write(fs)
+
+    @property
+    def EslList(self) -> List[EfiSignatureList]:
+        """Returns the EFI Signature List."""
+        warn("EslList is deprecated. Use esl_list instead.", DeprecationWarning, 2)
+        return self.esl_list
+
+    def get_canonical(self) -> "EfiSignatureDatabase":
+        """Return a canonicalized EfiSignatureDatabase, see GetCanonicalAndDupes() for more details."""
+        canonical, _ = self.get_canonical_and_dupes()
+        return canonical
+
+    @EslList.setter
+    def EslList(self, value: List[EfiSignatureList]) -> None:
+        """Sets the EFI Signature List."""
+        warn("EslList is deprecated. Use esl_list instead.", DeprecationWarning, 2)
+        self.esl_list = value
+
+    def GetBytes(self) -> bytes:
+        """Return bytes array produced by Write()."""
+        warn("GetBytes() is deprecated, use encode() instead.")
+        return self.encode()
+
     def __init__(self, filestream: BinaryIO = None, esl_list: List[EfiSignatureList] = None) -> "EfiSignatureDatabase":
         """Inits an Efi Signature Database object.
 
@@ -903,39 +939,21 @@ class EfiSignatureDatabase(CommonUefiStructure):
         else:
             self.esl_list = [] if esl_list is None else esl_list
 
-    @property
-    def EslList(self) -> List[EfiSignatureList]:
-        """Returns the EFI Signature List."""
-        warn("EslList is deprecated. Use esl_list instead.", DeprecationWarning, 2)
-        return self.esl_list
+    def GetCanonicalAndDupes(self) -> tuple["EfiSignatureDatabase", "EfiSignatureDatabase"]:
+        """Compute and return a tuple containing both a canonicalized database & a database of duplicates.
 
-    @EslList.setter
-    def EslList(self, value: List[EfiSignatureList]) -> None:
-        """Sets the EFI Signature List."""
-        warn("EslList is deprecated. Use esl_list instead.", DeprecationWarning, 2)
-        self.esl_list = value
+        Returns:
+            (Tuple[EfiSignatureDatabase, EfiSignatureDatabase]): (canonical, duplicates)
 
-    def decode(self, fs: BinaryIO, decodesize: int = -1) -> None:
-        """Decodes a filestream and generates the structure.
-
-        Args:
-            fs (BinaryIO): filestream to load from
-            decodesize (int, optional): Size to decode (UNUSED)
-
-        Raises:
-            (Exception): Invalid filestream
-            (Exception): Invalid filestream size
+        !!! note
+        canonical is an EfiSignatureDatabase where EfiSignatureLists are merged (where possible),
+            deduplicated, & sorted, and the EfiSignatureData elements are also deduplicated & sorted
+        duplicates is an EfiSignatureDatabase with EfiSignatureLists containing any duplicated
+            EfiSignatureData entries (only the data contents are checked for effective equality,
+            signature owner is ignored)
         """
-        if fs is None:
-            raise Exception("Invalid File Stream")
-        self.esl_list = []
-        begin = fs.tell()
-        fs.seek(0, io.SEEK_END)
-        end = fs.tell()  # end is offset after last byte
-        fs.seek(begin)
-        while fs.tell() != end:
-            Esl = EfiSignatureList(fs)
-            self.esl_list.append(Esl)
+        warn("GetCanonicalAndDupes() is deprecated. Use get_canonical_and_dupes() instead.", DeprecationWarning, 2)
+        return self.get_canonical_and_dupes()
 
     def PopulateFromFileStream(self, fs: BinaryIO) -> None:
         """Decodes a filestream and generates the structure.
@@ -948,47 +966,6 @@ class EfiSignatureDatabase(CommonUefiStructure):
             (Exception): Invalid filestream size
         """
         return self.decode(fs)
-
-    def print(self, compact: bool = False, outfs: IO = sys.stdout) -> None:
-        """Prints to the console."""
-        for Esl in self.esl_list:
-            Esl.print(compact=compact, outfs=outfs)
-
-    def Print(self, compact: bool = False, outfs: IO = sys.stdout) -> None:
-        """Prints to the console."""
-        warn("Print() is deprecated, use print() instead.", DeprecationWarning, 2)
-        self.print(compact=compact, outfs=outfs)
-
-    def Write(self, fs: BinaryIO) -> None:
-        """Serializes the object and writes it to a filestream.
-
-        Raises:
-            (Exception): Invalid filestream
-        """
-        warn("Write() is deprecated, use write() instead.", DeprecationWarning, 2)
-        self.write(fs)
-
-    def write(self, fs: BinaryIO) -> None:
-        """Serializes the object and writes it to a filestream.
-
-        Raises:
-            (Exception): Invalid filestream
-        """
-        if fs is None:
-            raise Exception("Invalid File Output Stream")
-        for Esl in self.esl_list:
-            Esl.write(fs)
-
-    def GetBytes(self) -> bytes:
-        """Return bytes array produced by Write()."""
-        warn("GetBytes() is deprecated, use encode() instead.")
-        return self.encode()
-
-    def encode(self) -> bytes:
-        """Return bytes array produced by Write()."""
-        with io.BytesIO() as fs:
-            self.write(fs)
-            return fs.getvalue()
 
     def get_canonical_and_dupes(self) -> tuple["EfiSignatureDatabase", "EfiSignatureDatabase"]:
         """Compute and return a tuple containing both a canonicalized database & a database of duplicates.
@@ -1049,41 +1026,64 @@ class EfiSignatureDatabase(CommonUefiStructure):
 
         return (canonicalDb, duplicatesDb)
 
-    def GetCanonicalAndDupes(self) -> tuple["EfiSignatureDatabase", "EfiSignatureDatabase"]:
-        """Compute and return a tuple containing both a canonicalized database & a database of duplicates.
+    def Print(self, compact: bool = False, outfs: IO = sys.stdout) -> None:
+        """Prints to the console."""
+        warn("Print() is deprecated, use print() instead.", DeprecationWarning, 2)
+        self.print(compact=compact, outfs=outfs)
 
-        Returns:
-            (Tuple[EfiSignatureDatabase, EfiSignatureDatabase]): (canonical, duplicates)
+    def decode(self, fs: BinaryIO, decodesize: int = -1) -> None:
+        """Decodes a filestream and generates the structure.
 
-        !!! note
-        canonical is an EfiSignatureDatabase where EfiSignatureLists are merged (where possible),
-            deduplicated, & sorted, and the EfiSignatureData elements are also deduplicated & sorted
-        duplicates is an EfiSignatureDatabase with EfiSignatureLists containing any duplicated
-            EfiSignatureData entries (only the data contents are checked for effective equality,
-            signature owner is ignored)
+        Args:
+            fs (BinaryIO): filestream to load from
+            decodesize (int, optional): Size to decode (UNUSED)
+
+        Raises:
+            (Exception): Invalid filestream
+            (Exception): Invalid filestream size
         """
-        warn("GetCanonicalAndDupes() is deprecated. Use get_canonical_and_dupes() instead.", DeprecationWarning, 2)
-        return self.get_canonical_and_dupes()
-
-    def get_canonical(self) -> "EfiSignatureDatabase":
-        """Return a canonicalized EfiSignatureDatabase, see GetCanonicalAndDupes() for more details."""
-        canonical, _ = self.get_canonical_and_dupes()
-        return canonical
+        if fs is None:
+            raise Exception("Invalid File Stream")
+        self.esl_list = []
+        begin = fs.tell()
+        fs.seek(0, io.SEEK_END)
+        end = fs.tell()  # end is offset after last byte
+        fs.seek(begin)
+        while fs.tell() != end:
+            Esl = EfiSignatureList(fs)
+            self.esl_list.append(Esl)
 
     def GetCanonical(self) -> "EfiSignatureDatabase":
         """Return a canonicalized EfiSignatureDatabase, see GetCanonicalAndDupes() for more details."""
         warn("GetCanonical() is deprecated. Use get_canonical() instead.", DeprecationWarning, 2)
         return self.get_canonical()
 
+    def GetDuplicates(self) -> "EfiSignatureDatabase":
+        """Return an EfiSignatureDatabase of duplicates, see GetCanonicalAndDupes() for more details."""
+        warn("GetDuplicates() is deprecated. Use get_duplicates() instead.", DeprecationWarning, 2)
+        return self.get_duplicates()
+
     def get_duplicates(self) -> "EfiSignatureDatabase":
         """Return an EfiSignatureDatabase of duplicates, see GetCanonicalAndDupes() for more details."""
         _, dupes = self.get_canonical_and_dupes()
         return dupes
 
-    def GetDuplicates(self) -> "EfiSignatureDatabase":
-        """Return an EfiSignatureDatabase of duplicates, see GetCanonicalAndDupes() for more details."""
-        warn("GetDuplicates() is deprecated. Use get_duplicates() instead.", DeprecationWarning, 2)
-        return self.get_duplicates()
+    def encode(self) -> bytes:
+        """Return bytes array produced by Write()."""
+        with io.BytesIO() as fs:
+            self.write(fs)
+            return fs.getvalue()
+
+    def write(self, fs: BinaryIO) -> None:
+        """Serializes the object and writes it to a filestream.
+
+        Raises:
+            (Exception): Invalid filestream
+        """
+        if fs is None:
+            raise Exception("Invalid File Output Stream")
+        for Esl in self.esl_list:
+            Esl.write(fs)
 
 
 class EfiTime(CommonUefiStructure):
