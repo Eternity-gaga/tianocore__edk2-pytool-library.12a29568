@@ -399,15 +399,16 @@ class PolicyString:
         """
         print("%s%s%s" % (prefix, "String:  ", self.String))
 
-    def Serialize(self, valueOut: bytearray) -> None:
+    def Serialize(self, valueOut: bytearray) ->None:
         """Serialize the Policy String.
 
         Args:
             valueOut (bytearray): serialized object
         """
-        b = str.encode(self.String, encoding="utf_16_le")
-        size = struct.pack(self.StringLengthFormat, len(b))
-        valueOut += size + b
+        encoded_string = self.String.encode('utf-16le')
+        string_length = len(encoded_string)
+        valueOut += struct.pack(self.StringLengthFormat, string_length)
+        valueOut += encoded_string
 
 
 class PolicyValue:
