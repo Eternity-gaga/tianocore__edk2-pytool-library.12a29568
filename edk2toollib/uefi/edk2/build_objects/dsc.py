@@ -737,7 +737,6 @@ class build_option:
 
     def __repr__(self, include_data: bool = True) -> str:
         """A string representation of the object."""
-        rep = "" if self.family is None else f"{self.family}:"
         rep += "_".join((self.target, self.tagname, self.arch, self.tool_code, self.attribute))
         if include_data:
             rep += f"= {self.data}"
