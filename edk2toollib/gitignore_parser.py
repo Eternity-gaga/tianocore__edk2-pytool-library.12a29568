@@ -166,7 +166,7 @@ IGNORE_RULE_FIELDS = [
 ]
 
 
-class IgnoreRule(collections.namedtuple("IgnoreRule_", IGNORE_RULE_FIELDS)):
+class IgnoreRule():
     """Class representing a single rule parsed from a .ignore file."""
 
     def __str__(self) -> str:
