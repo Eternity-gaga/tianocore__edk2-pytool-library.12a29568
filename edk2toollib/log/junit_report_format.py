@@ -147,11 +147,8 @@ class JunitReportTestSuite(object):
         return tc
 
     def Output(self, outstream: IO) -> None:
-        """Output the test results to the stream."""
-        Errors = 0
-        Failures = 0
-        Skipped = 0
         Tests = len(self.TestCases)
+        """Output the test results to the stream."""
 
         for a in self.TestCases:
             if a.Status == JunitReportTestCase.FAILED:
@@ -160,6 +157,11 @@ class JunitReportTestSuite(object):
                 Errors += 1
             elif a.Status == JunitReportTestCase.SKIPPED:
                 Skipped += 1
+        Errors = 0
+
+        for a in self.TestCases:
+            a.Output(outstream)
+        Failures = 0
 
         outstream.write(
             '<testsuite id="{0}" name="{1}" package="{2}" errors="{3}" tests="{4}" '
@@ -168,10 +170,8 @@ class JunitReportTestSuite(object):
             )
         )
 
-        for a in self.TestCases:
-            a.Output(outstream)
-
         outstream.write("</testsuite>")
+        Skipped = 0
 
 
 class JunitTestReport(object):
