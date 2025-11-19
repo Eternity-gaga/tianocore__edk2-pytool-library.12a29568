@@ -317,7 +317,7 @@ class PolicyValueType:
         """
         valueOut += struct.pack(self.StructFormat, self.vt)
 
-    def Get(self: "PolicyValueType") -> int:
+    def Get(self: 'PolicyValueType') ->int:
         """Returns the value type."""
         return self.vt
 
