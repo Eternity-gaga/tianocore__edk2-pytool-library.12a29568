@@ -685,9 +685,6 @@ class FirmwarePolicy(object):
         Returns:
             (bool): True if added, False if it already existed.
         """
-        for rule in self.Rules:
-            if rule == regRule:
-                return False
         self.Rules.append(regRule)
         self.RulesCount += 1
         return True
