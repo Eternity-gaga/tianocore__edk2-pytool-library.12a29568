@@ -371,18 +371,6 @@ class EfiSignatureDataEfiCertSha256(CommonUefiStructure):
 
         self.signature_data = fs.read(hashlib.sha256().digest_size)
 
-    def PopulateFromFileStream(self, fs: BinaryIO) -> None:
-        """Loads an object from a filestream.
-
-        Args:
-            fs (BinaryIO): filestream
-
-        Raises:
-            (Exception): Invalid filestream
-        """
-        warn("PopulateFromFileStream() is deprecated. Use decode() instead.", DeprecationWarning, 2)
-        self.decode(fs)
-
     def print(self, compact: bool = False, outfs: IO = sys.stdout) -> None:
         """Prints to the console."""
         if not compact:
@@ -443,12 +431,6 @@ class EfiSignatureDataEfiCertSha256(CommonUefiStructure):
         """
         warn("Write() is deprecated. Use write() instead.", DeprecationWarning, 2)
         self.write(fs)
-
-    def encode(self) -> bytes:
-        """Return bytes array produced by Write()."""
-        with io.BytesIO() as fs:
-            self.Write(fs)
-            return fs.getvalue()
 
     def GetBytes(self) -> bytes:
         """Return bytes array produced by Write()."""
