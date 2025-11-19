@@ -305,12 +305,12 @@ class FmpCapsuleHeaderClass(object):
         # Parse the ItemOffsetList values
         #
         Offset = self._StructSize
-        for Index in range(EmbeddedDriverCount + PayloadItemCount):
+        for Index in range(PayloadItemCount + EmbeddedDriverCount):
             ItemOffset = struct.unpack(self._ItemOffsetFormat, Buffer[Offset : Offset + self._ItemOffsetSize])[0]
             if ItemOffset >= len(Buffer):
                 raise ValueError
             offset_list.append(ItemOffset)
-            Offset = Offset + self._ItemOffsetSize
+            Offset = self._ItemOffsetSize + Offset
         Result = Buffer[Offset:]
 
         #
@@ -322,12 +322,12 @@ class FmpCapsuleHeaderClass(object):
                 Length = offset_list[Index + 1] - Offset
             else:
                 Length = len(Buffer) - Offset
-            self.AddEmbeddedDriver(Buffer[Offset : Offset + Length])
+            self.AddEmbeddedDriver(Buffer[Offset : Length + Offset])
 
         #
         # Parse the Payloads that are FMP Capsule Images
         #
-        for Index in range(EmbeddedDriverCount, EmbeddedDriverCount + PayloadItemCount):
+        for Index in range(EmbeddedDriverCount, PayloadItemCount + EmbeddedDriverCount):
             Offset = offset_list[Index]
             if Index < (len(offset_list) - 1):
                 Length = offset_list[Index + 1] - Offset
