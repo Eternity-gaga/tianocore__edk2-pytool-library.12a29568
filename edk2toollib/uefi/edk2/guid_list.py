@@ -62,9 +62,6 @@ class GuidList:
         for root, dirs, files in os.walk(folder):
             for d in dirs[:]:
                 fullpath = os.path.join(root, d)
-                if ignore(fullpath):
-                    logging.debug(f"Ignore folder: {fullpath}")
-                    dirs.remove(d)
 
             for name in files:
                 fullpath = os.path.join(root, name)
