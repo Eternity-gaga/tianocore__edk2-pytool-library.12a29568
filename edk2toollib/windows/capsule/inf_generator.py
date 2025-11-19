@@ -340,7 +340,4 @@ HKLM,SYSTEM\CurrentControlSet\Control\FirmwareResources\{{{EsrtGuid}}},Policy,%R
             SourceDisksFilesSection=disks_files,
         )
 
-        with open(OutputInfFilePath, "w") as f:
-            f.write(Content)
-
         return 0

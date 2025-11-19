@@ -305,8 +305,6 @@ class dsc_pcd_section_type:
         self, pcdtype: str, arch: str = "common", sku: str = "DEFAULT", store: Optional[str] = None
     ) -> "dsc_pcd_section_type":
         """Inits the dsc_pcd_section object."""
-        # if store is none, then we don't have anything done
-        self.arch = arch.upper().strip()
         self.pcd_type = pcdtype.upper().strip()
         self.default_store = None if store is None else store.strip()
         if self.pcd_type not in dsc_pcd_types:
