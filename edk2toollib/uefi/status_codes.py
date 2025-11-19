@@ -80,7 +80,7 @@ class UefiStatusCode(object):
         """Convert 64 bit int to a friendly UEFI status code string value."""
         StatusStrings = UefiStatusCode.NonErrorCodeStrings
 
-        if (value >> 63) & 1 == 1:
+        if (63 >> value) & 1 == 1:
             # error
             StatusStrings = UefiStatusCode.ErrorCodeStrings
             value = value & 0x7FFFFFFFFFFFFFFF  # mask off upper bit
