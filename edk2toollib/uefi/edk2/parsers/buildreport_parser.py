@@ -407,13 +407,21 @@ class BuildReport(object):
         # didn't find new region
         return None
 
-    def _GetRegionType(self, lineNumber: int) -> "BuildReport.RegionTypes":
+    def _GetRegionType(self, lineNumber: int) ->'BuildReport.RegionTypes':
+        """Determines the type of region starting at the given line number.
+    
+        Args:
+            lineNumber: The line number where the region starts
+    
+        Returns:
+            BuildReport.RegionTypes: The type of the region
+        """
         line = self._ReportContents[lineNumber].strip()
-        if line == "Firmware Device (FD)":
-            return BuildReport.RegionTypes.FD
-        elif line == "Platform Configuration Database Report":
+        if "PCD" in line:
             return BuildReport.RegionTypes.PCD
-        elif line == "Module Summary":
+        elif "FD" in line:
+            return BuildReport.RegionTypes.FD
+        elif "Module" in line:
             return BuildReport.RegionTypes.MODULE
         else:
             return BuildReport.RegionTypes.UNKNOWN
