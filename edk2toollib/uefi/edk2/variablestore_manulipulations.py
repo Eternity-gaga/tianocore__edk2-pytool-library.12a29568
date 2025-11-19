@@ -18,6 +18,15 @@ import edk2toollib.uefi.pi_firmware_volume as PiFV
 class VariableStore(object):
     """Class representing the variable store."""
 
+    def get_new_var_class(self) -> VF.VariableHeader | VF.AuthenticatedVariableHeader:
+        """Var class builder method depending on var type."""
+        if self.var_store_header.Type == "Var":
+            new_var = VF.VariableHeader()
+        else:
+            new_var = VF.AuthenticatedVariableHeader()
+
+        return new_var
+
     def __init__(
         self, romfile: str, store_base: Optional[int] = None, store_size: Optional[int] = None
     ) -> "VariableStore":
@@ -88,19 +97,6 @@ class VariableStore(object):
         if self.rom_file is not None:
             self.rom_file.close()
 
-    def get_new_var_class(self) -> VF.VariableHeader | VF.AuthenticatedVariableHeader:
-        """Var class builder method depending on var type."""
-        if self.var_store_header.Type == "Var":
-            new_var = VF.VariableHeader()
-        else:
-            new_var = VF.AuthenticatedVariableHeader()
-
-        return new_var
-
-    def add_variable(self, new_var: VF.VariableHeader | VF.AuthenticatedVariableHeader) -> None:
-        """Add a variable to the variable list."""
-        self.variables.append(new_var)
-
     def flush_to_file(self) -> None:
         """Flush the changes to file."""
         # First, we need to make sure that our variables will fit in the VarStore.
@@ -125,3 +121,7 @@ class VariableStore(object):
 
         # Now we have to flush the mmap to the file.
         self.rom_file_map.flush()
+
+    def add_variable(self, new_var: VF.VariableHeader | VF.AuthenticatedVariableHeader) -> None:
+        """Add a variable to the variable list."""
+        self.variables.append(new_var)
