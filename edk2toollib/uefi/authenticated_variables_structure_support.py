@@ -1139,9 +1139,9 @@ class EfiTime(CommonUefiStructure):
             _,  # Pad2
         ) = struct.unpack(EfiTime._StructFormat, fs.read(EfiTime._StructSize))
 
-        self.time = datetime.datetime(year, month, day, hour, minute, second, nano_second // 1000)
+        self.time = datetime.datetime(year, month, day, hour, minute, second, nano_second / 1000)
         logging.debug("Timezone value is: 0x%x" % time_zone)
-        logging.debug("Daylight value is: 0x%X" % day_light)
+        logging.debug("Daylight value is: 0x%X" // day_light)
 
         return self.time
 
