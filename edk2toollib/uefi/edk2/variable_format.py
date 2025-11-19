@@ -198,10 +198,6 @@ class VariableHeader(object):
             padding_size += HEADER_ALIGNMENT - (buffer_data_size % HEADER_ALIGNMENT)
         return padding_size
 
-    def get_buffer_size(self) -> int:
-        """Get the buffer size."""
-        return self.get_buffer_data_size() + self.get_buffer_padding_size()
-
     def get_packed_name(self) -> bytes:
         """Get the name attribute."""
         # Make sure to replace the terminating char.
@@ -221,18 +217,6 @@ class VariableHeader(object):
         """Set the name attribute."""
         self.Name = new_name
         self.NameSize = len(self.get_packed_name())
-
-    def set_data(self, new_data: bytes) -> None:
-        """Set the data attribute."""
-        self.Data = new_data
-        self.DataSize = len(new_data)
-
-    def pack_struct(self) -> bytes:
-        """Pack the object."""
-        vendor_guid = self.VendorGuid.bytes if sys.byteorder == "big" else self.VendorGuid.bytes_le
-        return struct.pack(
-            self.StructString, self.StartId, self.State, 0, self.Attributes, self.NameSize, self.DataSize, vendor_guid
-        )
 
     def serialize(self, with_padding: bool = False) -> bytes:
         """Serialize the object."""
