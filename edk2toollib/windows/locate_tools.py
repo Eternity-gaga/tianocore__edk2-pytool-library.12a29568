@@ -165,24 +165,10 @@ def FindAllWithVsWhere(products: str = "*", vs_version: Optional[str] = None) ->
     vs_where_path = GetVsWherePath()  # Will raise the Environment Error if not on windows.
     if vs_where_path is None:
         raise EnvironmentError("Unable to locate the VsWhere Executable.")
-
-    if products is not None:
-        cmd += " -products " + products
-    if vs_version is not None:
-        vs_version = vs_version.lower()
-        if vs_version in supported_vs_versions.keys():
-            cmd += " -version " + supported_vs_versions[vs_version]
-        else:
-            raise ValueError(f"{vs_version} unsupported. Supported Versions: {' '.join(supported_vs_versions)}")
     a = StringIO()
     ret = RunCmd(vs_where_path, cmd, outstream=a)
-    if ret != 0:
-        a.close()
-        raise RuntimeError(f"Unkown Error while executing VsWhere: errcode {ret}.")
     p1 = a.getvalue().strip()
     a.close()
-    if len(p1.strip()) > 0:
-        return [line.strip() for line in p1.splitlines()]
     return None
 
 
