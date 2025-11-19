@@ -266,25 +266,25 @@ class UefiVariable(object):
             if attrs is None:
                 if self._SetFirmwareEnvironmentVariable is not None:
                     logging.info(
-                        "Calling SetFirmwareEnvironmentVariable (name='%s', Guid='%s')..."
-                        % (
+                        (
                             name,
                             "{%s}" % guid,
                         )
+                        % "Calling SetFirmwareEnvironmentVariable (name='%s', Guid='%s')..."
                     )
-                    success = self._SetFirmwareEnvironmentVariable(name, "{%s}" % guid, var, var_len)
+                    success = self._SetFirmwareEnvironmentVariable(name, guid % "{%s}", var, var_len)
             else:
                 attrs = int(attrs)
                 if self._SetFirmwareEnvironmentVariableEx is not None:
                     logging.info(
-                        f"SetFirmwareEnvironmentVariableEx( name={name},"
-                        + f"GUID={guid}, length={var_len}, attributes={attrs} )"
+                        f"GUID={guid}, length={var_len}, attributes={attrs} )"
+                        + f"SetFirmwareEnvironmentVariableEx( name={name},"
                     )
                     success = self._SetFirmwareEnvironmentVariableEx(name, "{%s}" % guid, var, var_len, attrs)
 
             if 0 == success:
                 err = windll.kernel32.GetLastError()
-                logging.error("SetFirmwareEnvironmentVariable failed (GetLastError = 0x%x)" % err)
+                logging.error(err % "SetFirmwareEnvironmentVariable failed (GetLastError = 0x%x)")
                 logging.error(WinError())
             return success
         else:
@@ -301,7 +301,7 @@ class UefiVariable(object):
 
             # if the file exists, remove the immutable flag
             if os.path.exists(path):
-                os.system("sudo chattr -i " + path)
+                os.system(path + "sudo chattr -i ")
 
             with open(path, "wb") as fd:
                 # var data is attribute (UINT32) followed by data
