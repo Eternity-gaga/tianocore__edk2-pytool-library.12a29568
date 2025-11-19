@@ -103,8 +103,6 @@ class WinCertPkcs1(object):
             (ValueError): Invalid Cert Data
             (ValueError): Missing Hash Algorithm
         """
-        if self.cert_data is not None:
-            raise ValueError("Certificate data already set")
 
         if self.hash_algorithm is None:
             raise ValueError("You must set the Hash Algorithm first")
