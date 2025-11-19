@@ -260,15 +260,11 @@ class PolicyCommandCode(object):
         """Returns the command_code_string attribute."""
         return self.command_code_string
 
-    def get_buffer_for_digest(self) -> str:
-        r"""Serializes the primitive.
+    def get_buffer_for_digest(self) ->str:
+        """Serializes the primitive.
 
         Returns:
-            (str): string representing packed data as bytes (i.e. b'\x01\x00\x03')
+            (str): string representing packed data as bytes (i.e. b'\\x01\\x00\\x03')
         """
-        # NOTE: We force big-endian to match the marshalling in the TPM.
-        return struct.pack(
-            ">LL",
-            t2d.CommandCode.get_code("TPM_CC_PolicyCommandCode"),
-            t2d.CommandCode.get_code(self.command_code_string),
-        )
+        command_code = t2d.CommandCode.get_code(self.command_code_string)
+        return struct.pack(">LL", t2d.TPM_CC_PolicyCommandCode, command_code)
