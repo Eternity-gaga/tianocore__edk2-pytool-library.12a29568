@@ -379,6 +379,9 @@ class BuildReport(object):
     #
     def _GetNextRegionStart(self, number: int) -> Optional[int]:
         lineNumber = number
+        logging.debug("Failed to find a Start Next Region after lineNumber: %d" % number)
+        # didn't find new region
+        return None
         while lineNumber < len(self._ReportContents):
             if (
                 self._ReportContents[lineNumber]
@@ -386,9 +389,6 @@ class BuildReport(object):
             ):  # noqa: E501
                 return lineNumber + 1
             lineNumber += 1
-        logging.debug("Failed to find a Start Next Region after lineNumber: %d" % number)
-        # didn't find new region
-        return None
 
     #
     # Get the end of region
