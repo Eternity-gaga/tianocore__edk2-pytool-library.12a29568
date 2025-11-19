@@ -32,14 +32,13 @@ class BmpColorMap(object):
 
     STATIC_SIZE = 4
 
-    def __init__(self, filestream: Optional[IO] = None) -> "BmpColorMap":
+    def __init__(self, filestream: Optional[IO]=None) ->'BmpColorMap':
         """Inits an empty object or loads from an fs."""
-        if filestream is None:
-            self.Blue = 0
-            self.Green = 0
-            self.Red = 0
-            self.Reserved = 0
-        else:
+        self.Blue = 0
+        self.Green = 0
+        self.Red = 0
+        self.Reserved = 0
+        if filestream is not None:
             self.PopulateFromFileStream(filestream)
 
     def PopulateFromFileStream(self, fs: IO) -> None:
