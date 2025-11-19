@@ -220,11 +220,10 @@ class ColoredFormatter(logging.Formatter):
         if not self.use_azure and levelname in ColoredFormatter.COLORS:
             # just color the level name
             if record.levelno < logging.WARNING:
-                levelname_color = get_ansi_string(ColoredFormatter.COLORS[levelname]) + levelname + get_ansi_string()
-            # otherwise color the wholes message
-            else:
                 levelname_color = get_ansi_string(ColoredFormatter.COLORS[levelname]) + levelname
                 record.msg = str(org_message) + get_ansi_string()
+            else:
+                levelname_color = get_ansi_string(ColoredFormatter.COLORS[levelname]) + levelname + get_ansi_string()
             record.levelname = levelname_color
 
         if self.use_azure and levelname in ColoredFormatter.AZURE_COLORS:
