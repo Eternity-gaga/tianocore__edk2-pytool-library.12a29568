@@ -158,7 +158,7 @@ class BmpObject(object):
         else:
             return 0
 
-    def PopulateFromFileStream(self, fs: IO) -> None:
+    def PopulateFromFileStream(self, fs: IO) ->None:
         """Method to un-serialize from a filestream.
 
         Args:
@@ -171,78 +171,63 @@ class BmpObject(object):
             (Exception): Data remaining in buffer
         """
         if fs is None:
-            raise Exception("Invalid File stream")
+            raise Exception("Invalid filestream")
 
-        # only populate from file stream those parts that are complete in the file stream
+        # Check if we have enough data for the headers
         offset = fs.tell()
         fs.seek(0, 2)
         end = fs.tell()
         fs.seek(offset)
 
-        self.logger.debug("Bmp File size as determined by file is: 0x%X (%d)" % (end - offset, end - offset))
+        if (end - offset) < (BmpObject.STATIC_FILE_HEADER_SIZE + BmpObject.STATIC_IMAGE_HEADER_SIZE):
+            raise Exception("Invalid file stream size")
 
-        if (end - offset) < BmpObject.STATIC_FILE_HEADER_SIZE:  # size of the static file header data
-            raise Exception("Invalid file stream size.  %d < File Header Size" % (end - offset))
+        # Read BMP file header
+        self.CharB = fs.read(1).decode('ascii')
+        self.CharM = fs.read(1).decode('ascii')
+        self.Size = struct.unpack("<I", fs.read(4))[0]
+        self.Rsvd16_1 = struct.unpack("<H", fs.read(2))[0]
+        self.Rsvd16_2 = struct.unpack("<H", fs.read(2))[0]
+        self.ImageOffset = struct.unpack("<I", fs.read(4))[0]
 
-        # read the BMP File header
-        self.CharB = struct.unpack("=c", fs.read(1))[0]
-        self.CharM = struct.unpack("=c", fs.read(1))[0]
-        self.Size = struct.unpack("=I", fs.read(4))[0]
-        self.Rsvd16_1 = struct.unpack("=H", fs.read(2))[0]
-        self.Rsvd16_2 = struct.unpack("=H", fs.read(2))[0]
-        self.ImageOffset = struct.unpack("=I", fs.read(4))[0]
+        # Read BMP image header
+        self.HeaderSize = struct.unpack("<I", fs.read(4))[0]
+        self.PixelWidth = struct.unpack("<I", fs.read(4))[0]
+        self.PixelHeight = struct.unpack("<I", fs.read(4))[0]
+        self.Planes = struct.unpack("<H", fs.read(2))[0]
+        self.BitPerPixel = struct.unpack("<H", fs.read(2))[0]
+        self.CompressionType = struct.unpack("<I", fs.read(4))[0]
+        self.ImageSize = struct.unpack("<I", fs.read(4))[0]
+        self.XPixelsPerMeter = struct.unpack("<I", fs.read(4))[0]
+        self.YPixelsPerMeter = struct.unpack("<I", fs.read(4))[0]
+        self.NumberOfColors = struct.unpack("<I", fs.read(4))[0]
+        self.ImportantColors = struct.unpack("<I", fs.read(4))[0]
 
-        if (end - fs.tell()) < BmpObject.STATIC_IMAGE_HEADER_SIZE:
-            raise Exception("Invalid file stream size.  %d < Img Header Size" % (end - fs.tell()))
+        # Read color map if needed
+        expected_colors = self.ExpectedColorMapEntires()
+        if expected_colors > 0:
+            for _ in range(expected_colors):
+                color_map = BmpColorMap(fs)
+                self.ColorMapList.append(color_map)
 
-        # read the BMP Image Header
-        self.HeaderSize = struct.unpack("=I", fs.read(4))[0]
-        self.PixelWidth = struct.unpack("=I", fs.read(4))[0]
-        self.PixelHeight = struct.unpack("=I", fs.read(4))[0]
-        self.Planes = struct.unpack("=H", fs.read(2))[0]
-        self.BitPerPixel = struct.unpack("=H", fs.read(2))[0]
-        self.CompressionType = struct.unpack("=I", fs.read(4))[0]
-        self.ImageSize = struct.unpack("=I", fs.read(4))[0]
-        self.XPixelsPerMeter = struct.unpack("=I", fs.read(4))[0]
-        self.YPixelsPerMeter = struct.unpack("=I", fs.read(4))[0]
-        self.NumberOfColors = struct.unpack("=I", fs.read(4))[0]
-        self.ImportantColors = struct.unpack("=I", fs.read(4))[0]
-
-        if self.Size < self.HeaderSize:
-            raise Exception("Size can't be smaller than HeaderSize")
-
-        if (end - fs.tell()) < (self.Size - self.HeaderSize - BmpObject.STATIC_FILE_HEADER_SIZE):
-            raise Exception(
-                "Invalid file stream size (Size) 0x%X Less Than 0x%X"
-                % ((end - fs.tell()), (self.Size - self.HeaderSize - BmpObject.STATIC_FILE_HEADER_SIZE))
-            )
-
-        StartOfImageData = offset + self.ImageOffset
-        if fs.tell() < StartOfImageData:
-            # Handle any color maps
-            if self.ExpectedColorMapEntires() > 0:
-                ColorMapCount = self.ExpectedColorMapEntires()
-                if (self.NumberOfColors > 0) and (self.NumberOfColors != ColorMapCount):
-                    self.logger.info("Current Code has untested support for limited color map, Good Luck. ")
-                    self.logger.info("Expected Color Map Entries %d" % (ColorMapCount))
-                    self.logger.info("Actual Color Map Entries %d" % (self.NumberOfColors))
-                    ColorMapCount = self.NumberOfColors
-
-                if (StartOfImageData - fs.tell()) < (ColorMapCount * BmpColorMap.STATIC_SIZE):
-                    raise Exception("Color Map not as expected")
-
-                # read all the color maps and append to the list
-                for i in range(ColorMapCount):
-                    self.ColorMapList.append(BmpColorMap(fs))
-
-            # handle padding
-            self._PaddingLength = StartOfImageData - fs.tell()
+        # Calculate padding between headers and image data
+        current_pos = fs.tell()
+        if current_pos < self.ImageOffset:
+            self._PaddingLength = self.ImageOffset - current_pos
             self._Padding = fs.read(self._PaddingLength)
 
-        self.ImageData = fs.read(self.Size - self.ImageOffset)
+        # Read image data
+        if self.ImageSize > 0:
+            self.ImageData = fs.read(self.ImageSize)
+        else:
+            # For uncompressed images, calculate size based on width, height and bpp
+            row_size = ((self.BitPerPixel * self.PixelWidth + 31) // 32) * 4
+            self.ImageData = fs.read(row_size * self.PixelHeight)
 
-        if (end - fs.tell()) > 0:
-            raise Exception("Extra Data at the end of BMP file - 0x%X bytes" % (end - fs.tell()))
+        # Verify we've read all data
+        remaining = end - fs.tell()
+        if remaining > 0:
+            raise Exception("Data remaining in buffer")
 
     def Print(self, PrintImageData: bool = False, PrintColorMapData: bool = False) -> None:
         """Prints to logger.
