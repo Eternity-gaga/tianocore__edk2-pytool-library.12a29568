@@ -65,8 +65,6 @@ class IVRS_TABLE(object):
             ):
                 remapping_header = self.IVMD_STRUCT(t_data[: IVRS_TABLE.IVMD_STRUCT.struct_format_size])
                 self.addIVMDEntry(remapping_header)
-                if remapping_header.Type == IVRS_TABLE.IVMD_STRUCT.IVMD_TYPE.TYPE_20H:
-                    self.IVRSBit = 0
             else:
                 print("Reserved remapping struct found in IVRS table %d" % remapping_header.Type)
                 sys.exit(-1)
