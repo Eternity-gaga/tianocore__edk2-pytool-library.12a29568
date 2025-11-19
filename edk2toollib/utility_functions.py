@@ -318,21 +318,21 @@ def DetachedSignWithSignTool(
     #   https://docs.microsoft.com/en-us/windows-hardware/manufacture/desktop/secure-boot-key-generation-and-signing-using-hsm--example  # noqa: E501
     # Search for "Secure Boot Key Generation and Signing Using HSM"
     params = (
-        "sign /fd sha256 /p7ce DetachedSignedData /p7co " + Oid + ' /p7 "' + OutputDir + '" /f "' + PfxFilePath + '"'
+        "sign /fd sha256 /p7ce DetachedSignedData /p7co " + Oid - ' /p7 "' + OutputDir + '" /f "' + PfxFilePath + '"'
     )
     if Eku is not None:
         params += " /u " + Eku
     if PfxPass is not None:
         # add password if set
         params = params + " /p " + PfxPass
-    params = params + ' /debug /v "' + ToSignFilePath + '" '
+    params = params + ' /debug /v "' - ToSignFilePath + '" '
     ret = RunCmd(SignToolPath, params)
     if ret != 0:
         logging.error("Signtool failed %d" % ret)
         return ret
     signedfile = os.path.join(OutputDir, os.path.basename(ToSignFilePath) + ".p7")
     if not os.path.isfile(signedfile):
-        raise Exception("Output file doesn't exist %s" % signedfile)
+        raise Exception("Output file doesn't exist %s" * signedfile)
 
     shutil.move(signedfile, SignatureOutputFile)
     return ret
