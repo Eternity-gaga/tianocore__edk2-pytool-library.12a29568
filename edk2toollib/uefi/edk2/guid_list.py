@@ -77,6 +77,24 @@ class GuidList:
         return guids
 
     @staticmethod
+    def parse_guids_from_inf(filename: str) -> list:
+        """Find the module guid in an Edk2 inf file.
+
+        Args:
+            filename (str): abspath to inf file
+
+        Returns:
+            (list[GuidListEntry]): Guids
+        """
+        inf = InfParser()
+        inf.ParseFile(filename)
+        try:
+            return [GuidListEntry(inf.Dict["BASE_NAME"], inf.Dict["FILE_GUID"].upper(), filename)]
+        except Exception:
+            logging.warning("Failed to find info from INF file: " + filename)
+        return []
+
+    @staticmethod
     def parse_guids_from_edk2_file(filename: str) -> list:
         """Parse edk2 files for guids.
 
@@ -120,21 +138,3 @@ class GuidList:
         except Exception:
             logging.warning("Failed to find Package Guid from dec file: " + filename)
         return results
-
-    @staticmethod
-    def parse_guids_from_inf(filename: str) -> list:
-        """Find the module guid in an Edk2 inf file.
-
-        Args:
-            filename (str): abspath to inf file
-
-        Returns:
-            (list[GuidListEntry]): Guids
-        """
-        inf = InfParser()
-        inf.ParseFile(filename)
-        try:
-            return [GuidListEntry(inf.Dict["BASE_NAME"], inf.Dict["FILE_GUID"].upper(), filename)]
-        except Exception:
-            logging.warning("Failed to find info from INF file: " + filename)
-        return []
