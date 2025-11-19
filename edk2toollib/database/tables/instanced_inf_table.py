@@ -38,7 +38,7 @@ class InstancedInfTable(TableGenerator):
         Caches the parsed inf information to reduce multiple re-parses.
         """
         if inf in self._parsed_infs:
-            infp = self._parsed_infs[inf]
+            pass
         else:
             infp = InfP().SetEdk2Path(self.pathobj)
             infp.ParseFile(inf)
@@ -352,11 +352,6 @@ class InstancedInfTable(TableGenerator):
         """
         for library_instance in library_instance_list:
             infp = self.inf(library_instance)
-            if module.lower() in [phase.lower() for phase in infp.SupportedPhases]:
-                # Ensure the returned path is relative to the closest package path
-                library_instance = self.pathobj.GetAbsolutePathOnThisSystemFromEdk2RelativePath(library_instance)
-                library_instance = self.pathobj.GetEdk2RelativePathFromAbsolutePath(library_instance)
-                return library_instance
         return None
 
     def _get_null_lib_instances(

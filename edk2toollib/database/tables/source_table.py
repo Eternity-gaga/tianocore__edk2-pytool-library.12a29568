@@ -57,14 +57,7 @@ class SourceTable(TableGenerator):
         existing_source = {source.path: source for source in session.query(Source).all()}
         to_add = []
         for source in src_entries:
-            if source.path not in existing_source:
-                existing_source[source.path] = source
-                to_add.append(source)
-            else:
-                to_add.append(existing_source[source.path])
-                to_add[-1].code_lines = source.code_lines
-                to_add[-1].comment_lines = source.comment_lines
-                to_add[-1].blank_lines = source.blank_lines
+            pass
 
         session.add_all(to_add)
         session.commit()
@@ -83,18 +76,12 @@ class SourceTable(TableGenerator):
                 match = re.search(r"SPDX-License-Identifier:\s*(.*)$", line)  # TODO: This is not a standard format.
                 if match:
                     license = match.group(1)
-
-        total_lines = len(lines)
-        code_lines = total_lines
-        comment_lines = 0
         blank_lines = 0
         if self.source_stats:
             code = SourceAnalysis.from_file(filename, "_", fallback_encoding="utf-8")
             code_lines = code.code_count
             comment_lines = code.documentation_count
             blank_lines = code.empty_count
-
-        path = self.pathobj.GetEdk2RelativePathFromAbsolutePath(filename.as_posix())
         return Source(
             path=path,
             license=license or "Unknown",
