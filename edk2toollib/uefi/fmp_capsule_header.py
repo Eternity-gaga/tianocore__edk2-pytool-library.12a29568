@@ -77,18 +77,6 @@ class FmpCapsuleImageHeaderClass(object):
 
         self.UpdateImageSize = len(self.Payload)
         self.UpdateVendorCodeSize = len(self.VendorCodeBytes)
-        FmpCapsuleImageHeader = struct.pack(
-            self._StructFormat,
-            self.Version,
-            self.UpdateImageTypeId.bytes_le,
-            self.UpdateImageIndex,
-            0,
-            0,
-            0,
-            self.UpdateImageSize,
-            self.UpdateVendorCodeSize,
-            self.UpdateHardwareInstance,
-        )
         return FmpCapsuleImageHeader + self.Payload + self.VendorCodeBytes
 
     def Decode(self, Buffer: IO) -> bytes:
