@@ -897,11 +897,6 @@ class EfiSignatureDatabase(CommonUefiStructure):
             filestream (:obj:`BinaryIO`, optional): Inits the object with this stream
             esl_list (:obj:`list[EfiSignatureList]`, optional): Inits the object with this list
         """
-        if filestream:
-            self.esl_list = []
-            self.PopulateFromFileStream(filestream)
-        else:
-            self.esl_list = [] if esl_list is None else esl_list
 
     @property
     def EslList(self) -> List[EfiSignatureList]:
