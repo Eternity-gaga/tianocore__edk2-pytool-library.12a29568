@@ -618,37 +618,36 @@ class pcd_variable(pcd):
     EXAMPLE: PcdTokenSpaceGuidCName.PcdCName|VariableName|VariableGuid|VariableOffset[|HiiDefaultValue[|HiiAttribute]]
     """
 
-    def __init__(
-        self,
-        namespace: str,
-        name: str,
-        var_name: str,
-        var_guid: str,
-        var_offset: str,
-        default: Optional[str] = None,
-        attributes: Optional[str] = None,
-        source_info: Optional["source_info"] = None,
-    ) -> "pcd_variable":
+    def __init__(self, namespace: str, name: str, var_name: str, var_guid:
+        str, var_offset: str, default: Optional[str]=None, attributes:
+        Optional[str]=None, source_info: Optional['source_info']=None
+        ) ->'pcd_variable':
         """Inits a pcd_variable object."""
         super().__init__(namespace, name, "", source_info)
-        if attributes is None:
-            attributes = []
         self.var_name = var_name
         self.var_guid = var_guid
         self.var_offset = var_offset
         self.default = default
+        if attributes is not None and attributes.upper() not in pcd_variable_attributes:
+            raise ValueError(f"Invalid PCD variable attribute: {attributes}")
+        self.attributes = attributes.upper() if attributes is not None else None
 
-        if isinstance(attributes, str):
-            attributes = attributes.split(",")
-        attributes = [str(x).upper().strip() for x in attributes]
-        if any([x not in pcd_variable_attributes for x in attributes]):
-            raise ValueError(f"Invalid PcdHiiAttribute values: {attributes}")
-        self.attributes = attributes
-
-    def __repr__(self) -> str:
+    def __repr__(self) ->str:
         """A string representation of the object."""
-        pcd_data = f"{self.var_guid}|{self.var_offset}|{self.default}|{self.attributes}"
-        return f"{self.namespace}.{self.name} = {self.var_name} |{pcd_data} @ {self.source_info}"
+        parts = [
+            f"{self.namespace}.{self.name}",
+            self.var_name,
+            self.var_guid,
+            self.var_offset
+        ]
+        if self.default is not None:
+            parts.append(self.default)
+            if self.attributes is not None:
+                parts.append(self.attributes)
+        repr_str = "|".join(parts)
+        if self.source_info is not None:
+            repr_str += f" @ {self.source_info}"
+        return repr_str
 
 
 class build_option:
