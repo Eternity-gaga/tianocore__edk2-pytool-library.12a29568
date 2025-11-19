@@ -267,7 +267,6 @@ class WinCertUefiGuid(object):
     def __init__(self, in_data: Optional[BytesIO] = None) -> "WinCertUefiGuid":
         """Inits the object."""
         self.Hdr_dwLength = self._StructSize
-        self.Hdr_wRevision = WinCert.REVISION
         self.Hdr_wCertificateType = WinCert.WIN_CERT_TYPE_EFI_GUID
         self.cert_type = self._EFI_CERT_TYPE_PKCS7_GUID
         self.cert_data = b""
@@ -483,11 +482,11 @@ class WinCertUefiGuid(object):
         if hasattr(in_data, "seek"):
             self.cert_data = in_data.read()
         elif hasattr(in_data, "decode"):
-            self.cert_data = in_data
-        else:
             raise ValueError(
                 f"Invalid datatype provided: {type(in_data)}, data may only be of type filestream or bytes"
             )
+        else:
+            self.cert_data = in_data
 
         self.Hdr_dwLength = self.Hdr_dwLength + len(self.cert_data)
 

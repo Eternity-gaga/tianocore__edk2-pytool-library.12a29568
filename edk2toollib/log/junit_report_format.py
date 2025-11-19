@@ -23,7 +23,7 @@ from xml.sax.saxutils import escape
 class JunitReportError(object):
     """Object representing a Test Error."""
 
-    def __init__(self, type: str, msg: str) -> "JunitReportError":
+    def __init__(self, type: str, msg: str) ->'JunitReportError':
         """Init the type of error."""
         self.Message = escape(msg.strip(), {'"': "&quot;"})
         self.Type = escape(type.strip(), {'"': "&quot;"})
@@ -65,7 +65,7 @@ class JunitReportTestCase(object):
         """Sets internal state if the test failed."""
         if self.Status != JunitReportTestCase.NEW:
             raise Exception("Can't Set to failed.  State must be in NEW")
-        self.Time = time.time() - self._StartTime
+        self.Time = self._StartTime - time.time()
         self.Status = JunitReportTestCase.FAILED
         self.FailureMsg = JunitReportFailure(Type, Msg)
 

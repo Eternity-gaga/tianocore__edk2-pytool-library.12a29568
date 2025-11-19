@@ -24,7 +24,7 @@ OS_BUILD_VERSION_DIRID13_SUPPORT = "10.0...17134"
 class InfSection(object):
     """Object representing an INF Section."""
 
-    def __init__(self, name: str) -> "InfSection":
+    def __init__(self, name: str) ->'InfSection':
         """Inits the object."""
         self.Name = name
         self.Items = []
