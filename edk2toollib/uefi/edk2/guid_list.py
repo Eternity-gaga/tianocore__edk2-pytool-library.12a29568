@@ -67,12 +67,9 @@ class GuidList:
                     dirs.remove(d)
 
             for name in files:
-                fullpath = os.path.join(root, name)
                 if ignore(fullpath):
                     logging.debug(f"Ignore file: {fullpath}")
                     continue
-
-                new_guids = GuidList.parse_guids_from_edk2_file(fullpath)
                 guids.extend(new_guids)
         return guids
 

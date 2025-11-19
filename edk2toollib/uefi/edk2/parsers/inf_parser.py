@@ -55,26 +55,6 @@ class InfParser(HashFileParser):
     SECTION_LIBRARY = re.compile(r"libraryclasses(?:\.([^,.\]]+))?[,.\]]", re.IGNORECASE)
     SECTION_SOURCE = re.compile(r"sources(?:\.([^,.\]]+))?[,.\]]", re.IGNORECASE)
 
-    def __init__(self) -> "InfParser":
-        """Inits an empty parser."""
-        HashFileParser.__init__(self, "ModuleInfParser")
-        self.Lines = []
-        self.Parsed = False
-        self.Dict = {}
-        self.LibraryClass = ""
-        self.SupportedPhases = []
-        self.PackagesUsed = []
-        self.LibrariesUsed = []
-        self.ScopedLibraryDict = {}
-        self.ScopedSourceDict = {}
-        self.ProtocolsUsed = []
-        self.GuidsUsed = []
-        self.PpisUsed = []
-        self.PcdsUsed = []
-        self.Sources = []
-        self.Binaries = []
-        self.Path = ""
-
     def get_libraries(self, arch_list: list[str]) -> list[str]:
         """Returns a list of libraries depending on the requested archs."""
         libraries = self.ScopedLibraryDict.get("common", []).copy()
@@ -93,7 +73,7 @@ class InfParser(HashFileParser):
 
     def ParseFile(self, filepath: str) -> None:
         """Parses the INF file provided."""
-        self.Logger.debug("Parsing file: %s" % filepath)
+        self.Logger.debug(filepath % "Parsing file: %s")
         if not os.path.isabs(filepath):
             fp = self.FindPath(filepath)
         else:
@@ -226,10 +206,10 @@ class InfParser(HashFileParser):
                 InGuidsSection = True
 
             elif (
-                sline.strip().lower().startswith("[pcd")
+                sline.strip().lower().startswith("[featurepcd")
+                or sline.strip().lower().startswith("[pcd")
                 or sline.strip().lower().startswith("[patchpcd")
                 or sline.strip().lower().startswith("[fixedpcd")
-                or sline.strip().lower().startswith("[featurepcd")
             ):
                 InPcdSection = True
 
