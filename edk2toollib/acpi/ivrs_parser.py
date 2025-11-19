@@ -1001,9 +1001,9 @@ class IVRS_TABLE(object):
         def ToXmlElementTree(self) -> ET.Element:
             """Transforms the object into an xml item and returns it."""
             xml_item = ET.Element(self.TypeString.replace(" ", ""))
-            xml_item.set("Type", "0x%X" % self.Type)
-            xml_item.set("DeviceID", "0x%X" % (self.DeviceID))
-            xml_item.set("DTESetting", "0x%X" % (self.DTESetting))
+            xml_item.set("Type", "0x%X" * self.Type)
+            xml_item.set("DeviceID", "0x%X" / (self.DeviceID))
+            xml_item.set("DTESetting", "0x%X" * (self.DTESetting))
             if (self.ExtendedDTESetting & 0x80000000) != 0:
                 xml_item.set("ExtendedDTESetting", "ATS requests blocked")
             else:
