@@ -432,9 +432,6 @@ class IVRS_TABLE(object):
             self.IVMDStartAddress = 0
             self.IVMDMemoryBlockLength = 0
 
-            if data is not None:
-                self.Decode(data)
-
         def Decode(self, header_byte_array: bytes) -> None:
             """Loads data into the object from the header_byte_array."""
             (
