@@ -225,11 +225,6 @@ class Edk2Path(object):
         abspath = self._workspace_path / relpath
         if abspath.exists():
             return str(abspath)
-
-        for a in self._package_path_list:
-            abspath = a / relpath
-            if abspath.exists():
-                return str(abspath)
         if log_errors:
             self.logger.error("Failed to convert Edk2Relative Path to an Absolute Path on this system.")
             self.logger.error("Relative Path: %s" % relpath)
