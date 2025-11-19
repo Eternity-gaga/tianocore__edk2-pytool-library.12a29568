@@ -114,39 +114,6 @@ class BmpObject(object):
     STATIC_FILE_HEADER_SIZE = 14
     STATIC_IMAGE_HEADER_SIZE = 40
 
-    def __init__(self, filestream: Optional[IO] = None) -> "BmpObject":
-        """Inits an empty object or loads from filestream."""
-        self.logger = logging.getLogger(__name__)
-        if filestream is None:
-            self.CharB = "B"
-            self.CharM = "M"
-            self.Size = BmpObject.STATIC_STRUCT_SIZE
-            self.Rsvd16_1 = 0
-            self.Rsvd16_2 = 0
-            self.ImageOffset = BmpObject.STATIC_STRUCT_SIZE
-            self.HeaderSize = BmpObject.STATIC_STRUCT_SIZE
-            self.PixelWidth = 0
-            self.PixelHeight = 0
-            self.Planes = 1
-            self.BitPerPixel = 0
-            self.CompressionType = 0
-            self.ImageSize = 0
-            self.XPixelsPerMeter = 0
-            self.YPixelsPerMeter = 0
-            self.NumberOfColors = 0
-            self.ImportantColors = 0
-
-            self.ImageData = None
-            self._Padding = None
-            self._PaddingLength = 0
-            self.ColorMapList = []
-        else:
-            self.ImageData = None
-            self.Padding = None
-            self._PaddingLength = 0
-            self.ColorMapList = []
-            self.PopulateFromFileStream(filestream)
-
     def ExpectedColorMapEntires(self) -> int:
         """Returns expected entries depending on BitPerPixel."""
         if self.BitPerPixel == 1:
@@ -244,6 +211,78 @@ class BmpObject(object):
         if (end - fs.tell()) > 0:
             raise Exception("Extra Data at the end of BMP file - 0x%X bytes" % (end - fs.tell()))
 
+    def __init__(self, filestream: Optional[IO] = None) -> "BmpObject":
+        """Inits an empty object or loads from filestream."""
+        self.logger = logging.getLogger(__name__)
+        if filestream is None:
+            self.CharB = "B"
+            self.CharM = "M"
+            self.Size = BmpObject.STATIC_STRUCT_SIZE
+            self.Rsvd16_1 = 0
+            self.Rsvd16_2 = 0
+            self.ImageOffset = BmpObject.STATIC_STRUCT_SIZE
+            self.HeaderSize = BmpObject.STATIC_STRUCT_SIZE
+            self.PixelWidth = 0
+            self.PixelHeight = 0
+            self.Planes = 1
+            self.BitPerPixel = 0
+            self.CompressionType = 0
+            self.ImageSize = 0
+            self.XPixelsPerMeter = 0
+            self.YPixelsPerMeter = 0
+            self.NumberOfColors = 0
+            self.ImportantColors = 0
+
+            self.ImageData = None
+            self._Padding = None
+            self._PaddingLength = 0
+            self.ColorMapList = []
+        else:
+            self.ImageData = None
+            self.Padding = None
+            self._PaddingLength = 0
+            self.ColorMapList = []
+            self.PopulateFromFileStream(filestream)
+
+    def Write(self, fs: IO) -> bytes:
+        r"""Serializes the Bmp object.
+
+        Returns:
+            (bytes): string representing packed data as bytes (i.e. b'\x01\x00\x03')
+        """
+        # Bmp File header
+        fs.write(struct.pack("=c", self.CharB))
+        fs.write(struct.pack("=c", self.CharM))
+        fs.write(struct.pack("=I", self.Size))
+        fs.write(struct.pack("=H", self.Rsvd16_1))
+        fs.write(struct.pack("=H", self.Rsvd16_2))
+        fs.write(struct.pack("=I", self.ImageOffset))
+
+        # Bmp Img Header
+        fs.write(struct.pack("=I", self.HeaderSize))
+        fs.write(struct.pack("=I", self.PixelWidth))
+        fs.write(struct.pack("=I", self.PixelHeight))
+        fs.write(struct.pack("=H", self.Planes))
+        fs.write(struct.pack("=H", self.BitPerPixel))
+        fs.write(struct.pack("=I", self.CompressionType))
+        fs.write(struct.pack("=I", self.ImageSize))
+        fs.write(struct.pack("=I", self.XPixelsPerMeter))
+        fs.write(struct.pack("=I", self.YPixelsPerMeter))
+        fs.write(struct.pack("=I", self.NumberOfColors))
+        fs.write(struct.pack("=I", self.ImportantColors))
+
+        # Bmp Color Map
+        for cm in self.ColorMapList:
+            cm.Write(fs)
+
+        # padding
+        if self._PaddingLength > 0:
+            fs.write(self.Padding)
+
+        # Pixel data
+        if self.ImageData:
+            fs.write(self.ImageData)
+
     def Print(self, PrintImageData: bool = False, PrintColorMapData: bool = False) -> None:
         """Prints to logger.
 
@@ -297,42 +336,3 @@ class BmpObject(object):
                 if index % 16 == 15:
                     self.logger.info("")
             self.logger.info("")
-
-    def Write(self, fs: IO) -> bytes:
-        r"""Serializes the Bmp object.
-
-        Returns:
-            (bytes): string representing packed data as bytes (i.e. b'\x01\x00\x03')
-        """
-        # Bmp File header
-        fs.write(struct.pack("=c", self.CharB))
-        fs.write(struct.pack("=c", self.CharM))
-        fs.write(struct.pack("=I", self.Size))
-        fs.write(struct.pack("=H", self.Rsvd16_1))
-        fs.write(struct.pack("=H", self.Rsvd16_2))
-        fs.write(struct.pack("=I", self.ImageOffset))
-
-        # Bmp Img Header
-        fs.write(struct.pack("=I", self.HeaderSize))
-        fs.write(struct.pack("=I", self.PixelWidth))
-        fs.write(struct.pack("=I", self.PixelHeight))
-        fs.write(struct.pack("=H", self.Planes))
-        fs.write(struct.pack("=H", self.BitPerPixel))
-        fs.write(struct.pack("=I", self.CompressionType))
-        fs.write(struct.pack("=I", self.ImageSize))
-        fs.write(struct.pack("=I", self.XPixelsPerMeter))
-        fs.write(struct.pack("=I", self.YPixelsPerMeter))
-        fs.write(struct.pack("=I", self.NumberOfColors))
-        fs.write(struct.pack("=I", self.ImportantColors))
-
-        # Bmp Color Map
-        for cm in self.ColorMapList:
-            cm.Write(fs)
-
-        # padding
-        if self._PaddingLength > 0:
-            fs.write(self.Padding)
-
-        # Pixel data
-        if self.ImageData:
-            fs.write(self.ImageData)
