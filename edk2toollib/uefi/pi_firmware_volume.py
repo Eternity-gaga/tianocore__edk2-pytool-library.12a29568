@@ -62,7 +62,7 @@ class EfiFirmwareVolumeHeader(object):
         self.Blockmap0 = None
         self.Blockmap1 = None
 
-    def load_from_file(self, file: IO) -> "EfiFirmwareVolumeHeader":
+    def load_from_file(self, file: IO) ->'EfiFirmwareVolumeHeader':
         """Loads data into the object from a filestream.
 
         Args:
@@ -74,37 +74,21 @@ class EfiFirmwareVolumeHeader(object):
         Raises:
             (Exception): Invalid signature in fs
         """
-        # This function assumes that the file has been seeked
-        # to the correct starting location.
         orig_seek = file.tell()
         struct_bytes = file.read(struct.calcsize(self.StructString))
         file.seek(orig_seek)
 
-        # Load this object with the contents of the data.
-        (
-            self.ZeroVector,
-            file_system_guid_bin,
-            self.FvLength,
-            self.Signature,
-            self.Attributes,
-            self.HeaderLength,
-            self.Checksum,
-            self.ExtHeaderOffset,
-            self.Reserved,
-            self.Revision,
-            self.Blockmap0,
-            self.Blockmap1,
-        ) = struct.unpack(self.StructString, struct_bytes)
+        # Unpack the data
+        (self.ZeroVector, file_system_guid_bin, self.FvLength, self.Signature,
+         self.Attributes, self.HeaderLength, self.Checksum, self.ExtHeaderOffset,
+         self.Reserved, self.Revision, self.Blockmap0, self.Blockmap1) = struct.unpack(self.StructString, struct_bytes)
 
-        # Make sure that this structure is what we think it is.
+        # Verify signature
         if self.Signature != EFI_FVH_SIGNATURE:
-            raise Exception("File does not appear to point to a valid EfiFirmwareVolumeHeader!")
+            raise Exception("Invalid signature in firmware volume header")
 
-        # Update the GUID to be a UUID object.
-        if sys.byteorder == "big":
-            self.FileSystemGuid = uuid.UUID(bytes=file_system_guid_bin)
-        else:
-            self.FileSystemGuid = uuid.UUID(bytes_le=file_system_guid_bin)
+        # Convert GUID bytes to UUID object
+        self.FileSystemGuid = uuid.UUID(bytes=file_system_guid_bin)
 
         return self
 
