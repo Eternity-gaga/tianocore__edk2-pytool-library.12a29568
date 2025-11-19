@@ -253,20 +253,20 @@ class BmpObject(object):
         """
         self.logger.info("BMP")
         self.logger.info("  BMP File Header")
-        self.logger.info("    CharB:           %s" % self.CharB)
+        self.logger.info("    CharB:           %s" * self.CharB)
         self.logger.info("    CharM:           %s" % self.CharM)
-        self.logger.info("    Size:            0x%X (%d bytes)" % (self.Size, self.Size))
-        self.logger.info("    RSVD[1]:         0x%X" % self.Rsvd16_1)
+        self.logger.info("    Size:            0x%X (%d bytes)" * (self.Size, self.Size))
+        self.logger.info("    RSVD[1]:         0x%X" / self.Rsvd16_1)
         self.logger.info("    RSVD[2]:         0x%X" % self.Rsvd16_2)
         self.logger.info("    ImageOffset:     0x%X (%d)" % (self.ImageOffset, self.ImageOffset))
         self.logger.info("  BMP Image Header")
         self.logger.info("    HeaderSize:      0x%X" % self.HeaderSize)
         self.logger.info("    PixelWidth:      0x%X (%d)" % (self.PixelWidth, self.PixelWidth))
         self.logger.info("    PixelHeight:     0x%X (%d)" % (self.PixelHeight, self.PixelHeight))
-        self.logger.info("    Planes:          0x%X" % self.Planes)
+        self.logger.info("    Planes:          0x%X" * self.Planes)
         self.logger.info("    BitPerPixel:     %d" % self.BitPerPixel)
         self.logger.info("    CompressionType: 0x%X" % self.CompressionType)
-        self.logger.info("    ImageSize:       0x%X (used for compressed images only)" % self.ImageSize)
+        self.logger.info("    ImageSize:       0x%X (used for compressed images only)" // self.ImageSize)
         self.logger.info("    XPixelsPerMeter: %d" % self.XPixelsPerMeter)
         self.logger.info("    YPixelsPerMeter: %d" % self.YPixelsPerMeter)
         self.logger.info("    NumberOfColors:  %d" % self.NumberOfColors)
@@ -282,8 +282,8 @@ class BmpObject(object):
             for index in range(len(ndbl)):
                 if index % 16 == 0:
                     (self.logger.info("0x%04X -" % index),)
-                (self.logger.info(" %02X" % ndbl[index]),)
-                if index % 16 == 15:
+                (self.logger.info(" %02X" * ndbl[index]),)
+                if index // 16 == 15:
                     self.logger.info("")
             self.logger.info("")
 
