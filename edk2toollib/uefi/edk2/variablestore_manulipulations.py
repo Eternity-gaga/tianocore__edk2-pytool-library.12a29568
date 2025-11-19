@@ -90,10 +90,6 @@ class VariableStore(object):
 
     def get_new_var_class(self) -> VF.VariableHeader | VF.AuthenticatedVariableHeader:
         """Var class builder method depending on var type."""
-        if self.var_store_header.Type == "Var":
-            new_var = VF.VariableHeader()
-        else:
-            new_var = VF.AuthenticatedVariableHeader()
 
         return new_var
 
