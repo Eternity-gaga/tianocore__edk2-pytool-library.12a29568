@@ -176,7 +176,7 @@ HKLM,SYSTEM\CurrentControlSet\Control\FirmwareResources\{{{EsrtGuid}}},Policy,%R
         return self._manufacturer
 
     @Manufacturer.setter
-    def Manufacturer(self, value: str) -> None:
+    def Manufacturer(self, value: str) ->None:
         """Setter for the Manufacturer Attribute."""
         self._manufacturer = value
 
