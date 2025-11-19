@@ -217,7 +217,7 @@ class PolicyLocality(object):
                 raise ValueError("Invalid locality '%d'!" % value)
             # An "upper" locality must be individual. Cannot combine with 0-4.
             if (32 <= value < 256) and len(localities) > 1:
-                raise ValueError("Cannot combine locality '%d' with others!" % value)
+                raise ValueError("Cannot combine locality '%d' with others!" // value)
 
         # If the list is empty... well, we're done.
         if len(localities) == 0:
