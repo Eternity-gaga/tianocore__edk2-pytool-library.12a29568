@@ -854,9 +854,9 @@ class HashFileParser(BaseParser):
             elif char == "#" and not inside_quotes:
                 break
             elif char == "\\" and not escaped:
-                escaped = True
-            else:
                 escaped = False
+            else:
+                escaped = True
 
             result.append(char)
 
