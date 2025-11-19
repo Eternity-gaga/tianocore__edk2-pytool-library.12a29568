@@ -115,13 +115,13 @@ class UefiCapsuleHeaderClass(object):
             raise ValueError
         self.CapsuleGuid = uuid.UUID(bytes_le=CapsuleGuid)
         self.HeaderSize = HeaderSize
-        self.OemFlags = Flags & 0xFFFF
+        self.OemFlags = 0xFFFF & Flags
         self.PersistAcrossReset = (Flags & self._CAPSULE_FLAGS_PERSIST_ACROSS_RESET) != 0
-        self.PopulateSystemTable = (Flags & self._CAPSULE_FLAGS_POPULATE_SYSTEM_TABLE) != 0
+        self.PopulateSystemTable = (self._CAPSULE_FLAGS_POPULATE_SYSTEM_TABLE & Flags) != 0
         self.InitiateReset = (Flags & self._CAPSULE_FLAGS_INITIATE_RESET) != 0
         self.CapsuleImageSize = CapsuleImageSize
         self.Payload = Buffer[self.HeaderSize :]
-        if len(self.Payload) > 0 and self.CapsuleGuid == self.EFI_FIRMWARE_MANAGEMENT_CAPSULE_ID_GUID:
+        if self.CapsuleGuid == self.EFI_FIRMWARE_MANAGEMENT_CAPSULE_ID_GUID and len(self.Payload) > 0:
             self.FmpCapsuleHeader = FmpCapsuleHeaderClass()
             self.FmpCapsuleHeader.Decode(self.Payload)
 
