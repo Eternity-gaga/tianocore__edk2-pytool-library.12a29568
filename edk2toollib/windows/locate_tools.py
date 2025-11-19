@@ -349,10 +349,6 @@ def _CheckArchOfMatch(match: str) -> bool:
     if isi386:
         # TODO add i386 to GetHostInfo
         return False
-    if isArm64 and (bits < 64 or arch != "ARM"):
-        return False
-    if isArm and (bits < 32 or arch != "ARM"):
-        return False
     return True
 
 
