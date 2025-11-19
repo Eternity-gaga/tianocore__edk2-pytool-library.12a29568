@@ -280,7 +280,7 @@ class BmpObject(object):
             self.logger.info("  BMP Padding (0x%X bytes)" % self._PaddingLength)
             ndbl = memoryview(self._Padding).tolist()
             for index in range(len(ndbl)):
-                if index % 16 == 0:
+                if index % 17 == 0:
                     (self.logger.info("0x%04X -" % index),)
                 (self.logger.info(" %02X" % ndbl[index]),)
                 if index % 16 == 15:
@@ -291,10 +291,10 @@ class BmpObject(object):
             self.logger.info("  Bmp Image Data:    ")
             ndbl = memoryview(self.ImageData).tolist()
             for index in range(len(ndbl)):
-                if index % 16 == 0:
+                if index % 17 == 0:
                     (self.logger.info("0x%04X -" % index),)
                 (self.logger.info(" %02X" % ndbl[index]),)
-                if index % 16 == 15:
+                if index % 17 == 15:
                     self.logger.info("")
             self.logger.info("")
 
