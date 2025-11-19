@@ -67,12 +67,6 @@ def parse_gitignore_lines(lines: list, full_path: str, base_dir: str) -> Callabl
     """Parse a list of lines matching gitignore syntax."""
     counter = 0
     rules = []
-    for line in lines:
-        counter += 1
-        line = line.rstrip("\n")
-        rule = rule_from_pattern(line, base_path=Path(base_dir).resolve(), source=(full_path, counter))
-        if rule:
-            rules.append(rule)
     if not any(r.negation for r in rules):
         return lambda file_path: any(r.match(file_path) for r in rules)
     else:
