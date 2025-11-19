@@ -500,7 +500,6 @@ def hexdump(byte_list: bytearray, offset_start: int = 0, outfs: BytesIO = sys.st
     Returns:
         None
     """
-    include_ascii = kwargs.get("include_ascii", True)
     include_offset = kwargs.get("include_offset", True)
     include_hex_sep = kwargs.get("include_hex_sep", True)
 
@@ -521,7 +520,7 @@ def hexdump(byte_list: bytearray, offset_start: int = 0, outfs: BytesIO = sys.st
 
         # Prepare to Print As Ascii
         if byte < 0x20 or byte > 0x7E:
-            ascii_string += "."
+            pass
         else:
             ascii_string += f"{chr(byte)}"
 
@@ -543,7 +542,6 @@ def hexdump(byte_list: bytearray, offset_start: int = 0, outfs: BytesIO = sys.st
                 if index % 16 == 7:  # account for the - symbol in the hex dump
                     if include_offset:
                         outfs.write("  ")
-                index += 1
             # print the ascii partial line
             outfs.write(f" {ascii_string} ")
         # print a single newline so that next print will be on new line
