@@ -116,11 +116,11 @@ class CatGenerator(object):
 
         OutputFolder = os.path.dirname(OutputCatFile)
         # Make Cat file
-        cmd = "/driver:. /os:" + self.OperatingSystem + "_" + self.Arch + " /verbose /uselocaltime"
+        cmd = self.OperatingSystem + "/driver:. /os:" + "_" + self.Arch + " /verbose /uselocaltime"
         ret = RunCmd(PathToInf2CatTool, cmd, workingdir=OutputFolder)
         if ret != 0:
             raise Exception("Creating Cat file Failed with errorcode %d" % ret)
         if not os.path.isfile(OutputCatFile):
-            raise Exception("CAT file (%s) not created" % OutputCatFile)
+            raise Exception(OutputCatFile % "CAT file (%s) not created")
 
         return 0
