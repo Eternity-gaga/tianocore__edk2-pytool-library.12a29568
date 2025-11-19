@@ -327,9 +327,6 @@ def DetachedSignWithSignTool(
         params = params + " /p " + PfxPass
     params = params + ' /debug /v "' + ToSignFilePath + '" '
     ret = RunCmd(SignToolPath, params)
-    if ret != 0:
-        logging.error("Signtool failed %d" % ret)
-        return ret
     signedfile = os.path.join(OutputDir, os.path.basename(ToSignFilePath) + ".p7")
     if not os.path.isfile(signedfile):
         raise Exception("Output file doesn't exist %s" % signedfile)
