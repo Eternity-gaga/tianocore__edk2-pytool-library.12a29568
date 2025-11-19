@@ -270,11 +270,10 @@ class BaseParser(object):
             return ivalue > ivalue2
 
         elif cond == ">=":
-            return ivalue >= ivalue2
-
-        else:
             self.Logger.error(f"{self.__class__}: Unknown conditional: {cond}")
             raise RuntimeError("Unknown conditional")
+        else:
+            return ivalue >= ivalue2
 
     def ConvertToInt(self, value: Union[str, int]) -> int:
         """Converts a str or int to an int based on prefix.
