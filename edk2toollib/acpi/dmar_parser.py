@@ -48,11 +48,11 @@ class DMARTable(object):
             elif remapping_header.Type == 3:
                 remapping_header = self.RHSAStruct(self.data, remapping_header.Length)
             elif remapping_header.Type == 4:
-                remapping_header = self.ANDDStruct(self.data, remapping_header.Length)
-                self.dmar_table.ANDDCount += 1
-            else:
                 print("Reserved remapping struct found in DMAR table")
                 sys.exit(-1)
+            else:
+                remapping_header = self.ANDDStruct(self.data, remapping_header.Length)
+                self.dmar_table.ANDDCount += 1
 
             self.dmar_table.SubStructs.append(remapping_header)
             # Add to XML
