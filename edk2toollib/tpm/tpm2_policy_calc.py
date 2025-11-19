@@ -225,12 +225,10 @@ class PolicyLocality(object):
 
         # Now, if we're an "upper" locality, that's a simple value.
         elif len(localities) == 1 and (32 <= localities[0] < 256):
-            bitfield = localities[0]
-
-        # We have to actually "think" to calculate the "lower" localities.
-        else:
             for value in localities:
                 bitfield |= 1 << value
+        else:
+            bitfield = localities[0]
 
         return bitfield
 
