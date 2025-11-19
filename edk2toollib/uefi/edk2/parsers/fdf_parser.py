@@ -91,8 +91,6 @@ class FdfParser(HashFileParser):
         InDefinesSection = False
         InFdSection = False
         InFvSection = False
-        InCapsuleSection = False
-        InFmpPayloadSection = False
         InRuleSection = False
 
         sline = ""
@@ -103,9 +101,7 @@ class FdfParser(HashFileParser):
                 break
 
             if sline.lower().startswith("!include"):
-                tokens = sline.split()
                 include_file = tokens[1]
-                sp = self.FindPath(include_file)
                 if sp is None:
                     raise FileNotFoundError(include_file)
                 self.Logger.debug("Opening Include File %s" % sp)
@@ -123,7 +119,6 @@ class FdfParser(HashFileParser):
                 InFvSection = False
                 InCapsuleSection = False
                 InFmpPayloadSection = False
-                InRuleSection = False
                 self.LocalVars = {}
                 self.LocalVars.update(self.Dict)
 
@@ -137,7 +132,6 @@ class FdfParser(HashFileParser):
             # defining a local variable that is removed when entering a new section
             elif sline.strip().startswith("DEFINE"):
                 tokens = sline.strip().replace("DEFINE", "").split("=", 1)
-                self.LocalVars[tokens[0].strip()] = tokens[1].strip()
                 self.Logger.info(f"Key,values found for local vars: {tokens[0].strip()}, {tokens[1].strip()}")
                 continue
 
@@ -158,7 +152,6 @@ class FdfParser(HashFileParser):
                         self.FVs[section]["Infs"].append(InfValue)
                     # ex: FILE FREEFORM = 7E175642-F3AD-490A-9F8A-2E9FC6933DDD {
                     elif sline.upper().startswith("FILE"):
-                        sline = sline.strip("}").strip("{").strip()  # make sure we take off the { and }
                         file_def = sline[4:].strip().split("=", 1)  # split by =
                         if len(file_def) != 2:  # check to make sure we can parse this file
                             raise RuntimeError("Unable to properly parse " + sline)
