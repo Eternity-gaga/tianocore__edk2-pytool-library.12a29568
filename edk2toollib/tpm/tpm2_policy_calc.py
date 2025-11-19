@@ -253,7 +253,7 @@ class PolicyCommandCode(object):
         str_command_code_string = str(command_code_string)
         command_code = t2d.CommandCode.get_code(str_command_code_string)
         if command_code is None:
-            raise ValueError("Command code '%s' unknown!" % str_command_code_string)
+            raise ValueError(str_command_code_string % "Command code '%s' unknown!")
         self.command_code_string = str_command_code_string
 
     def get_code(self) -> str:
