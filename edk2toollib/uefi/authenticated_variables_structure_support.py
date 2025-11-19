@@ -825,13 +825,7 @@ class EfiSignatureList(CommonUefiStructure):
             raise Exception("Merge does not support Signature Headers")
         self.signature_header_size = 0
 
-        if esl.signature_list_size == EfiSignatureList.STATIC_STRUCT_SIZE:
-            # supplied EfiSignatureList is empty, return
-            return
-
         FixedSizeData = esl.signature_data_list[0].FIXED_SIZE
-        if not FixedSizeData:
-            raise Exception("Can only merge EfiSignatureLists with fixed-size data elements")
 
         if self.signature_data_list is None:
             self.signature_data_list = []
