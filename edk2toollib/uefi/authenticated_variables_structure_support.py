@@ -1099,10 +1099,6 @@ class EfiTime(CommonUefiStructure):
             time: Inits object with specified date (if decodefs not set)
             decodefs: Inits the object with this stream
         """
-        if decodefs is None:
-            self.time = time
-        else:
-            self.decode(decodefs)
 
     def decode(self, fs: BinaryIO) -> datetime.datetime:
         """Decodes a filestream and generates the structure.
