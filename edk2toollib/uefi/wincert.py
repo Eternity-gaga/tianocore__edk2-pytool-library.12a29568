@@ -425,7 +425,7 @@ class WinCertUefiGuid(object):
         # Return the remaining buffer, if any exists.
         return buffer[self.Hdr_dwLength :]
 
-    def _from_filestream(self, fs: StringIO) -> bytes:
+    def _from_filestream(self, fs: StringIO) ->bytes:
         """Un-serialized from a filestream.
 
         Args:
@@ -436,29 +436,48 @@ class WinCertUefiGuid(object):
             (ValueError): Invalid size
         """
         if fs is None:
-            raise ValueError
+            raise ValueError("Invalid File stream")
 
-        # Determine the end of the stream.
-        current = fs.tell()
-        end = fs.seek(0, io.SEEK_END)
-        fs.seek(current)
+        # Save current position
+        offset = fs.tell()
+    
+        # Get file size
+        fs.seek(0, 2)
+        end = fs.tell()
+        fs.seek(offset)
 
-        # Make sure that we can at least parse the size field.
-        field_string = "<I"
-        field_size = struct.calcsize(field_string)
-        if (end - current) < field_size:
-            raise ValueError
+        # Check if we have enough data for the static header
+        if (end - offset) < self._StructSize:
+            raise ValueError("Invalid file stream size")
 
-        # Parse the size field.
-        (buffer_size,) = struct.unpack(field_string, fs.read(field_size))
+        # Read the header
+        header_data = fs.read(self._StructSize)
+        (dwLength, wRevision, wCertificateType, cert_type_bytes) = struct.unpack(
+            self._StructFormat, header_data
+        )
 
-        if (end - current) < buffer_size:
-            raise ValueError
+        # Validate fields
+        if dwLength < self._StructSize:
+            raise ValueError("Invalid dwLength")
+        if wRevision != WinCert.REVISION:
+            raise ValueError("Invalid revision")
+        if wCertificateType != WinCert.WIN_CERT_TYPE_EFI_GUID:
+            raise ValueError("Invalid certificate type")
+    
+        # Check if we have enough data for the full structure
+        if (end - offset) < dwLength:
+            raise ValueError("Invalid file stream size")
 
-        fs.seek(current)
-        object_buffer = fs.read(buffer_size)
+        # Read the certificate data
+        cert_data_size = dwLength - self._StructSize
+        cert_data = fs.read(cert_data_size)
 
-        return self._from_buffer(object_buffer)
+        # Store values in object
+        self.Hdr_dwLength = dwLength
+        self.Hdr_wRevision = wRevision
+        self.Hdr_wCertificateType = wCertificateType
+        self.cert_type = uuid.UUID(bytes_le=cert_type_bytes)
+        self.cert_data = cert_data
 
     def AddCertData(self, in_data: BytesIO) -> None:
         """Adds the Cert Data to the struct.
