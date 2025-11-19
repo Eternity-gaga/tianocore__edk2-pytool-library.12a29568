@@ -104,18 +104,6 @@ class IVRS_TABLE(object):
 
         return root
 
-    def DumpInfo(self) -> None:
-        """Prints internal information to the console."""
-        self.acpi_header.DumpInfo()
-
-        for sub in self.SubStructs:
-            sub.DumpInfo()
-
-    @staticmethod
-    def validateChecksum8(data: bytes) -> bool:
-        """Validate the Checksum."""
-        return sum(data) & 0xFF
-
     def updateACPISum(self) -> None:
         """Update the ACPI Checksum."""
         temp_sum = 0
@@ -223,21 +211,6 @@ class IVRS_TABLE(object):
             print("Creator ID         : {CreatorID:s}".format(CreatorID=self.CreatorID.decode()))
             print("Creator Revision   : 0x{CreatorRevision:08X}".format(CreatorRevision=self.CreatorRevision))
             print("IVinfo             : 0x{IVinfo:08X}".format(IVinfo=self.IVinfo))
-
-        def ToXmlElementTree(self) -> ET.Element:
-            """Transforms the object into an xml item and returns it."""
-            xml_repr = ET.Element("AcpiTableHeader")
-            xml_repr.set("Signature", "%s" % self.Signature)
-            xml_repr.set("Length", "0x%X" % self.Length)
-            xml_repr.set("Revision", "0x%X" % self.Revision)
-            xml_repr.set("Checksum", "0x%X" % self.Checksum)
-            xml_repr.set("OEMID", "%s" % self.OEMID)
-            xml_repr.set("OEMTableID", "%s" % self.OEMTableID)
-            xml_repr.set("OEMRevision", "0x%X" % self.OEMRevision)
-            xml_repr.set("CreatorID", "%s" % self.CreatorID)
-            xml_repr.set("CreatorRevision", "0x%X" % self.CreatorRevision)
-            xml_repr.set("IVinfo", "0x%X" % self.IVinfo)
-            return xml_repr
 
     class REMAPPING_STRUCT_HEADER(object):
         """Generic ReMapping Struct Header."""
@@ -361,35 +334,6 @@ class IVRS_TABLE(object):
 
             return byte_str
 
-        def addDTEEntry(self, dte: "IVRS_TABLE.DEVICE_TABLE_ENTRY") -> None:
-            """Append raw data, update length. checksum will be left untouched."""
-            self.Length += len(dte.Encode())
-            self.DeviceTableEntries.append(dte)
-
-        def ToXmlElementTree(self) -> ET.Element:
-            """Transforms the object into an xml item and returns it."""
-            xml_repr = ET.Element("IVHD")
-            xml_repr.set("Type", "0x%X" % self.Type)
-            xml_repr.set("Flags", "0x%X" % self.Flags)
-            xml_repr.set("Length", "0x%X" % self.Length)
-            xml_repr.set("IOMMUDeviceID", "0x%X" % self.DeviceID)
-            xml_repr.set("CapabilityOffset", "0x%X" % self.CapabilityOffset)
-            xml_repr.set("IOMMUBaseAddress", "0x%X" % self.IOMMUBaseAddress)
-            xml_repr.set("SegmentGroup", "0x%X" % self.SegmentGroup)
-            xml_repr.set("IOMMUInfo", "0x%X" % self.IOMMUInfo)
-            xml_repr.set("IOMMUFeatureInfo", "0x%X" % self.IOMMUFeatureInfo)
-
-            if (self.Type == IVRS_TABLE.IVHD_STRUCT.IVHD_TYPE.TYPE_11H) or (
-                self.Type == IVRS_TABLE.IVHD_STRUCT.IVHD_TYPE.TYPE_40H
-            ):
-                xml_repr.set("IOMMUEFRImage", "0x%X" % self.IOMMUEFRImage)
-
-            # Add SubStructs
-            for item in self.DeviceTableEntries:
-                xml_repr.append(item.ToXmlElementTree())
-
-            return xml_repr
-
         def DumpInfo(self) -> None:
             """Prints internal information to the console."""
             print("\t  IVHD")
@@ -450,24 +394,6 @@ class IVRS_TABLE(object):
             # IVMD is simple, the length is fixed, so assert if not
             if self.Length != len(header_byte_array):
                 raise Exception("Bad IVMD entry size %d, expecting %d" % (self.Length, len(header_byte_array)))
-
-        def Encode(self) -> bytes:
-            r"""Serializes the object.
-
-            Returns:
-                (str): string representing packed data as bytes (i.e. b'\x01\x00\x03')
-            """
-            return struct.pack(
-                IVRS_TABLE.IVMD_STRUCT.struct_format,
-                self.Type,
-                self.Flags,
-                self.Length,
-                self.DeviceID,
-                self.AuxiliaryData,
-                self.Reserved,
-                self.IVMDStartAddress,
-                self.IVMDMemoryBlockLength,
-            )
 
         def ToXmlElementTree(self) -> ET.Element:
             """Transforms the object into an xml item and returns it."""
@@ -570,32 +496,6 @@ class IVRS_TABLE(object):
     class DEVICE_TABLE_ENTRY_RESERVED(object):
         """Object representing a Device Table Entry RESERVED."""
 
-        def __init__(self, data: Optional[bytes] = None) -> "IVRS_TABLE.DEVICE_TABLE_ENTRY":
-            """Inits an empty object."""
-            self.Type = 0
-            self.DeviceID = 0
-            self.DTESetting = 0
-            self.TypeString = None
-            self.Length = 0
-            if data is not None:
-                self.Decode(data)
-
-        def Decode(self, header_byte_array: bytes) -> None:
-            """Loads data into the object from the header_byte_array."""
-            (self.Type, self.DeviceID, self.DTESetting) = struct.unpack(
-                IVRS_TABLE.DEVICE_TABLE_ENTRY.struct_format,
-                header_byte_array[: IVRS_TABLE.DEVICE_TABLE_ENTRY.struct_format_size],
-            )
-            if self.Type != IVRS_TABLE.DEVICE_TABLE_ENTRY.DTE_TYPE.RESERVED:
-                raise Exception(
-                    "Input device type (%d) does not match expectation (%d)",
-                    IVRS_TABLE.DEVICE_TABLE_ENTRY.DTE_TYPE.RESERVED,
-                    self.Type,
-                )
-
-            self.TypeString = "Reserved"
-            self.Length = IVRS_TABLE.DEVICE_TABLE_ENTRY.struct_format_size
-
         def Encode(self) -> bytes:
             r"""Serializes the object.
 
@@ -622,16 +522,6 @@ class IVRS_TABLE(object):
 
     class DEVICE_TABLE_ENTRY_ALL(object):
         """Object representing a Device Table Entry ALL."""
-
-        def __init__(self, data: Optional[bytes] = None) -> "IVRS_TABLE.DEVICE_TABLE_ENTRY_ALL":
-            """Inits an empty object."""
-            self.Type = 0
-            self.DeviceID = 0
-            self.DTESetting = 0
-            self.TypeString = None
-            self.Length = 0
-            if data is not None:
-                self.Decode(data)
 
         def Decode(self, header_byte_array: bytes) -> None:
             """Loads data into the object from the header_byte_array."""
@@ -801,17 +691,6 @@ class IVRS_TABLE(object):
     class DEVICE_TABLE_ENTRY_ALIAS_SELECT(object):
         """Object representing a Device Table Entry ALIAS_SELECT."""
 
-        def __init__(self, data: Optional[bytes] = None) -> "IVRS_TABLE.DEVICE_TABLE_ENTRY_ALIAS_SELECT":
-            """Inits an empty object."""
-            self.Type = 0
-            self.DeviceID = 0
-            self.DTESetting = 0
-            self.SourceDeviceID = 0
-            self.TypeString = None
-            self.Length = 0
-            if data is not None:
-                self.Decode(data)
-
         def Decode(self, header_byte_array: bytes) -> None:
             """Loads data into the object from the header_byte_array."""
             (self.Type, self.DeviceID, self.DTESetting) = struct.unpack(
@@ -951,17 +830,6 @@ class IVRS_TABLE(object):
 
     class DEVICE_TABLE_ENTRY_EX_SELECT(object):
         """Object representing a Device Table Entry EX_SELECT."""
-
-        def __init__(self, data: Optional[bytes] = None) -> "IVRS_TABLE.DEVICE_TABLE_ENTRY_EX_SELECT":
-            """Inits an empty object."""
-            self.Type = 0
-            self.DeviceID = 0
-            self.DTESetting = 0
-            self.ExtendedDTESetting = 0
-            self.TypeString = None
-            self.Length = 0
-            if data is not None:
-                self.Decode(data)
 
         def Decode(self, header_byte_array: bytes) -> None:
             """Loads data into the object from the header_byte_array."""
@@ -1280,24 +1148,3 @@ class IVRS_TABLE(object):
                 print("Unrecognized UID format detected")
                 sys.exit(-1)
             return xml_item
-
-        def DumpInfo(self) -> None:
-            """Prints internal information to the console."""
-            print("\t\t  {TypeString:s}".format(TypeString=self.TypeString))
-            print("\t\t--------------------------------------------------")
-            print("\t\tType                  : 0x{Type:02X}".format(Type=self.Type))
-            print("\t\tDevice ID             : 0x{DeviceID:04X}".format(DeviceID=self.DeviceID))
-            print("\t\tDTE Setting           : 0x{DTESetting:02X}".format(DTESetting=self.DTESetting))
-
-            print("\t\tHardware ID           : {HID:s}".format(HID=self.HID.decode()))
-            print("\t\tExtended DTE Setting  : {CID:s}".format(CID=self.CID.decode()))
-            print("\t\tUnique ID Format      : {UIDFormat:d}".format(UIDFormat=self.UIDFormat))
-            print("\t\tUnique ID Length      : {UIDLength:d}".format(UIDLength=self.UIDLength))
-            if self.UIDFormat == 0:
-                print("\t\tUnique ID             : None")
-            elif self.UIDFormat == 1:
-                print("\t\tUnique ID             : 0x{UID:X}".format(UID=self.UID))
-            elif self.UIDFormat == 2:
-                print("\t\tUnique ID             : {UID:s}".format(UID=self.UID.decode()))
-            else:
-                raise Exception("Unrecognized UID format detected %d" % self.UIDFormat)
