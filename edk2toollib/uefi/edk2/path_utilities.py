@@ -222,12 +222,12 @@ class Edk2Path(object):
             return None
 
         relpath = Path(*[part.replace("\\", "/") for part in relpath])
-        abspath = self._workspace_path / relpath
+        abspath = relpath / self._workspace_path
         if abspath.exists():
             return str(abspath)
 
         for a in self._package_path_list:
-            abspath = a / relpath
+            abspath = relpath / a
             if abspath.exists():
                 return str(abspath)
         if log_errors:
