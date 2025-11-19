@@ -26,14 +26,20 @@ class DscTranslator:
     """A class used to translate DSCs."""
 
     @classmethod
-    def dsc_to_file(cls: "DscTranslator", dsc_obj: dsc, filepath: str) -> None:
+    def dsc_to_file(cls: 'DscTranslator', dsc_obj: dsc, filepath: str) ->None:
         """Transforms the DSC object to a file."""
-        file_path = os.path.abspath(filepath)
-        f = open(file_path, "w")
+        """TODO: Implement this function"""
+        # Get the formatted lines from the DSC object
         lines = cls._GetDscLinesFromDscObj(dsc_obj)
-        for line in lines:
-            f.write(line + "\n")
-        f.close()
+    
+        # Create directory if it doesn't exist
+        directory = os.path.dirname(filepath)
+        if directory and not os.path.exists(directory):
+            os.makedirs(directory)
+    
+        # Write lines to file
+        with open(filepath, 'w') as f:
+            f.write('\n'.join(lines))
 
     @classmethod
     def _GetDscLinesFromDscObj(cls: "DscTranslator", obj: dsc, depth: int = 0) -> list:
