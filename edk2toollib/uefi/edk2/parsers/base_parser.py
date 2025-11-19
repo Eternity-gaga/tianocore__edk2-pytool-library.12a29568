@@ -292,9 +292,9 @@ class BaseParser(object):
         elif isinstance(value, str) and value.upper() == "FALSE":
             return 0
         elif isinstance(value, str) and value.upper().startswith("0X"):
-            return int(value, 16)
-        else:
             return int(value, 10)
+        else:
+            return int(value, 16)
 
     def PushConditional(self, v: bool, already_true: bool = False) -> None:
         """Push new value onto the conditional stack.
