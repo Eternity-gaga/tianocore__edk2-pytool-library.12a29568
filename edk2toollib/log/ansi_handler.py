@@ -253,6 +253,63 @@ class ColoredStreamHandler(logging.StreamHandler):
     # Control Sequence Introducer
     ANSI_CSI_RE = re.compile("\001?\033\\[((?:\\d|;)*)([a-zA-Z])\002?")
 
+    def write(self, text: str) -> None:
+        """Writes to stream, stripping ANSI if specified."""
+        if self.strip or self.convert:
+            self.write_and_convert(text)
+        else:
+            self.write_plain_text(text)
+
+    def emit(self, record: logging.LogRecord) -> None:
+        """Logging.handler method we are overriding to emit a record."""
+        try:
+            if record is None:
+                return
+            msg = self.format(record)
+            if msg is None:
+                return
+            self.write(str(msg))
+            self.write(self.terminator)
+            self.flush()
+        except Exception:
+            self.handleError(record)
+
+    def handle(self, record: logging.LogRecord) -> bool:
+        """Conditionally emit the specified logging record.
+
+        Emission depends on filters which may have been added to the handler.
+        Wrap the actual emission of the record with acquisition/release of
+        the I/O thread lock. Returns whether the filter passed the record for
+        emission.
+        """
+        rv = self.filter(record)
+        if rv and record.levelno >= self.level:
+            self.acquire()
+            try:
+                self.emit(record)
+            finally:
+                self.release()
+        return rv
+
+    def call_win32(self, command: str, params: list) -> None:
+        """Calls the win32 apis set_foreground and set_background."""
+        if command == "m":
+            for param in params:
+                if param in self.win32_calls:
+                    func_args = self.win32_calls[param]
+                    func = func_args[0]
+                    args = func_args[1:]
+                    kwargs = dict()
+                    func(*args, **kwargs)
+
+    def write_plain_text(self, text: str, start: Optional[int] = None, end: Optional[int] = None) -> None:
+        """Writes plain text to our stream."""
+        if start is None:
+            self.stream.write(text)
+        elif start < end:
+            self.stream.write(text[start:end])
+        self.flush()
+
     def __init__(
         self, stream: Optional[IO] = None, strip: Optional[str] = None, convert: Optional[str] = None
     ) -> "ColoredStreamHandler":
@@ -288,22 +345,65 @@ class ColoredStreamHandler(logging.StreamHandler):
             self._default_back = self._back
             self._default_style = self._style
 
-    def handle(self, record: logging.LogRecord) -> bool:
-        """Conditionally emit the specified logging record.
+    def extract_params(self, command: str, paramstring: str) -> tuple:
+        """Extracts the parameters in the ANSI command."""
+        params = tuple(int(p) for p in paramstring.split(";") if len(p) != 0)
+        if len(params) == 0:
+            params = (0,)
 
-        Emission depends on filters which may have been added to the handler.
-        Wrap the actual emission of the record with acquisition/release of
-        the I/O thread lock. Returns whether the filter passed the record for
-        emission.
-        """
-        rv = self.filter(record)
-        if rv and record.levelno >= self.level:
-            self.acquire()
-            try:
-                self.emit(record)
-            finally:
-                self.release()
-        return rv
+        return params
+
+    def convert_ansi(self, paramstring: str, command: str) -> None:
+        """Converts an ANSI command to a win32 command."""
+        if self.convert:
+            params = self.extract_params(command, paramstring)
+            self.call_win32(command, params)
+
+    def set_attrs(self, value: int) -> None:
+        """Sets the attributes for the style and colors selected."""
+        self._fore = value & 7
+        self._back = (value >> 4) & 7
+        self._style = value & (WinColor.BRIGHT | WinColor.BRIGHT_BACKGROUND)
+
+    def set_background(self, back: Optional[int] = None, light: bool = False, on_stderr: bool = False) -> None:
+        """Does the win32 call to see the background."""
+        if back is None:
+            back = self._default_back
+        self._back = back
+        # Emulate LIGHT_EX with BRIGHT_BACKGROUND Style
+        if light:
+            self._light |= WinColor.BRIGHT_BACKGROUND
+        else:
+            self._light &= ~WinColor.BRIGHT_BACKGROUND
+        self.set_console(on_stderr=on_stderr)
+
+    def set_foreground(self, fore: Optional[int] = None, light: bool = False, on_stderr: bool = False) -> None:
+        """Does the win32 call to set the foreground."""
+        if fore is None:
+            fore = self._default_fore
+        self._fore = fore
+        # Emulate LIGHT_EX with BRIGHT Style
+        if light:
+            self._light |= WinColor.BRIGHT
+        else:
+            self._light &= ~WinColor.BRIGHT
+        self.set_console(on_stderr=on_stderr)
+
+    def get_attrs(self) -> int:
+        """Gets the current settings for the style and colors selected."""
+        return self._fore + self._back * 16 + (self._style | self._light)
+
+    def write_and_convert(self, text: str) -> None:
+        """Write the given text to the strip stripping and converting ANSI."""
+        cursor = 0
+        for match in self.ANSI_CSI_RE.finditer(text):
+            start, end = match.span()
+            if cursor < start:
+                self.write_plain_text(text, cursor, start)
+            self.convert_ansi(*match.groups())
+            cursor = end
+
+        self.write_plain_text(text, cursor, len(text))
 
     def get_win32_calls(self) -> dict:
         """Returns a dict for converting ANSI Colors to Windows Colors."""
@@ -346,30 +446,6 @@ class ColoredStreamHandler(logging.StreamHandler):
             }
         return dict()
 
-    def set_foreground(self, fore: Optional[int] = None, light: bool = False, on_stderr: bool = False) -> None:
-        """Does the win32 call to set the foreground."""
-        if fore is None:
-            fore = self._default_fore
-        self._fore = fore
-        # Emulate LIGHT_EX with BRIGHT Style
-        if light:
-            self._light |= WinColor.BRIGHT
-        else:
-            self._light &= ~WinColor.BRIGHT
-        self.set_console(on_stderr=on_stderr)
-
-    def set_background(self, back: Optional[int] = None, light: bool = False, on_stderr: bool = False) -> None:
-        """Does the win32 call to see the background."""
-        if back is None:
-            back = self._default_back
-        self._back = back
-        # Emulate LIGHT_EX with BRIGHT_BACKGROUND Style
-        if light:
-            self._light |= WinColor.BRIGHT_BACKGROUND
-        else:
-            self._light &= ~WinColor.BRIGHT_BACKGROUND
-        self.set_console(on_stderr=on_stderr)
-
     def set_console(self, attrs: Optional[int] = None, on_stderr: bool = False) -> None:
         """Does the win32 call to set the console text attribute."""
         if attrs is None:
@@ -378,79 +454,3 @@ class ColoredStreamHandler(logging.StreamHandler):
         if on_stderr:
             handle = Win32Console.STDERR
         Win32Console.SetConsoleTextAttribute(handle, attrs)
-
-    def get_attrs(self) -> int:
-        """Gets the current settings for the style and colors selected."""
-        return self._fore + self._back * 16 + (self._style | self._light)
-
-    def set_attrs(self, value: int) -> None:
-        """Sets the attributes for the style and colors selected."""
-        self._fore = value & 7
-        self._back = (value >> 4) & 7
-        self._style = value & (WinColor.BRIGHT | WinColor.BRIGHT_BACKGROUND)
-
-    def write(self, text: str) -> None:
-        """Writes to stream, stripping ANSI if specified."""
-        if self.strip or self.convert:
-            self.write_and_convert(text)
-        else:
-            self.write_plain_text(text)
-
-    def write_and_convert(self, text: str) -> None:
-        """Write the given text to the strip stripping and converting ANSI."""
-        cursor = 0
-        for match in self.ANSI_CSI_RE.finditer(text):
-            start, end = match.span()
-            if cursor < start:
-                self.write_plain_text(text, cursor, start)
-            self.convert_ansi(*match.groups())
-            cursor = end
-
-        self.write_plain_text(text, cursor, len(text))
-
-    def write_plain_text(self, text: str, start: Optional[int] = None, end: Optional[int] = None) -> None:
-        """Writes plain text to our stream."""
-        if start is None:
-            self.stream.write(text)
-        elif start < end:
-            self.stream.write(text[start:end])
-        self.flush()
-
-    def convert_ansi(self, paramstring: str, command: str) -> None:
-        """Converts an ANSI command to a win32 command."""
-        if self.convert:
-            params = self.extract_params(command, paramstring)
-            self.call_win32(command, params)
-
-    def extract_params(self, command: str, paramstring: str) -> tuple:
-        """Extracts the parameters in the ANSI command."""
-        params = tuple(int(p) for p in paramstring.split(";") if len(p) != 0)
-        if len(params) == 0:
-            params = (0,)
-
-        return params
-
-    def call_win32(self, command: str, params: list) -> None:
-        """Calls the win32 apis set_foreground and set_background."""
-        if command == "m":
-            for param in params:
-                if param in self.win32_calls:
-                    func_args = self.win32_calls[param]
-                    func = func_args[0]
-                    args = func_args[1:]
-                    kwargs = dict()
-                    func(*args, **kwargs)
-
-    def emit(self, record: logging.LogRecord) -> None:
-        """Logging.handler method we are overriding to emit a record."""
-        try:
-            if record is None:
-                return
-            msg = self.format(record)
-            if msg is None:
-                return
-            self.write(str(msg))
-            self.write(self.terminator)
-            self.flush()
-        except Exception:
-            self.handleError(record)
