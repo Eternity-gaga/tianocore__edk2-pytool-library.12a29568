@@ -56,6 +56,52 @@ class OverrideParser(object):
           any parser refactor.
     """
 
+    @staticmethod
+    def parse_override_line(line_contents: str) -> dict:
+        """Parses an override_line.
+
+        Args:
+            line_contents (str): a line that starts with #OVERRIDE
+
+        Returns:
+            (dict): Key/Value pairs including version, original_path, current_hash, datetime
+
+        Raises:
+            (OpParseError): Failed to parse one of the keys
+        """
+        result = {}
+
+        # Split the override string into pieces.
+        # First the #OVERRIDE, which is separated by a :.
+        # Then everything else by |.
+        line_parts = line_contents.split(":")
+        line_parts = [part.strip() for part in line_parts[1].split("|")]
+
+        # Step 1: Check version and number of blocks in this entry
+        try:
+            result["version"] = int(line_parts[0])
+        except ValueError:
+            raise OpParseError(OpParseError.PE_VER)
+
+        # Verify this is a known version and has valid number of entries
+        if not ((result["version"] == FORMAT_VERSION_1[0]) and (len(line_parts) == FORMAT_VERSION_1[1])):
+            raise OpParseError(OpParseError.PE_VER)
+
+        # Step 2: Process the path to overridden module
+        # Normalize the path to support different slashes.
+        result["original_path"] = os.path.normpath(line_parts[1])
+
+        # Step 3: Grep hash entry
+        result["current_hash"] = line_parts[2]
+
+        # Step 4: Parse the time of hash generation
+        try:
+            result["datetime"] = datetime.datetime.strptime(line_parts[3], "%Y-%m-%dT%H-%M-%S")
+        except ValueError:
+            raise OpParseError(OpParseError.PE_DATE)
+
+        return result
+
     def __init__(self, file_path: Optional[str] = None, inf_contents: Optional[str] = None) -> "OverrideParser":
         """Inits and parses either a file or already parsed contents.
 
@@ -117,51 +163,5 @@ class OverrideParser(object):
         for i in range(len(parse_lines)):
             if parse_lines[i].strip().upper().startswith("#OVERRIDE"):
                 result.append({"lineno": i + 1, "line": parse_lines[i].strip()})
-
-        return result
-
-    @staticmethod
-    def parse_override_line(line_contents: str) -> dict:
-        """Parses an override_line.
-
-        Args:
-            line_contents (str): a line that starts with #OVERRIDE
-
-        Returns:
-            (dict): Key/Value pairs including version, original_path, current_hash, datetime
-
-        Raises:
-            (OpParseError): Failed to parse one of the keys
-        """
-        result = {}
-
-        # Split the override string into pieces.
-        # First the #OVERRIDE, which is separated by a :.
-        # Then everything else by |.
-        line_parts = line_contents.split(":")
-        line_parts = [part.strip() for part in line_parts[1].split("|")]
-
-        # Step 1: Check version and number of blocks in this entry
-        try:
-            result["version"] = int(line_parts[0])
-        except ValueError:
-            raise OpParseError(OpParseError.PE_VER)
-
-        # Verify this is a known version and has valid number of entries
-        if not ((result["version"] == FORMAT_VERSION_1[0]) and (len(line_parts) == FORMAT_VERSION_1[1])):
-            raise OpParseError(OpParseError.PE_VER)
-
-        # Step 2: Process the path to overridden module
-        # Normalize the path to support different slashes.
-        result["original_path"] = os.path.normpath(line_parts[1])
-
-        # Step 3: Grep hash entry
-        result["current_hash"] = line_parts[2]
-
-        # Step 4: Parse the time of hash generation
-        try:
-            result["datetime"] = datetime.datetime.strptime(line_parts[3], "%Y-%m-%dT%H-%M-%S")
-        except ValueError:
-            raise OpParseError(OpParseError.PE_DATE)
 
         return result
