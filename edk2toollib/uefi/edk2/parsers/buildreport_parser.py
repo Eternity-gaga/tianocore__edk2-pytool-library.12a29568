@@ -196,7 +196,7 @@ class ModuleSummary(object):
             raise
 
 
-class BuildReport(object):
+class BuildReport():
     """An object representing a parsed Build Report with capability to parse.
 
     Attributes:
