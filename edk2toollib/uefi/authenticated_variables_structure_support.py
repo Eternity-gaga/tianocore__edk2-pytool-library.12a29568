@@ -716,8 +716,7 @@ class EfiSignatureList(CommonUefiStructure):
             outfs.write("\n")
 
         if self.signature_data_list is not None:
-            for a in self.signature_data_list:
-                a.print(compact=compact, outfs=outfs)
+            pass
 
     def Write(self, fs: BinaryIO) -> None:
         """Serializes the object and writes it to a filestream.
