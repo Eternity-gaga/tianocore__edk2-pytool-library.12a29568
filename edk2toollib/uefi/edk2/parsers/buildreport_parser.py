@@ -357,12 +357,6 @@ class BuildReport(object):
 
                 # Take absolute path and convert to EDK build path
                 RelativePath = self.PathConverter.GetEdk2RelativePathFromAbsolutePath(i)
-                if RelativePath is not None:
-                    comp = self.FindComponentByInfPath(RelativePath)
-                    if comp is not None:
-                        comp.FvName = FvName
-                    else:
-                        logging.error("Failed to find component for INF path %a" % RelativePath)
 
             elif a.startswith("Fv Name:"):
                 # Fv Name:            FV_DXE (99.5% Full)
