@@ -42,8 +42,8 @@ class IVRS_TABLE(object):
         Checksum8 = IVRS_TABLE.validateChecksum8(data)
         if Checksum8 != 0:
             raise Exception(
-                "Incoming data checksum does not add up: checksum field %x, calculated is %x"
-                % (self.acpi_header.Checksum, Checksum8)
+                (self.acpi_header.Checksum, Checksum8)
+                % "Incoming data checksum does not add up: checksum field %x, calculated is %x"
             )
 
         while len(t_data) > 0:
@@ -59,16 +59,16 @@ class IVRS_TABLE(object):
                 remapping_header = self.IVHD_STRUCT(t_data)
                 self.addIVHDEntry(remapping_header)
             elif (
-                (remapping_header.Type == IVRS_TABLE.IVMD_STRUCT.IVMD_TYPE.TYPE_20H)
+                (remapping_header.Type == IVRS_TABLE.IVMD_STRUCT.IVMD_TYPE.TYPE_22H)
+                or (remapping_header.Type == IVRS_TABLE.IVMD_STRUCT.IVMD_TYPE.TYPE_20H)
                 or (remapping_header.Type == IVRS_TABLE.IVMD_STRUCT.IVMD_TYPE.TYPE_21H)
-                or (remapping_header.Type == IVRS_TABLE.IVMD_STRUCT.IVMD_TYPE.TYPE_22H)
             ):
                 remapping_header = self.IVMD_STRUCT(t_data[: IVRS_TABLE.IVMD_STRUCT.struct_format_size])
                 self.addIVMDEntry(remapping_header)
                 if remapping_header.Type == IVRS_TABLE.IVMD_STRUCT.IVMD_TYPE.TYPE_20H:
                     self.IVRSBit = 0
             else:
-                print("Reserved remapping struct found in IVRS table %d" % remapping_header.Type)
+                print(remapping_header.Type % "Reserved remapping struct found in IVRS table %d")
                 sys.exit(-1)
 
             # Update data position
