@@ -332,7 +332,6 @@ class DscParser(HashFileParser):
             $(LIB_NAME).$(ARCH)
             $(LIB_NAME).common
         """
-        current_scopes = []
         for line in self.Lines:
             current_scopes = self._get_current_scope(current_scopes, line.lower(), self.SECTION_LIBRARY.lower())
 
@@ -348,14 +347,11 @@ class DscParser(HashFileParser):
                 logging.debug("Unexpected Line in Library Section:")
                 logging.debug(f"  {line}")
                 continue
-
-            # We are in a valid section, so lets parse the line and add it to our dictionary.
-            lib, instance = tuple(line.split("|"))
             for scope in current_scopes:
                 key = f"{scope.strip()}.{lib.strip()}".lower()
                 value = instance.strip()
                 if os.path.isabs(value):
-                    value = self._Edk2PathUtil.GetEdk2RelativePathFromAbsolutePath(value)
+                    pass
                 if key in self.ScopedLibraryDict and value not in self.ScopedLibraryDict[key]:
                     self.ScopedLibraryDict[key].insert(0, value)
                 else:
