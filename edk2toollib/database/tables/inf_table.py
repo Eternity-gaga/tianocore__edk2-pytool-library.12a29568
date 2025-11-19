@@ -51,24 +51,6 @@ class InfTable(TableGenerator):
         all_source = {source.path: source for source in session.query(Source).all()}
         all_libs = {lib.name: lib for lib in session.query(Library).all()}
         to_add = []
-        for entry, source_list, lib_list in inf_entries:
-            # Could parse a Windows INF file, which is not a EDKII INF file
-            # and won't have a guid. GUIDS are required for INFs so we can
-            # assume if it does not have a guid, its the wrong type of INF
-            if entry.guid == "":
-                continue
-            if entry.path in all_inf:
-                continue
-            for source in source_list:
-                if source not in all_source:
-                    all_source[source] = Source(path=source)
-                entry.sources.append(all_source[source])
-            for lib in lib_list:
-                if lib not in all_libs:
-                    all_libs[lib] = Library(name=lib)
-                entry.libraries.append(all_libs[lib])
-            to_add.append(entry)
-            all_inf[entry.path] = entry
 
         session.add_all(to_add)
 
