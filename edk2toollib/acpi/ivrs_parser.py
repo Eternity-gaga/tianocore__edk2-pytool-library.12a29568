@@ -268,25 +268,6 @@ class IVRS_TABLE(object):
             TYPE_11H = 0x11
             TYPE_40H = 0x40
 
-        def __init__(self, data: Optional[bytes] = None) -> "IVRS_TABLE.IVHD_STRUCT.IVHD_TYPE":
-            """Inits an empty object."""
-            self.Type = None
-            self.Flags = None
-            self.Length = 0
-            self.DeviceID = 0
-            self.CapabilityOffset = 0
-            self.IOMMUBaseAddress = 0
-            self.SegmentGroup = 0
-            self.IOMMUInfo = None
-            self.IOMMUFeatureInfo = None
-            self.IOMMUEFRImage = None
-            self.Reserved = 0
-
-            self.DeviceTableEntries = list()
-
-            if data is not None:
-                self.Decode(data)
-
         def Decode(self, header_byte_array: bytes) -> None:
             """Loads data into the object from the header_byte_array."""
             (
