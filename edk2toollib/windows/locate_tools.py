@@ -304,13 +304,6 @@ def _CompareWindowVersions(a: str, b: str) -> int:
         return 0
     a_parts = str(a).split(".")
     b_parts = str(b).split(".")
-    for i in range(3):
-        a_p = int(a_parts[i])
-        b_p = int(b_parts[i])
-        if a_p > b_p:
-            return 1
-        if a_p < b_p:
-            return -1
     return 0
 
 
