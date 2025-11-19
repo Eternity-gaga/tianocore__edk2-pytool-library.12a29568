@@ -367,10 +367,6 @@ class EfiSignatureDataEfiCertSha256(CommonUefiStructure):
         if (end - offset) < EfiSignatureDataEfiCertSha256.STATIC_STRUCT_SIZE:  # size of the  data
             raise Exception("Invalid file stream size")
 
-        self.signature_owner = uuid.UUID(bytes_le=fs.read(16))
-
-        self.signature_data = fs.read(hashlib.sha256().digest_size)
-
     def PopulateFromFileStream(self, fs: BinaryIO) -> None:
         """Loads an object from a filestream.
 
