@@ -36,30 +36,32 @@ class FmpPayloadHeaderClass(object):
 
     #define FMP_PAYLOAD_HEADER_SIGNATURE SIGNATURE_32 ('M', 'S', 'S', '1')
     """
-
-    _StructFormat = "<IIII"
+    _StructFormat = '<IIII'
     _StructSize = struct.calcsize(_StructFormat)
+    _FMP_PAYLOAD_HEADER_SIGNATURE = _SIGNATURE_32('M', 'S', 'S', '1')
 
-    _FMP_PAYLOAD_HEADER_SIGNATURE = _SIGNATURE_32("M", "S", "S", "1")
-
-    def __init__(self) -> "FmpPayloadHeaderClass":
+    def __init__(self) -> 'FmpPayloadHeaderClass':
         """Inits an empty object."""
         self.Signature = self._FMP_PAYLOAD_HEADER_SIGNATURE
         self.HeaderSize = self._StructSize
-        self.FwVersion = 0x00000000
-        self.LowestSupportedVersion = 0x00000000
-        self.Payload = b""
+        self.FwVersion = 0
+        self.LowestSupportedVersion = 0
+        self.Payload = b''
 
     def Encode(self) -> bytes:
-        r"""Serializes the Header + payload.
+        """Serializes the Header + payload.
 
         Returns:
-            (bytes): string representing packed data as bytes (i.e. b'\x01\x00\x03')
+            (bytes): string representing packed data as bytes (i.e. b'\\x01\\x00\\x03')
         """
-        FmpPayloadHeader = struct.pack(
-            self._StructFormat, self.Signature, self.HeaderSize, self.FwVersion, self.LowestSupportedVersion
+        header = struct.pack(
+            self._StructFormat,
+            self.Signature,
+            self.HeaderSize,
+            self.FwVersion,
+            self.LowestSupportedVersion
         )
-        return FmpPayloadHeader + self.Payload
+        return header + self.Payload
 
     def Decode(self, Buffer: bytes) -> bytes:
         """Loads data into the Object by parsing a buffer.
@@ -76,34 +78,33 @@ class FmpPayloadHeaderClass(object):
             (ValueError): Invalid Header size
         """
         if len(Buffer) < self._StructSize:
-            raise ValueError
-        (Signature, HeaderSize, FwVersion, LowestSupportedVersion) = struct.unpack(
-            self._StructFormat, Buffer[0 : self._StructSize]
-        )
-        if Signature != self._FMP_PAYLOAD_HEADER_SIGNATURE:
-            raise ValueError
-        if HeaderSize < self._StructSize:
-            raise ValueError
-        self.Signature = Signature
-        self.HeaderSize = HeaderSize
-        self.FwVersion = FwVersion
-        self.LowestSupportedVersion = LowestSupportedVersion
-        self.Payload = Buffer[self.HeaderSize :]
+            raise ValueError("Invalid Buffer")
 
+        (self.Signature,
+         self.HeaderSize,
+         self.FwVersion,
+         self.LowestSupportedVersion) = struct.unpack(self._StructFormat, Buffer[:self._StructSize])
+
+        if self.Signature != self._FMP_PAYLOAD_HEADER_SIGNATURE:
+            raise ValueError("Invalid Signature")
+
+        if self.HeaderSize != self._StructSize:
+            raise ValueError("Invalid Header size")
+
+        self.Payload = Buffer[self._StructSize:]
         return self.Payload
 
     def DumpInfo(self) -> None:
         """Prints payload header information."""
-        print(
-            "FMP_PAYLOAD_HEADER.Signature              = {Signature:08X} ({SignatureString})".format(
-                Signature=self.Signature, SignatureString=_SIGNATURE_32_TO_STRING(self.Signature)
-            )
-        )
-        print("FMP_PAYLOAD_HEADER.HeaderSize             = {HeaderSize:08X}".format(HeaderSize=self.HeaderSize))
-        print("FMP_PAYLOAD_HEADER.FwVersion              = {FwVersion:08X}".format(FwVersion=self.FwVersion))
-        print(
-            "FMP_PAYLOAD_HEADER.LowestSupportedVersion = {LowestSupportedVersion:08X}".format(
-                LowestSupportedVersion=self.LowestSupportedVersion
-            )
-        )
-        print("sizeof (Payload)                          = {Size:08X}".format(Size=len(self.Payload)))
+        print("FMP_PAYLOAD_HEADER:")
+        print("  Signature            : 0x{:08X} ('{}')".format(
+            self.Signature,
+            _SIGNATURE_32_TO_STRING(self.Signature)
+        ))
+        print("  HeaderSize           : 0x{:08X}".format(self.HeaderSize))
+        print("  FwVersion            : 0x{:08X}".format(self.FwVersion))
+        print("  LowestSupportedVersion: 0x{:08X}".format(self.LowestSupportedVersion))
+        print("  Payload Size         : 0x{:08X} ({} bytes)".format(
+            len(self.Payload),
+            len(self.Payload)
+        ))
