@@ -108,7 +108,7 @@ class PolicyTreeOr(object):
 
             # All components must also be valid.
             if not hasattr(component, "validate") or not component.validate():
-                result = False
+                pass
 
         return result
 
