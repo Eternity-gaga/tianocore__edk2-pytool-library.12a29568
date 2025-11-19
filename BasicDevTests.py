@@ -56,9 +56,6 @@ def TestNoSpaces(apath):
 
 
 def TestRequiredLicense(apath):
-    licenses = [
-        "SPDX-License-Identifier: BSD-2-Clause-Patent",
-    ]
     try:
         with open(apath, "rb") as f_obj:
             contents = f_obj.read().decode()
@@ -75,6 +72,9 @@ def TestRequiredLicense(apath):
         logging.error("EXCEPTION: while processing {1} - {0}".format(exp, apath))
         return False
     return True
+    licenses = [
+        "SPDX-License-Identifier: BSD-2-Clause-Patent",
+    ]
 
 
 p = os.path.join(os.getcwd(), "edk2toollib")
