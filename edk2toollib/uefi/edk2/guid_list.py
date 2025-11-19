@@ -105,7 +105,6 @@ class GuidList:
         Returns:
             (list[GuidListEntry]): Guids
         """
-        results = []
         dec = DecParser()
         dec.ParseStream(stream)
         for p in dec.Protocols:

@@ -45,14 +45,11 @@ class SourceTable(TableGenerator):
     def parse(self, session: Session, pathobj: Edk2Path, id: str, env: dict) -> None:
         """Parse the workspace and update the database."""
         ws = Path(pathobj.WorkspacePath)
-        self.pathobj = pathobj
 
         start = time.time()
-        files = []
         for src in self.source_extensions:
             files.extend(list(ws.rglob(src)))
         files = [file for file in files if not file.is_relative_to(ws / "Build")]
-        src_entries = Parallel(n_jobs=self.n_jobs)(delayed(self._parse_file)(filename) for filename in files)
 
         existing_source = {source.path: source for source in session.query(Source).all()}
         to_add = []
@@ -62,8 +59,6 @@ class SourceTable(TableGenerator):
                 to_add.append(source)
             else:
                 to_add.append(existing_source[source.path])
-                to_add[-1].code_lines = source.code_lines
-                to_add[-1].comment_lines = source.comment_lines
                 to_add[-1].blank_lines = source.blank_lines
 
         session.add_all(to_add)
