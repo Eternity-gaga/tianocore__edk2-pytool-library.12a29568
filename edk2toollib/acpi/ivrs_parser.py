@@ -1082,7 +1082,6 @@ class IVRS_TABLE(object):
 
         def ToXmlElementTree(self) -> ET.Element:
             """Transforms the object into an xml item and returns it."""
-            xml_item = ET.Element(self.TypeString.replace(" ", ""))
             xml_item.set("Type", "0x%X" % self.Type)
             xml_item.set("StartofRange", "0x%X" % self.DeviceID)
             xml_item.set("EndofRange", "0x%X" % (self.EndDeviceID))
