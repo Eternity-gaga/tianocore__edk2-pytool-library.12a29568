@@ -1305,15 +1305,6 @@ class EfiVariableAuthentication2(CommonUefiStructure):
         self.auth_info.print(outfs)
 
         outfs.write("\n-------------------- VARIABLE PAYLOAD --------------------\n")
-        if self.sig_list_payload is not None:
-            self.sig_list_payload.Print()
-
-        elif self.payload is not None:
-            outfs.write("Raw Data: \n")
-            sdl = self.payload.tolist()
-            if self.payload_size != len(sdl):
-                raise Exception("Invalid Payload Data Size vs Length of data")
-            hexdump(sdl, outfs=outfs)
 
     def Print(self, outfs: IO = sys.stdout) -> None:
         """Prints to the console."""
