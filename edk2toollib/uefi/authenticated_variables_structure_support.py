@@ -210,7 +210,6 @@ class EfiSignatureDataEfiCertX509(CommonUefiStructure):
         self.print(compact=compact, outfs=outfs)
 
     def print(self, compact: bool = False, outfs: IO = sys.stdout) -> None:
-        """Prints to the console."""
         if not compact:
             outfs.write("EfiSignatureData - EfiSignatureDataEfiCertX509\n")
             outfs.write(f"  Signature Owner:      {str(self.signature_owner)}\n")
@@ -233,6 +232,7 @@ class EfiSignatureDataEfiCertX509(CommonUefiStructure):
                     s += f"{sdl[index]:02X}"
             outfs.write(s)
             outfs.write("\n")
+        """Prints to the console."""
 
     def Write(self, fs: BinaryIO) -> None:
         """Write the object to the filestream.
