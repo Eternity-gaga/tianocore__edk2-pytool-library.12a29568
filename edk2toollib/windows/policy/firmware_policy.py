@@ -877,12 +877,29 @@ class FirmwarePolicy(object):
                 RegRule = Rule.FromFsAndVtOffset(fs=fs, vtOffset=self.ValueTableOffset)
             self.Rules.append(RegRule)
 
-    def PrintDevicePolicy(self, devicePolicy: int, prefix: str = "") -> None:
+    def PrintDevicePolicy(self, devicePolicy: int, prefix: str='') ->None:
         """Prints the device policy."""
-        prefix = prefix + "    "
-        for bit in self.FW_POLICY_VALUE_ACTION_STRINGS.keys():
-            if (devicePolicy & bit) != 0:
-                print(prefix + self.FW_POLICY_VALUE_ACTION_STRINGS[bit])
+        defined_actions = devicePolicy & self.FW_POLICY_VALUE_DEFINED_MASK
+        oem_actions = (devicePolicy & self.FW_POLICY_VALUE_OEM_MASK) >> 32
+        states = (devicePolicy & self.FW_POLICY_VALUE_STATES_MASK) >> 16
+    
+        print(f"{prefix}  Policy Value: 0x{devicePolicy:016x}")
+        print(f"{prefix}  Defined Actions (0x{defined_actions:08x}):")
+    
+        # Print defined actions
+        for action, desc in self.FW_POLICY_VALUE_ACTION_STRINGS.items():
+            if defined_actions & action:
+                print(f"{prefix}    - {desc}")
+    
+        print(f"{prefix}  OEM Actions (0x{oem_actions:08x}):")
+        if oem_actions != 0:
+            print(f"{prefix}    - OEM defined actions present")
+    
+        print(f"{prefix}  States (0x{states:08x}):")
+        # Print defined states
+        for state, desc in self.FW_POLICY_VALUE_STATE_STRINGS.items():
+            if states & state:
+                print(f"{prefix}    - {desc}")
 
     def Print(self) -> None:
         """Prints the firmware policy structure."""
