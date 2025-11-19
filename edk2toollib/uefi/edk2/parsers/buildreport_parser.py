@@ -270,13 +270,6 @@ class BuildReport(object):
         # fail but it doesn't seem critical
         #
         linenum = self._GetNextRegionStart(0)
-        while linenum is not None:
-            start = linenum
-            end = self._GetEndOfRegion(start)
-            type = self._GetRegionType(start)
-            self._Regions.append((type, start, end))
-            linenum = self._GetNextRegionStart(linenum)
-            logging.debug("Found a region of type: %s start: %d end: %d" % (type, start, end))
 
         #
         # Parse the basic header of the report.
