@@ -36,9 +36,6 @@ class VariableStore(object):
 
         self.rom_file = open(self.rom_file_path, "r+b")
         self.rom_file_map = mmap.mmap(self.rom_file.fileno(), 0)
-
-        # Sanity check some things.
-        file_size = self.rom_file_map.size()
         if store_base is not None and store_size is not None and (store_base + store_size) > file_size:
             raise Exception("ROM file is %d bytes. Cannot seek to %d+%d bytes!" % (file_size, store_base, store_size))
 
@@ -58,9 +55,6 @@ class VariableStore(object):
             or self.var_store_header.State != VF.VARIABLE_STORE_HEALTHY
         ):
             raise Exception("VarStore is invalid or cannot be processed with this helper!")
-
-        # Now we're finally ready to read some variables.
-        self.variables = []
         self.rom_file.seek(self.var_store_header.StructSize, os.SEEK_CUR)
         try:
             while True:
