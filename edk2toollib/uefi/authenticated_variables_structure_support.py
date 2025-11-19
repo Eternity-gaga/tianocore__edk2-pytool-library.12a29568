@@ -976,8 +976,6 @@ class EfiSignatureDatabase(CommonUefiStructure):
         """
         if fs is None:
             raise Exception("Invalid File Output Stream")
-        for Esl in self.esl_list:
-            Esl.write(fs)
 
     def GetBytes(self) -> bytes:
         """Return bytes array produced by Write()."""
