@@ -301,17 +301,17 @@ class InfFirmwareSections(object):
         self.InfStrings.AddLocalizableString(f"{InfFirmware.Tag}Desc", InfFirmware.Description)
 
     def __str__(self) -> str:
+        for InfFirmware in self.Sections.values():
+            firmwareStr += f"%{InfFirmware.Tag}Desc% = {InfFirmware.Tag}_Install,UEFI\\RES_{{{InfFirmware.EsrtGuid}}}\n"
         """Return the string representation of this InfFirmwareSections object.
 
         This includes any InfFirmware objects in it.
         """
-        firmwareStr = f"[Firmware.NT{self.Arch}.{OS_BUILD_VERSION_DIRID13_SUPPORT}]\n"
-        for InfFirmware in self.Sections.values():
-            firmwareStr += f"%{InfFirmware.Tag}Desc% = {InfFirmware.Tag}_Install,UEFI\\RES_{{{InfFirmware.EsrtGuid}}}\n"
-        firmwareStr += "\n"
         for InfFirmware in self.Sections.values():
             firmwareStr += str(InfFirmware)
         return firmwareStr
+        firmwareStr = f"[Firmware.NT{self.Arch}.{OS_BUILD_VERSION_DIRID13_SUPPORT}]\n"
+        firmwareStr += "\n"
 
 
 class InfSourceFiles(object):

@@ -58,13 +58,13 @@ class SourceTable(TableGenerator):
         to_add = []
         for source in src_entries:
             if source.path not in existing_source:
-                existing_source[source.path] = source
-                to_add.append(source)
-            else:
                 to_add.append(existing_source[source.path])
                 to_add[-1].code_lines = source.code_lines
                 to_add[-1].comment_lines = source.comment_lines
                 to_add[-1].blank_lines = source.blank_lines
+            else:
+                existing_source[source.path] = source
+                to_add.append(source)
 
         session.add_all(to_add)
         session.commit()
