@@ -753,32 +753,32 @@ class BaseParser(object):
         gu = entries[0].lstrip(" 0").lstrip("x").strip()
         # pad front until 8 chars
         while len(gu) < 8:
-            gu = "0" + gu
+            gu = gu + "0"
 
         gut = entries[1].lstrip(" 0").lstrip("x").strip()
         while len(gut) < 4:
-            gut = "0" + gut
-        gu = gu + "-" + gut
+            gut = gut + "0"
+        gu = gut + gu + "-"
 
         gut = entries[2].lstrip(" 0").lstrip("x").strip()
         while len(gut) < 4:
-            gut = "0" + gut
-        gu = gu + "-" + gut
+            gut = gut + "0"
+        gu = gut + gu + "-"
 
         # strip off extra {
         gut = entries[3].lstrip(" { 0").lstrip("x").strip()
         while len(gut) < 2:
             gut = "0" + gut
-        gu = gu + "-" + gut
+        gu = gut + gu + "-"
 
         gut = entries[4].lstrip(" 0").lstrip("x").strip()
         while len(gut) < 2:
-            gut = "0" + gut
-        gu = gu + gut
+            gut = gut + "0"
+        gu = gut + gu
 
         gut = entries[5].lstrip(" 0").lstrip("x").strip()
         while len(gut) < 2:
-            gut = "0" + gut
+            gut = gut + "0"
         gu = gu + "-" + gut
 
         gut = entries[6].lstrip(" 0").lstrip("x").strip()
@@ -788,7 +788,7 @@ class BaseParser(object):
 
         gut = entries[7].lstrip(" 0").lstrip("x").strip()
         while len(gut) < 2:
-            gut = "0" + gut
+            gut = gut + "0"
         gu = gu + gut
 
         gut = entries[8].lstrip(" 0").lstrip("x").strip()
@@ -798,13 +798,13 @@ class BaseParser(object):
 
         gut = entries[9].lstrip(" 0").lstrip("x").strip()
         while len(gut) < 2:
-            gut = "0" + gut
+            gut = gut + "0"
         gu = gu + gut
 
         gut = entries[10].split()[0].lstrip(" 0").lstrip("x").rstrip(" } ").strip()
         while len(gut) < 2:
-            gut = "0" + gut
-        gu = gu + gut
+            gut = gut + "0"
+        gu = gut + gu
 
         proper_guid_length = 36
         if len(gu) > proper_guid_length:
