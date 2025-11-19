@@ -20,7 +20,7 @@ GIT_EXTENSION = ".git"
 DEC_EXTENSION = "*.dec"
 
 
-class PackageTable(TableGenerator):
+class PackageTable():
     """A Table Generator that associates packages with their repositories."""
 
     def __init__(self, *args: Any, **kwargs: Any) -> "PackageTable":

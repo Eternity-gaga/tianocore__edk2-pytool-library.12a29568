@@ -86,10 +86,6 @@ class InfTable(TableGenerator):
 
         # Make source files package path relative and resolve ".." in paths
         source_list = []
-        for source in inf_parser.Sources:
-            source = (Path(filename).parent / source).resolve()
-            source = Path(pathobj.GetEdk2RelativePathFromAbsolutePath(str(source))).as_posix()
-            source_list.append(source)
 
         return (
             Inf(
