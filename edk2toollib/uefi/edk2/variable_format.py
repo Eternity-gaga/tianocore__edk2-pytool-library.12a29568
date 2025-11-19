@@ -71,16 +71,6 @@ class VariableStoreHeader(object):
         (signature_bin, self.Size, self.Format, self.State, self.Reserved0, self.Reserved1) = struct.unpack(
             self.StructString, struct_bytes
         )
-
-        # Update the GUID to be a UUID object.
-        if sys.byteorder == "big":
-            self.Signature = uuid.UUID(bytes=signature_bin)
-        else:
-            self.Signature = uuid.UUID(bytes_le=signature_bin)
-
-        # Check one last thing.
-        if self.Signature != EfiVariableGuid and self.Signature != EfiAuthenticatedVariableGuid:
-            raise Exception("VarStore is of unknown type! %s" % self.Signature)
         if self.Signature == EfiAuthenticatedVariableGuid:
             self.Type = "AuthVar"
 
