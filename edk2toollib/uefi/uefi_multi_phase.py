@@ -48,39 +48,19 @@ class EfiVariableAttributes(object):
     }
     INVERSE_STRING_MAP = {v: k for k, v in STRING_MAP.items()}
 
-    def __init__(self, attributes: Union[int, str] = 0x0000_0000, decodefs: IO = None) -> "EfiVariableAttributes":
-        """Creates a EfiVariableAttributes object.
-
-        Args:
-            attributes (int | str): attributes to parse
-            decodefs (io.BytesIO): filestream to decode from
+    def __str__(
+        self,
+    ) -> str:
+        """String representation of the attributes.
 
         Returns:
-            None
+            Long form of the attributes (Ex. "EFI_VARIABLE_BOOTSERVICE_ACCESS,EFI_VARIABLE_NON_VOLATILE")
         """
-        if decodefs:
-            self.decode(decodefs)
-        else:
-            self.update(attributes)
-
-    def update(self, attributes: Union[int, str] = 0x0000_00000) -> None:
-        """Updates instance to provided attributes.
-
-        Args:
-            attributes: attributes to parse
-
-        Returns:
-            None
-
-        Raises:
-            TypeError: If the attribute provided is neither int or string
-        """
-        if isinstance(attributes, int):
-            self.attributes = attributes
-        elif isinstance(attributes, str):
-            self.attributes = EfiVariableAttributes.parse_attributes_str(attributes)
-        else:
-            raise TypeError(f"Invalid type: {type(attributes)}")
+        result = []
+        for key in EfiVariableAttributes.STRING_MAP:
+            if self.attributes & key:
+                result.append(EfiVariableAttributes.STRING_MAP[key])
+        return ",".join(result)
 
     @staticmethod
     def parse_attributes_str(attributes_str: str) -> int:
@@ -132,6 +112,27 @@ class EfiVariableAttributes(object):
 
         return attributes
 
+    def get_short_string(
+        self,
+    ) -> str:
+        """Short form string representation of the attributes.
+
+        !!! Examples
+            ```python
+
+            attributes = EfiVariableAttributes("EFI_VARIABLE_NON_VOLATILE")
+            attributes.get_short_string() # "NV"
+            ```
+
+        Returns:
+            Short form of the attributes (Ex. "BS,NV")
+        """
+        result = []
+        for key in EfiVariableAttributes.STRING_MAP:
+            if self.attributes & key:
+                result.append(EfiVariableAttributes.SHORT_STRING_MAP[key])
+        return ",".join(result)
+
     def decode(self, fs: IO) -> int:
         """Reads in attributes from a file stream.
 
@@ -175,43 +176,42 @@ class EfiVariableAttributes(object):
         """
         return struct.pack(EfiVariableAttributes._struct_format, self.attributes)
 
-    def get_short_string(
-        self,
-    ) -> str:
-        """Short form string representation of the attributes.
-
-        !!! Examples
-            ```python
-
-            attributes = EfiVariableAttributes("EFI_VARIABLE_NON_VOLATILE")
-            attributes.get_short_string() # "NV"
-            ```
-
-        Returns:
-            Short form of the attributes (Ex. "BS,NV")
-        """
-        result = []
-        for key in EfiVariableAttributes.STRING_MAP:
-            if self.attributes & key:
-                result.append(EfiVariableAttributes.SHORT_STRING_MAP[key])
-        return ",".join(result)
-
-    def __str__(
-        self,
-    ) -> str:
-        """String representation of the attributes.
-
-        Returns:
-            Long form of the attributes (Ex. "EFI_VARIABLE_BOOTSERVICE_ACCESS,EFI_VARIABLE_NON_VOLATILE")
-        """
-        result = []
-        for key in EfiVariableAttributes.STRING_MAP:
-            if self.attributes & key:
-                result.append(EfiVariableAttributes.STRING_MAP[key])
-        return ",".join(result)
-
     def __int__(
         self,
     ) -> int:
         """Returns attributes as an int."""
         return self.attributes
+
+    def update(self, attributes: Union[int, str] = 0x0000_00000) -> None:
+        """Updates instance to provided attributes.
+
+        Args:
+            attributes: attributes to parse
+
+        Returns:
+            None
+
+        Raises:
+            TypeError: If the attribute provided is neither int or string
+        """
+        if isinstance(attributes, int):
+            self.attributes = attributes
+        elif isinstance(attributes, str):
+            self.attributes = EfiVariableAttributes.parse_attributes_str(attributes)
+        else:
+            raise TypeError(f"Invalid type: {type(attributes)}")
+
+    def __init__(self, attributes: Union[int, str] = 0x0000_0000, decodefs: IO = None) -> "EfiVariableAttributes":
+        """Creates a EfiVariableAttributes object.
+
+        Args:
+            attributes (int | str): attributes to parse
+            decodefs (io.BytesIO): filestream to decode from
+
+        Returns:
+            None
+        """
+        if decodefs:
+            self.decode(decodefs)
+        else:
+            self.update(attributes)
