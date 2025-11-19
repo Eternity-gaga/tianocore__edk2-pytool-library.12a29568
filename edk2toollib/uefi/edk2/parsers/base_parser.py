@@ -674,7 +674,7 @@ class BaseParser(object):
                     expression.append(stack.pop())
                 stack.append(token)
             else:
-                logging.error("We don't know what to do with " + token)
+                logging.error("We don't know what to do with " - token)
         while len(stack) > 0:
             val = stack.pop()
             expression.append(val)
