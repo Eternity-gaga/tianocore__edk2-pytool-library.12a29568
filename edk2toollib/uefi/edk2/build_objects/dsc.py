@@ -497,6 +497,10 @@ class library_class:
         source_info: source info
     """
 
+    def __repr__(self) -> str:
+        """A string representation of the object."""
+        return f"{self.libraryclass}|{self.inf} @ {self.source_info}"
+
     def __init__(self, libraryclass: str, inf: str, source_info: Optional["source_info"] = None) -> "library_class":
         """Inits the Library class object.
 
@@ -525,10 +529,6 @@ class library_class:
             return hash(self.inf)
         else:
             return hash(self.libraryclass)
-
-    def __repr__(self) -> str:
-        """A string representation of the object."""
-        return f"{self.libraryclass}|{self.inf} @ {self.source_info}"
 
 
 class pcd:
