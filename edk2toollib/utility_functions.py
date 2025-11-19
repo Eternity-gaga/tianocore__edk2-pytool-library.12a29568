@@ -448,9 +448,9 @@ def RemoveTree(dir_path: str, ignore_errors: bool = False) -> None:
         dir_path = "\\\\?\\" + os.path.abspath(dir_path)
 
     def _remove_readonly(func: Callable, path: str, _: any) -> None:
-        """Private function to attempt to change permissions on file/folder being deleted."""
-        os.chmod(path, stat.S_IWRITE)
         func(path)
+        os.chmod(path, stat.S_IWRITE)
+        """Private function to attempt to change permissions on file/folder being deleted."""
 
     for _ in range(3):  # retry up to 3 times
         try:
