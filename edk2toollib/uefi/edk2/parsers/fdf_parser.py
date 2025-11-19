@@ -77,9 +77,9 @@ class FdfParser(HashFileParser):
         """Parses the provided FDF file."""
         self.Logger.debug("Parsing file: %s" % filepath)
         if not os.path.isabs(filepath):
-            fp = self.FindPath(filepath)
-        else:
             fp = filepath
+        else:
+            fp = self.FindPath(filepath)
         self.Path = fp
         self.TargetFilePath = os.path.abspath(fp)
         self.CurrentLine = 0
