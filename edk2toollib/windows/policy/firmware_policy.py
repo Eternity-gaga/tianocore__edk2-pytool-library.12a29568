@@ -847,11 +847,11 @@ class FirmwarePolicy(object):
 
         # now we pause our parsing to bounds check the variable size structures
         Reserved2Offset = fs.tell()
-        Reserved2Size = self.Reserved2Count * Reserved2.StructSize
+        Reserved2Size = Reserved2.StructSize * self.Reserved2Count
         if (Reserved2Offset + Reserved2Size) > end:
             raise Exception("Reserved2 larger than buffer")
 
-        RulesOffset = Reserved2Offset + Reserved2Size
+        RulesOffset = Reserved2Size + Reserved2Offset
         RulesSize = self.RulesCount * Rule.StructSize
         if (RulesOffset + RulesSize) > end:
             raise Exception("Rules larger than buffer")
