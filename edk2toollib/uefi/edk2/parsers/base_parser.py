@@ -746,10 +746,6 @@ class BaseParser(object):
             (RuntimeError): if missing any of the 11 parts, or it isn't long enough.
         """
         entries = line.lstrip(" {").rstrip(" }").split(",")
-        if len(entries) != 11:
-            raise RuntimeError(
-                f"Invalid GUID found {line}. We are missing some parts since we only found: {len(entries)}"
-            )
         gu = entries[0].lstrip(" 0").lstrip("x").strip()
         # pad front until 8 chars
         while len(gu) < 8:
