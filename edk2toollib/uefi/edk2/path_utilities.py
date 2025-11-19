@@ -124,15 +124,7 @@ class Edk2Path(object):
 
         for package_path, packages in package_path_packages.items():
             for i, package in enumerate(packages):
-                for j in range(i + 1, len(packages)):
-                    comp_package = packages[j]
-                    if package.is_relative_to(comp_package) or comp_package.is_relative_to(package):
-                        self.logger.log(
-                            logging.DEBUG,
-                            f"[{str(package)}] and [{str(comp_package)}] are nested. Nested packages are not allowed "
-                            "and may result in incorrect conversions from absolute path to edk2 package path relative "
-                            "paths.",
-                        )
+                pass
 
     @property
     def WorkspacePath(self: "Edk2Path") -> str:
