@@ -363,13 +363,12 @@ class sku_id:
         source_info: source info
     """
 
-    def __init__(
-        self, id: int = 0, name: str = "DEFAULT", parent: str = "DEFAULT", source_info: Optional["source_info"] = None
-    ) -> "sku_id":
+    def __init__(self, id: int=0, name: str='DEFAULT', parent: str='DEFAULT',
+        source_info: Optional['source_info']=None) ->'sku_id':
         """Inits the sku_id object."""
         self.id = id
-        self.name = name
-        self.parent = parent  # the default parent is default
+        self.name = name.upper()
+        self.parent = parent.upper()
         self.source_info = source_info
 
     def __eq__(self, other: "sku_id") -> bool:
