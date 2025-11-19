@@ -401,7 +401,8 @@ class DscParser(HashFileParser):
         except StopIteration:
             return
 
-    def _get_current_scope(self, scope_list: list[str], line: str, section_type: str) -> list[str]:
+    def _get_current_scope(self, scope_list: list[str], line: str, section_type:
+        str) ->list[str]:
         """Returns the list of scopes that this line is in, as long as the section_type is correct.
 
         Scopes can be different depending on the section type. Component sections can only
@@ -410,25 +411,26 @@ class DscParser(HashFileParser):
         !!! warning
             The returned list of scopes does not include the section type.
         """
-        match = self.SECTION_REGEX.match(line)
-
-        # If the line is not a section header, return the old section
-        if not match:
+        section_match = self.SECTION_REGEX.match(line)
+        if not section_match:
             return scope_list
-
-        # If the line is a section header, but not the correct section type, return []
-        elif not match.group().startswith(f"[{section_type}"):
+    
+        section_name = section_match.group(1).lower()
+        if not section_name.startswith(section_type):
             return []
-
-        # The line must be a section header and of the correct section type. Return it
-        current_section = []
-        section_list = match.group().strip("[]").split(",")
-
-        for section in section_list:
-            # Remove the section type and strip the leftover '.'. If it's empty after that, then it is actually "common"
-            section = section.replace(section_type, "").replace("Common", "common").strip().lstrip(".")
-            current_section.append(section or "common")
-        return current_section
+    
+        # Extract the part after section_type (removing possible .)
+        scope_part = section_name[len(section_type):].strip('.')
+    
+        if not scope_part:
+            return ["common"]
+    
+        if section_type == self.SECTION_LIBRARY.lower():
+            # Library sections can have multiple scopes separated by dots
+            return [scope.strip() for scope in scope_part.split('.') if scope.strip()]
+        else:
+            # Component sections can only have one scope
+            return [scope_part]
 
     def _build_library_override_dictionary(self, lines: List[str]) -> None:
         library_override_dictionary = {"NULL": []}
