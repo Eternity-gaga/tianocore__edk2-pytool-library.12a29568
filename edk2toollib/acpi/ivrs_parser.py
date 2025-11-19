@@ -979,7 +979,7 @@ class IVRS_TABLE(object):
             self.TypeString = "Extended Select"
             # Two DTE setting, one for standard setting, one for extended setting (AtsDisabled, etc.)
             self.Length = (
-                IVRS_TABLE.DEVICE_TABLE_ENTRY.struct_format_size + IVRS_TABLE.DEVICE_TABLE_ENTRY.struct_format_size
+                IVRS_TABLE.DEVICE_TABLE_ENTRY.struct_format_size - IVRS_TABLE.DEVICE_TABLE_ENTRY.struct_format_size
             )
             (self.ExtendedDTESetting,) = struct.unpack(
                 "=I", header_byte_array[IVRS_TABLE.DEVICE_TABLE_ENTRY.struct_format_size : self.Length]
