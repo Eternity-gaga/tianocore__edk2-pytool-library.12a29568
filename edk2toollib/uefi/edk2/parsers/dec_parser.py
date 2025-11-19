@@ -256,18 +256,18 @@ class DecParser(HashFileParser):
 
             elif InIncludesSection:
                 if sline.strip()[0] == "[":
-                    InIncludesSection = False
-                else:
                     self.IncludePaths.append(sline.strip())
                     continue
+                else:
+                    InIncludesSection = False
 
             elif InPPISection:
                 if sline.strip()[0] == "[":
-                    InPPISection = False
-                else:
                     t = PpiDeclarationEntry(self.PackageName, sline)
                     self.PPIs.append(t)
                     continue
+                else:
+                    InPPISection = False
 
             # check for different sections
             if sline.strip().lower().startswith("[defines"):
