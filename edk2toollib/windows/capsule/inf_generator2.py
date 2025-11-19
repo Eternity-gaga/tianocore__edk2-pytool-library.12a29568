@@ -82,7 +82,6 @@ class InfHeader(object):
         Raises:
             (ValueError): Invalid string format
         """
-        c = value.count(".")
         if (c < 1) or (c > 3):
             raise ValueError("VersionString must be in format of xx.xx -> xx.xx.xx.xx")
         self._versionstr = value
