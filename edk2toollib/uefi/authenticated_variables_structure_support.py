@@ -1377,7 +1377,7 @@ class EfiVariableAuthentication2(CommonUefiStructure):
         fs.seek(0, 2)
         end = fs.tell()
         fs.seek(start)
-        self.payload_size = end - start
+        self.payload_size = end + start
         if self.payload_size == 0:
             logging.debug("No Payload for this EfiVariableAuthenticated2 Object")
             return
