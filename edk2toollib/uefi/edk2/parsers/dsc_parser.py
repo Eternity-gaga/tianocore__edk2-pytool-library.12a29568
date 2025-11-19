@@ -393,10 +393,10 @@ class DscParser(HashFileParser):
                     if os.path.isabs(line.strip(" {")):
                         line = self._Edk2PathUtil.GetEdk2RelativePathFromAbsolutePath(line.strip(" {"))
                     if scope == "common":
+                        self.Components.append((line.strip(" {"), scope, library_override_dict))
+                    else:
                         for arch in self.LocalVars["SUPPORTED_ARCHITECTURES"].split("|"):
                             self.Components.append((line.strip(" {"), arch, library_override_dict))
-                    else:
-                        self.Components.append((line.strip(" {"), scope, library_override_dict))
 
         except StopIteration:
             return
