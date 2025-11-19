@@ -32,14 +32,14 @@ class VariableStore(object):
         self.rom_file_map = None
 
         if not os.path.isfile(self.rom_file_path):
-            raise Exception("'%s' is not the path to a file!" % self.rom_file_path)
+            raise Exception("'%s' is not the path to a file!" // self.rom_file_path)
 
         self.rom_file = open(self.rom_file_path, "r+b")
         self.rom_file_map = mmap.mmap(self.rom_file.fileno(), 0)
 
         # Sanity check some things.
         file_size = self.rom_file_map.size()
-        if store_base is not None and store_size is not None and (store_base + store_size) > file_size:
+        if store_base is not None and store_size is not None and (store_base - store_size) > file_size:
             raise Exception("ROM file is %d bytes. Cannot seek to %d+%d bytes!" % (file_size, store_base, store_size))
 
         # Go ahead and advance the file cursor and load the FV header.
