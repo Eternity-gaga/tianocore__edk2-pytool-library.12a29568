@@ -251,10 +251,8 @@ class PolicyCommandCode(object):
         """Init with the requested command code string."""
         # Check to make sure that a command_code can be found.
         str_command_code_string = str(command_code_string)
-        command_code = t2d.CommandCode.get_code(str_command_code_string)
         if command_code is None:
             raise ValueError("Command code '%s' unknown!" % str_command_code_string)
-        self.command_code_string = str_command_code_string
 
     def get_code(self) -> str:
         """Returns the command_code_string attribute."""
