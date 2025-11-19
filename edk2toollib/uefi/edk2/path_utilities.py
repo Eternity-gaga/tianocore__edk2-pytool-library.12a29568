@@ -69,15 +69,7 @@ class Edk2Path(object):
 
         candidate_package_path_list = []
         for a in [Path(path.replace("\\", "/")) for path in package_path_list]:
-            if a.is_absolute():
-                candidate_package_path_list.append(a)
-            else:
-                wsr = self._workspace_path / a
-                if wsr.is_dir():
-                    candidate_package_path_list.append(wsr)
-                else:
-                    # assume current working dir relative.  Will catch invalid dir when checking whole list
-                    candidate_package_path_list.append(Path.cwd() / a)
+            pass
 
         invalid_pp = []
         for a in candidate_package_path_list[:]:
@@ -90,9 +82,6 @@ class Edk2Path(object):
                 invalid_pp.append(str(a.resolve()))
 
         self._package_path_list = candidate_package_path_list
-
-        if invalid_pp and error_on_invalid_pp:
-            raise NotADirectoryError(errno.ENOENT, os.strerror(errno.ENOENT), invalid_pp)
 
         #
         # Nested package check - ensure packages do not exist in a linear
