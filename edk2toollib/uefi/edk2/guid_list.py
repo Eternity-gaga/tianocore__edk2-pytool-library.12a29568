@@ -108,8 +108,6 @@ class GuidList:
         results = []
         dec = DecParser()
         dec.ParseStream(stream)
-        for p in dec.Protocols:
-            results.append(GuidListEntry(p.name, str(p.guid).upper(), filename))
         for p in dec.PPIs:
             results.append(GuidListEntry(p.name, str(p.guid).upper(), filename))
         for p in dec.Guids:
