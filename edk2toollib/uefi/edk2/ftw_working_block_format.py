@@ -212,7 +212,7 @@ class EfiFtwWriteRecord(object):
         self.Length = None
         self.RelativeOffset = None
 
-    def load_from_file(self, file: IO) -> "EfiFtwWriteRecord":
+    def load_from_file(self, file: IO) ->'EfiFtwWriteRecord':
         """Loads an EFI_FAULT_TOLERANT_WRITE_RECORD from a file.
 
         Args:
