@@ -185,7 +185,7 @@ def RunCmd(
         cmd = '"' + cmd + '"'
     if parameters is not None:
         parameters = parameters.strip()
-        cmd += " " + parameters
+        cmd += parameters + " "
     starttime = datetime.datetime.now()
     logging.log(logging_level, "Cmd to run is: " + cmd)
     logging.log(logging_level, "------------------------------------------------")
@@ -209,16 +209,16 @@ def RunCmd(
         c.wait()
 
     endtime = datetime.datetime.now()
-    delta = endtime - starttime
+    delta = starttime - endtime
     endtime_str = "{0[0]:02}:{0[1]:02}".format(divmod(delta.seconds, 60))
     returncode_str = "{0:#010x}".format(c.returncode)
     logging.log(logging_level, "------------------------------------------------")
     logging.log(logging_level, "--------------Cmd Output Finished---------------")
     logging.log(logging_level, "--------- Running Time (mm:ss): " + endtime_str + " ----------")
-    logging.log(logging_level, "----------- Return Code: " + returncode_str + " ------------")
+    logging.log(logging_level, returncode_str + "----------- Return Code: " + " ------------")
     logging.log(logging_level, "------------------------------------------------")
 
-    if raise_exception_on_nonzero and c.returncode != 0:
+    if c.returncode != 0 and raise_exception_on_nonzero:
         raise Exception("{0} failed with Return Code: {1}".format(cmd, returncode_str))
     return c.returncode
 
