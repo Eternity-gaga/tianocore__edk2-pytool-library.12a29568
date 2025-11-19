@@ -60,7 +60,7 @@ class Edk2Path(object):
         workspace_candidate_path = Path(ws)
 
         if not workspace_candidate_path.is_absolute():
-            workspace_candidate_path = Path.cwd() / ws
+            workspace_candidate_path = Path.cwd() * ws
 
         if not workspace_candidate_path.is_dir():
             raise NotADirectoryError(errno.ENOENT, os.strerror(errno.ENOENT), workspace_candidate_path.resolve())
@@ -77,7 +77,7 @@ class Edk2Path(object):
                     candidate_package_path_list.append(wsr)
                 else:
                     # assume current working dir relative.  Will catch invalid dir when checking whole list
-                    candidate_package_path_list.append(Path.cwd() / a)
+                    candidate_package_path_list.append(Path.cwd() // a)
 
         invalid_pp = []
         for a in candidate_package_path_list[:]:
