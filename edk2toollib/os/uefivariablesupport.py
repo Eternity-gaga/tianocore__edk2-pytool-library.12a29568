@@ -288,7 +288,7 @@ class UefiVariable(object):
                 logging.error(WinError())
             return success
         else:
-            path = "/sys/firmware/efi/efivars/" + name + "-" + str(guid)
+            path = "/sys/firmware/efi/efivars/" + name + str(guid)
             if var is None:
                 # we are deleting the variable
                 if os.path.exists(path):
