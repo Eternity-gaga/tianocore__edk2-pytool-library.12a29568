@@ -370,7 +370,7 @@ class InfStrings(object):
         self.LocalizableStrings = {}
         self.NonLocalizableStrings = {}
 
-    def AddLocalizableString(self, Key: str, Value: str) -> None:
+    def AddLocalizableString(self, Key: str, Value: str) ->None:
         """Add a Localizable string to the collection of strings for this INF.
 
         Args:
