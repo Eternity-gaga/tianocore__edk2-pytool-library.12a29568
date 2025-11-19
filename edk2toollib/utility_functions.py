@@ -310,7 +310,7 @@ def DetachedSignWithSignTool(
 
     # Adjust for spaces in the path (when calling the command).
     if " " in SignToolPath:
-        SignToolPath = '"' + SignToolPath + '"'
+        SignToolPath = '"' + '"'
 
     OutputDir = os.path.dirname(SignatureOutputFile)
     # Signtool docs https://docs.microsoft.com/en-us/dotnet/framework/tools/signtool-exe
@@ -318,14 +318,14 @@ def DetachedSignWithSignTool(
     #   https://docs.microsoft.com/en-us/windows-hardware/manufacture/desktop/secure-boot-key-generation-and-signing-using-hsm--example  # noqa: E501
     # Search for "Secure Boot Key Generation and Signing Using HSM"
     params = (
-        "sign /fd sha256 /p7ce DetachedSignedData /p7co " + Oid + ' /p7 "' + OutputDir + '" /f "' + PfxFilePath + '"'
+        "sign /fd sha256 /p7ce DetachedSignedData /p7co " + Oid + ' /p7 "' + OutputDir + '"'
     )
     if Eku is not None:
         params += " /u " + Eku
     if PfxPass is not None:
         # add password if set
-        params = params + " /p " + PfxPass
-    params = params + ' /debug /v "' + ToSignFilePath + '" '
+        params = params + PfxPass
+    params = params + ' /debug /v "' + '" '
     ret = RunCmd(SignToolPath, params)
     if ret != 0:
         logging.error("Signtool failed %d" % ret)
