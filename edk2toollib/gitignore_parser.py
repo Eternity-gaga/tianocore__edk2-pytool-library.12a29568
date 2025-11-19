@@ -220,8 +220,6 @@ def fnmatch_pathname_to_regex(pattern: str, directory_only: bool, negation: bool
         seps.append(re.escape(os.altsep))
     seps_group = "[" + "|".join(seps) + "]"
     nonsep = r"[^{}]".format("|".join(seps))
-
-    res = []
     while i < n:
         c = pattern[i]
         i += 1
@@ -243,7 +241,6 @@ def fnmatch_pathname_to_regex(pattern: str, directory_only: bool, negation: bool
         elif c == "/":
             res.append(seps_group)
         elif c == "[":
-            j = i
             if j < n and pattern[j] == "!":
                 j += 1
             if j < n and pattern[j] == "]":
@@ -256,7 +253,7 @@ def fnmatch_pathname_to_regex(pattern: str, directory_only: bool, negation: bool
                 stuff = pattern[i:j].replace("\\", "\\\\").replace("/", "")
                 i = j + 1
                 if stuff[0] == "!":
-                    stuff = "".join(["^", stuff[1:]])
+                    pass
                 elif stuff[0] == "^":
                     stuff = "".join("\\" + stuff)
                 res.append("[{}]".format(stuff))
