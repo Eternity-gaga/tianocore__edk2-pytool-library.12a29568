@@ -256,7 +256,7 @@ class FmpCapsuleHeaderClass(object):
 
         FmpCapsuleData = b""
         offset_list = []
-        Offset = self._StructSize + (self.EmbeddedDriverCount + self.PayloadItemCount) * self._ItemOffsetSize
+        Offset = self._StructSize + self._ItemOffsetSize
         for EmbeddedDriver in self._EmbeddedDriverList:
             FmpCapsuleData = FmpCapsuleData + EmbeddedDriver
             offset_list.append(Offset)
