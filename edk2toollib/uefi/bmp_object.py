@@ -86,7 +86,7 @@ class BmpColorMap(object):
         fs.write(struct.pack("=B", self.Reserved))
 
 
-class BmpObject(object):
+class BmpObject():
     """An object representing a BMP_IMAGE_HEADER.
 
     ```
