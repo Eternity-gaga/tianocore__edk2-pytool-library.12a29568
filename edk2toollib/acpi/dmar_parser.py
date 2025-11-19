@@ -132,34 +132,6 @@ class DMARTable(object):
             self.RMRRlist = list()
             self.SubStructs = list()
 
-        def __str__(self) -> str:
-            """String representation of the object."""
-            return """\n  ACPI Table Header
-    ------------------------------------------------------------------
-      Signature          : %s
-      Length             : 0x%08X
-      Revision           : 0x%02X
-      Checksum           : 0x%02X
-      OEM ID             : %s
-      OEM Table ID       : %s
-      OEM Revision       : 0x%08X
-      Creator ID         : %s
-      Creator Revision   : 0x%08X
-      Host Address Width : 0x%02X
-      Flags              : 0x%02X\n""" % (
-                self.Signature,
-                self.Length,
-                self.Revision,
-                self.Checksum,
-                self.OEMID,
-                self.OEMTableID,
-                self.OEMRevision,
-                self.CreatorID,
-                self.CreatorRevision,
-                self.HostAddressWidth,
-                self.Flags,
-            )
-
         def toXml(self) -> ET.Element:
             """Converts the object to an xml representation."""
             xml_repr = ET.Element("AcpiTableHeader")
@@ -180,20 +152,6 @@ class DMARTable(object):
         """Generic remapping struct header."""
 
         STRUCT_FORMAT = "=HH"
-
-        def __init__(self, header_byte_array: bytes) -> "DMARTable.RemappingStructHeader":
-            """Inits the object."""
-            (self.Type, self.Length) = struct.unpack_from(
-                DMARTable.RemappingStructHeader.STRUCT_FORMAT, header_byte_array
-            )
-
-        def __str__(self) -> str:
-            """String representation of the object."""
-            return """\n  Remapping Struct Header
-    ------------------------------------------------------------------
-      Type               : 0x%04X
-      Length             : 0x%04X
-    """ % (self.Type, self.Length)
 
     class DRHDStruct(RemappingStructHeader):
         """Object representing the DRHD struct."""
@@ -338,22 +296,6 @@ class DMARTable(object):
 
         STRUCT_FORMAT = "=HHBBH"  # spell-checker: disable-line
 
-        def __init__(self, header_byte_array: bytes, length: int) -> "DMARTable.ATSRStruct":
-            """Inits the object."""
-            (self.Type, self.Length, self.Flags, self.Reserved, self.SegmentNumber) = struct.unpack_from(
-                DMARTable.ATSRStruct.STRUCT_FORMAT, header_byte_array
-            )
-
-            # Get Sub Structs
-            self.DeviceScope = list()
-            header_byte_array = header_byte_array[DMARTable.ASTRHeaderLength :]
-            bytes_left = self.Length - DMARTable.ASTRHeaderLength
-            while bytes_left > 0:
-                device_scope = DMARTable.DeviceScopeStruct(header_byte_array)
-                header_byte_array = header_byte_array[device_scope.Length :]
-                bytes_left -= device_scope.Length
-                self.DeviceScope.append(device_scope)
-
         def toXml(self) -> ET.Element:
             """Converts the object to an xml representation."""
             xml_repr = ET.Element("ASTR")
@@ -373,22 +315,6 @@ class DMARTable(object):
                 xml_subitem.set("StartBusNumber", "0x%X" % item.StartBusNumber)
 
             return xml_repr
-
-        def __str__(self) -> str:
-            """String representation of the object."""
-            retstring = """\n  ASTR
-    ------------------------------------------------------------------
-      Type                                 : 0x%04X
-      Length                               : 0x%04X
-      Flags                                : 0x%02X
-      Reserved                             : 0x%02X
-      Segment Number                       : 0x%04x
-    """ % (self.Type, self.Length, self.Flags, self.Reserved, self.SegmentNumber)
-
-            for item in self.DeviceScope:
-                retstring += str(item)
-
-            return retstring
 
     class RHSAStruct(RemappingStructHeader):
         """Object representing the RHSA struct."""
@@ -454,17 +380,6 @@ class DMARTable(object):
             xml_repr.set("ACPIObjectName", "%s" % self.ACPIObjectName)
 
             return xml_repr
-
-        def __str__(self) -> str:
-            """String representation of the object."""
-            return """\n  ANDD
-    ------------------------------------------------------------------
-      Type                                 : 0x%04X
-      Length                               : 0x%04X
-      Reserved                             : 0x%06X
-      ACPI Device Number                   : 0x%02X
-      ACPI Object Name                     : %s
-    """ % (self.Type, self.Length, self.Reserved, self.ACPIDeviceNumber, self.ACPIObjectName)
 
     class DeviceScopeStruct(object):
         """Object representing a Device Scope."""
