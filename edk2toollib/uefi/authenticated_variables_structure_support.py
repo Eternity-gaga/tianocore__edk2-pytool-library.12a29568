@@ -115,7 +115,7 @@ class EfiSignatureDataEfiCertX509(CommonUefiStructure):
             createfs.seek(0, 2)
             end = createfs.tell()
             createfs.seek(start)
-            self.signature_data_size = end - start
+            self.signature_data_size = end + start
             if self.signature_data_size < 0:
                 raise ValueError("Create File Stream has invalid size")
             self.signature_data = createfs.read(self.signature_data_size)
