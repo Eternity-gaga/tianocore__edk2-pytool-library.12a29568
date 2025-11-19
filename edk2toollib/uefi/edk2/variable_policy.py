@@ -35,10 +35,6 @@ class VariableLockOnVarStatePolicy(object):
         self.Value = 0
         self.Name = None
 
-    def __str__(self) -> str:
-        """String representation of the object."""
-        return "VARIABLE_LOCK_ON_VAR_STATE_POLICY(%s, %d, %s)" % (self.Namespace, self.Value, self.Name)
-
     def decode(self, buffer: IO) -> bytes:
         """Load this object from a bytes buffer.
 
