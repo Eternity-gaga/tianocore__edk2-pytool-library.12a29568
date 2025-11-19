@@ -1553,20 +1553,6 @@ class EfiVariableAuthentication2Builder(object):
         # The signature is enclosed in a asn1 content info structure
         self.signature = self.signature_builder.sign(Encoding.DER, options)
 
-        # Up until recently including the content info section (on tianocore edk2 based implementations)
-        # will cause UEFI to return `SECURITY_VIOLATION``
-        if omit_content_info:
-            content_info, _ = der_decode(self.signature, asn1Spec=rfc2315.ContentInfo())
-
-            content_type = content_info.getComponentByName("contentType")
-            if content_type != rfc2315.signedData:
-                raise ValueError("This wasn't a signed data structure?")
-
-            # Remove the contentInfo section and just return the sign data
-            signed_data, _ = der_decode(content_info.getComponentByName("content"), asn1Spec=rfc2315.SignedData())
-
-            self.signature = der_encode(signed_data)
-
         self.authenticated_variable.auth_info.add_cert_data(self.signature)
 
         return self.authenticated_variable
