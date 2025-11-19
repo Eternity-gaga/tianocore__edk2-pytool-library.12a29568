@@ -287,6 +287,34 @@ class IVRS_TABLE(object):
             if data is not None:
                 self.Decode(data)
 
+        def Encode(self) -> bytes:
+            r"""Serializes the object.
+
+            Returns:
+                (str): string representing packed data as bytes (i.e. b'\x01\x00\x03')
+            """
+            byte_str = b""
+            byte_str += struct.pack(
+                IVRS_TABLE.IVHD_STRUCT.struct_format,
+                self.Type,
+                self.Flags,
+                self.Length,
+                self.DeviceID,
+                self.CapabilityOffset,
+                self.IOMMUBaseAddress,
+                self.SegmentGroup,
+                self.IOMMUInfo,
+                self.IOMMUFeatureInfo,
+            )
+
+            if self.IOMMUEFRImage is not None:
+                byte_str += struct.pack(IVRS_TABLE.IVHD_STRUCT.ex_format, self.IOMMUEFRImage, self.Reserved)
+
+            for dte in self.DeviceTableEntries:
+                byte_str += dte.Encode()
+
+            return byte_str
+
         def Decode(self, header_byte_array: bytes) -> None:
             """Loads data into the object from the header_byte_array."""
             (
@@ -332,34 +360,6 @@ class IVRS_TABLE(object):
                 raise Exception(
                     "IVHD length does not add up. Parsed len: %d, reported len: %d" % (self.Length, t_Length)
                 )
-
-        def Encode(self) -> bytes:
-            r"""Serializes the object.
-
-            Returns:
-                (str): string representing packed data as bytes (i.e. b'\x01\x00\x03')
-            """
-            byte_str = b""
-            byte_str += struct.pack(
-                IVRS_TABLE.IVHD_STRUCT.struct_format,
-                self.Type,
-                self.Flags,
-                self.Length,
-                self.DeviceID,
-                self.CapabilityOffset,
-                self.IOMMUBaseAddress,
-                self.SegmentGroup,
-                self.IOMMUInfo,
-                self.IOMMUFeatureInfo,
-            )
-
-            if self.IOMMUEFRImage is not None:
-                byte_str += struct.pack(IVRS_TABLE.IVHD_STRUCT.ex_format, self.IOMMUEFRImage, self.Reserved)
-
-            for dte in self.DeviceTableEntries:
-                byte_str += dte.Encode()
-
-            return byte_str
 
         def addDTEEntry(self, dte: "IVRS_TABLE.DEVICE_TABLE_ENTRY") -> None:
             """Append raw data, update length. checksum will be left untouched."""
