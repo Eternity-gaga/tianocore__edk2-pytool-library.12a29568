@@ -173,9 +173,14 @@ class PolicyTreeSolo(object):
         # Not sure why don't validate here instead of in the init?
         return True
 
-    def get_policy_buffer(self, hash_obj: Union["PolicyTreeAnd", "PolicyTreeOr", "PolicyTreeSolo"]) -> bytes:
+    def get_policy_buffer(self, hash_obj: Union['PolicyTreeAnd', 'PolicyTreeOr',
+        'PolicyTreeSolo']) ->bytes:
         """Creates and returns a buffer representing the policy."""
-        return (b"\x00" * hash_obj.get_size()) + self.policy_obj.get_buffer_for_digest()
+        # Start with initial digest of zeros (size determined by hash algorithm)
+        policy_buffer = b"\x00" * hash_obj.get_size()
+        # Append the policy buffer from our contained policy object
+        policy_buffer += self.policy_obj.get_buffer_for_digest()
+        return policy_buffer
 
     def get_policy(self, hash_obj: Union["PolicyTreeAnd", "PolicyTreeOr"]) -> int:
         """Returns a hashed policy buffer."""
