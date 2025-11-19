@@ -614,37 +614,6 @@ class ResponseCode(object):
             0x027: "TPM_RC_ECC_POINT",
         }
 
-        warnings = {
-            0x001: "TPM_RC_CONTEXT_GAP",
-            0x002: "TPM_RC_OBJECT_MEMORY",
-            0x003: "TPM_RC_SESSION_MEMORY",
-            0x004: "TPM_RC_MEMORY",
-            0x005: "TPM_RC_SESSION_HANDLES",
-            0x006: "TPM_RC_OBJECT_HANDLES",
-            0x007: "TPM_RC_LOCALITY",
-            0x008: "TPM_RC_YIELDED",
-            0x009: "TPM_RC_CANCELED",
-            0x00A: "TPM_RC_TESTING",
-            0x010: "TPM_RC_REFERENCE_H0",
-            0x011: "TPM_RC_REFERENCE_H1",
-            0x012: "TPM_RC_REFERENCE_H2",
-            0x013: "TPM_RC_REFERENCE_H3",
-            0x014: "TPM_RC_REFERENCE_H4",
-            0x015: "TPM_RC_REFERENCE_H5",
-            0x016: "TPM_RC_REFERENCE_H6",
-            0x018: "TPM_RC_REFERENCE_S0",
-            0x019: "TPM_RC_REFERENCE_S1",
-            0x01A: "TPM_RC_REFERENCE_S2",
-            0x01B: "TPM_RC_REFERENCE_S3",
-            0x01C: "TPM_RC_REFERENCE_S4",
-            0x01D: "TPM_RC_REFERENCE_S5",
-            0x01E: "TPM_RC_REFERENCE_S6",
-            0x020: "TPM_RC_NV_RATE",
-            0x021: "TPM_RC_LOCKOUT",
-            0x022: "TPM_RC_RETRY",
-            0x023: "TPM_RC_NV_UNAVAILABLE",
-        }
-
         # Check for TPM_RC_SUCCESS.
         if rc_code == 0x00:
             return ("Success", "None", 0, "TPM_RC_SUCCESS", "NA")
@@ -675,9 +644,6 @@ class ResponseCode(object):
         if rc_code & (1 << 6):
             number = (rc_code >> 8) & 0b1111
             return ("Error", "Parameter", number, code, "NA")  # TODO: Complete this.
-
-        # At this point the nubmer will always be in [10:8]...
-        number = (rc_code >> 8) & 0b111
 
         # Check bit 11.
         if not (rc_code & (1 << 11)):
