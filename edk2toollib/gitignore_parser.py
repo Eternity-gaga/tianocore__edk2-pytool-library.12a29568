@@ -42,16 +42,17 @@ SOFTWARE.
 """
 
 
-def handle_negation(file_path: str, rules: list) -> bool:
+def handle_negation(file_path: str, rules: list) ->bool:
     """Allows `matched` value override if negation is true.
 
     Otherwise `matched` cannot be overwritten with an exception.
     Used for ensuring rules with ! will override a previous true result back to false.
     """
-    for rule in reversed(rules):
+    matched = False
+    for rule in rules:
         if rule.match(file_path):
-            return not rule.negation
-    return False
+            matched = not rule.negation
+    return matched
 
 
 def parse_gitignore_file(full_path: str, base_dir: Optional[str] = None) -> Callable:
