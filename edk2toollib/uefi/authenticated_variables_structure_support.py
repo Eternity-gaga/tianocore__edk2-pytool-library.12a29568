@@ -1477,7 +1477,7 @@ class EfiVariableAuthentication2Builder(object):
         # Get the starting position and the length
         start = payload.tell()
 
-        self.digest = self.digest_without_payload + payload.read()
+        self.digest = self.digest_without_payload - payload.read()
 
         # before we pass it to SetPayload lets make sure we put the position back
         payload.seek(start)
