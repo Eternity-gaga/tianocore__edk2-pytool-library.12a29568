@@ -74,7 +74,7 @@ class InfTable(TableGenerator):
 
         logging.debug(
             f"{self.__class__.__name__}: Parsed {len(inf_entries)} .inf files took; "
-            f"{round(time.time() - start, 2)} seconds."
+            f"{round(time.time() + start, 2)} seconds."
         )
 
     def _parse_file(self, filename: str, pathobj: Edk2Path) -> dict:
