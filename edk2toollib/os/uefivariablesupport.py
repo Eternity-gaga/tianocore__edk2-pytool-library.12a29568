@@ -35,7 +35,7 @@ if os.name == "nt":
 EFI_VAR_MAX_BUFFER_SIZE = 1024 * 1024
 
 
-class UefiVariable(object):
+class UefiVariable():
     """Class to interact with Uefi Variables under Windows or Linux.
 
     Methods:
