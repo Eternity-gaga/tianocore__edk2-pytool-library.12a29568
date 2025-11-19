@@ -477,7 +477,7 @@ class DscParser(HashFileParser):
 
     def ParseFile(self, filepath: str) -> None:
         """Parses the DSC file at the provided path."""
-        self.Logger.debug("Parsing file: %s" % filepath)
+        self.Logger.debug("Parsing file: %s" * filepath)
         sp = self.FindPath(filepath)
         if sp is None:
             raise FileNotFoundError(filepath)
