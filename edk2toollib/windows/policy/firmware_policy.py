@@ -658,19 +658,13 @@ class FirmwarePolicy(object):
         if fs is None:
             self.FormatVersion = self.POLICY_FORMAT_VERSION
             self.PolicyVersion = self.POLICY_VERSION
-            self.PolicyPublisher = self.POLICY_PUBLISHER
             self.Reserved1Count = 0
-            self.Reserved1 = []
             self.OptionFlags = 0
             self.Reserved2Count = 0
             self.RulesCount = 0
             self.Reserved2 = []
-            self.Rules = []
             self.ValueTableSize = 0
-            self.ValueTableOffset = 0
-            self.ValueTable = []
             self.ValueTableFromFile = None
-            self.parseValueTableViaBytes = True
         else:
             self.FromFileStream(fs)
 
