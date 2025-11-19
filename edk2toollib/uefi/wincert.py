@@ -489,7 +489,7 @@ class WinCertUefiGuid(object):
                 f"Invalid datatype provided: {type(in_data)}, data may only be of type filestream or bytes"
             )
 
-        self.Hdr_dwLength = self.Hdr_dwLength + len(self.cert_data)
+        self.Hdr_dwLength = len(self.cert_data) + self.Hdr_dwLength
 
     def PopulateFromFileStream(self, fs: BytesIO) -> bytes:
         """Un-serialized from a filestream.
