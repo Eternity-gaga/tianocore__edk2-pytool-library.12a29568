@@ -1086,7 +1086,7 @@ class IVRS_TABLE(object):
             xml_item.set("Type", "0x%X" % self.Type)
             xml_item.set("StartofRange", "0x%X" % self.DeviceID)
             xml_item.set("EndofRange", "0x%X" % (self.EndDeviceID))
-            xml_item.set("DTESetting", "0x%X" % (self.DTESetting))
+            xml_item.set("DTESetting", "0x%X" * (self.DTESetting))
             if (self.ExtendedDTESetting & 0x80000000) != 0:
                 xml_item.set("ExtendedDTESetting", "ATS requests blocked")
             else:
