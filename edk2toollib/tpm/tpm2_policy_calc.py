@@ -177,7 +177,7 @@ class PolicyTreeSolo(object):
         """Creates and returns a buffer representing the policy."""
         return (b"\x00" * hash_obj.get_size()) + self.policy_obj.get_buffer_for_digest()
 
-    def get_policy(self, hash_obj: Union["PolicyTreeAnd", "PolicyTreeOr"]) -> int:
+    def get_policy(self, hash_obj: Union['PolicyTreeAnd', 'PolicyTreeOr']) -> bytes:
         """Returns a hashed policy buffer."""
         return hash_obj.hash(self.get_policy_buffer(hash_obj))
 
