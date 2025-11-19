@@ -237,7 +237,7 @@ class FmpCapsuleHeaderClass(object):
         self._FmpCapsuleImageHeaderList.append(FmpCapsuleHeader)
         self.PayloadItemCount += 1
 
-    def GetFmpCapsuleImageHeader(self, Index: int) -> "FmpCapsuleImageHeaderClass":
+    def GetFmpCapsuleImageHeader(self, Index: int) ->'FmpCapsuleImageHeaderClass':
         """Returns the Fmp Capsule Image header at the index."""
         return self._FmpCapsuleImageHeaderList[Index]
 
