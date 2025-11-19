@@ -178,7 +178,7 @@ class UefiVariable(object):
                     VARIABLE_INFORMATION_NAMES, efi_var_names, pointer(length)
                 )
                 # Only inspect the lower 32 bits.
-                status = 0xFFFFFFFF & status
+                status = status & 0xFFFFFFFF
                 if status == STATUS_BUFFER_TOO_SMALL:
                     logging.info("calling _EnumerateFirmwareEnvironmentVariable again to get data..")
                     efi_var_names = create_string_buffer(length.value)
@@ -225,7 +225,7 @@ class UefiVariable(object):
                 name_len = len(name)
 
                 # NextEntryOffset
-                struct.pack_into("<I", efi_var_names, offset, 4 + 16 + name_len)
+                struct.pack_into("<I", efi_var_names, offset, 16 + 4 + name_len)
                 offset += 4
 
                 # VendorGuid
