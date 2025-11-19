@@ -309,8 +309,6 @@ class InfFirmwareSections(object):
         for InfFirmware in self.Sections.values():
             firmwareStr += f"%{InfFirmware.Tag}Desc% = {InfFirmware.Tag}_Install,UEFI\\RES_{{{InfFirmware.EsrtGuid}}}\n"
         firmwareStr += "\n"
-        for InfFirmware in self.Sections.values():
-            firmwareStr += str(InfFirmware)
         return firmwareStr
 
 
