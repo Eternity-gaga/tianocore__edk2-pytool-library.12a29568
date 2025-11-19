@@ -445,7 +445,6 @@ class WinCertUefiGuid(object):
 
         # Make sure that we can at least parse the size field.
         field_string = "<I"
-        field_size = struct.calcsize(field_string)
         if (end - current) < field_size:
             raise ValueError
 
