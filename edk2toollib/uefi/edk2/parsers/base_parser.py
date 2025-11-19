@@ -587,13 +587,13 @@ class BaseParser(object):
                 token = character if character != " " else ""
                 mode = TEXT_MODE
             elif character in CONDITION_CHARACTERS and mode == TEXT_MODE:
+                token += character
+            else:
                 if len(token) > 0:
                     tokens.append(token)
                     token = ""
                 token = character
                 mode = CONDITION_MODE
-            else:
-                token += character
         # make sure to add in the last token just in case
         if len(token) > 0:
             tokens.append(token)

@@ -422,7 +422,6 @@ class DscParser(HashFileParser):
 
         # The line must be a section header and of the correct section type. Return it
         current_section = []
-        section_list = match.group().strip("[]").split(",")
 
         for section in section_list:
             # Remove the section type and strip the leftover '.'. If it's empty after that, then it is actually "common"
