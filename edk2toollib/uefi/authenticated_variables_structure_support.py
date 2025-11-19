@@ -84,6 +84,40 @@ class EfiSignatureDataEfiCertX509(CommonUefiStructure):
     STATIC_STRUCT_SIZE = 16
     FIXED_SIZE = False
 
+    @property
+    def SignatureData(self) -> bytes:
+        """Returns the Signature Data."""
+        warn("SignatureData is deprecated. Use signature_data instead.", DeprecationWarning, 2)
+        return self.signature_data
+
+    def PopulateFromFileStream(self, fs: BinaryIO, decodesize: int) -> None:
+        """Decodes an object from a filestream.
+
+        Args:
+            fs: filestream
+            decodesize: amount to decode.
+
+        Raises:
+            (ValueError): Invalid filestream
+            (ValueError): Invalid Decode Size
+        """
+        warn("PopulateFromFileStream() is deprecated. Use decode() instead.", DeprecationWarning, 2)
+        self.decode(fs, decodesize=decodesize)
+
+    def GetTotalSize(self) -> int:
+        """Returns the total size of the object."""
+        warn("GetTotalSize() is deprecated. Use get_total_size() instead.", DeprecationWarning, 2)
+        return self.get_total_size()
+
+    def GetBytes(self) -> bytes:
+        """Return bytes array produced by Write()."""
+        warn("GetBytes() is deprecated. Use encode() instead.", DeprecationWarning, 2)
+        return self.encode()
+
+    def get_total_size(self) -> int:
+        """Returns the total size of the object."""
+        return EfiSignatureDataEfiCertX509.STATIC_STRUCT_SIZE + self.signature_data_size
+
     def __init__(
         self,
         decodefs: BinaryIO = None,
@@ -127,48 +161,6 @@ class EfiSignatureDataEfiCertX509(CommonUefiStructure):
         else:
             raise ValueError("Invalid Parameters - Not Supported")
 
-    @property
-    def SignatureOwner(self) -> uuid.UUID:
-        """Returns the Signature Owner as a uuid object."""
-        warn("SignatureOwner is deprecated. Use signature_owner instead.", DeprecationWarning, 2)
-        return self.signature_owner
-
-    @SignatureOwner.setter
-    def SignatureOwner(self, value: uuid.UUID) -> None:
-        """Sets the Signature Owner from a uuid object."""
-        warn("SignatureOwner is deprecated. Use signature_owner instead.", DeprecationWarning, 2)
-        self.signature_owner = value
-
-    @property
-    def SignatureData(self) -> bytes:
-        """Returns the Signature Data."""
-        warn("SignatureData is deprecated. Use signature_data instead.", DeprecationWarning, 2)
-        return self.signature_data
-
-    @SignatureData.setter
-    def SignatureData(self, value: bytes) -> None:
-        """Sets the Signature Data."""
-        warn("SignatureData is deprecated. Use signature_data instead.", DeprecationWarning, 2)
-        self.signature_data = value
-
-    def __lt__(self, other: "EfiSignatureDataEfiCertX509") -> bool:
-        """Less-than comparison for sorting. Looks at signature_data only, not signature_owner."""
-        return self.signature_data < other.signature_data
-
-    def PopulateFromFileStream(self, fs: BinaryIO, decodesize: int) -> None:
-        """Decodes an object from a filestream.
-
-        Args:
-            fs: filestream
-            decodesize: amount to decode.
-
-        Raises:
-            (ValueError): Invalid filestream
-            (ValueError): Invalid Decode Size
-        """
-        warn("PopulateFromFileStream() is deprecated. Use decode() instead.", DeprecationWarning, 2)
-        self.decode(fs, decodesize=decodesize)
-
     def decode(self, fs: BinaryIO, decodesize: int) -> None:
         """Decodes an object from a filestream.
 
@@ -204,10 +196,57 @@ class EfiSignatureDataEfiCertX509(CommonUefiStructure):
         self.signature_data_size = decodesize - EfiSignatureDataEfiCertX509.STATIC_STRUCT_SIZE
         self.signature_data = fs.read(self.signature_data_size)
 
-    def Print(self, compact: bool = False, outfs: IO = sys.stdout) -> None:
-        """Prints to the console."""
-        warn("Print() is deprecated. Use print() instead.", DeprecationWarning, 2)
-        self.print(compact=compact, outfs=outfs)
+    def write(self, fs: BinaryIO) -> None:
+        """Write the object to the filestream.
+
+        Args:
+            fs: filestream
+
+        Raises:
+            (ValueError): Invalid filestream
+            (ValueError): Invalid object
+        """
+        if fs is None:
+            raise ValueError("Invalid File Output Stream")
+        if self.signature_data is None:
+            raise ValueError("Invalid object")
+
+        fs.write(self.encode())
+
+    @property
+    def SignatureOwner(self) -> uuid.UUID:
+        """Returns the Signature Owner as a uuid object."""
+        warn("SignatureOwner is deprecated. Use signature_owner instead.", DeprecationWarning, 2)
+        return self.signature_owner
+
+    @SignatureData.setter
+    def SignatureData(self, value: bytes) -> None:
+        """Sets the Signature Data."""
+        warn("SignatureData is deprecated. Use signature_data instead.", DeprecationWarning, 2)
+        self.signature_data = value
+
+    def __lt__(self, other: "EfiSignatureDataEfiCertX509") -> bool:
+        """Less-than comparison for sorting. Looks at signature_data only, not signature_owner."""
+        return self.signature_data < other.signature_data
+
+    def Write(self, fs: BinaryIO) -> None:
+        """Write the object to the filestream.
+
+        Args:
+            fs: filestream
+
+        Raises:
+            (ValueError): Invalid filestream
+            (ValueError): Invalid object
+        """
+        warn("Write() is deprecated. Use write() instead.", DeprecationWarning, 2)
+        self.write(fs)
+
+    @SignatureOwner.setter
+    def SignatureOwner(self, value: uuid.UUID) -> None:
+        """Sets the Signature Owner from a uuid object."""
+        warn("SignatureOwner is deprecated. Use signature_owner instead.", DeprecationWarning, 2)
+        self.signature_owner = value
 
     def print(self, compact: bool = False, outfs: IO = sys.stdout) -> None:
         """Prints to the console."""
@@ -234,53 +273,14 @@ class EfiSignatureDataEfiCertX509(CommonUefiStructure):
             outfs.write(s)
             outfs.write("\n")
 
-    def Write(self, fs: BinaryIO) -> None:
-        """Write the object to the filestream.
-
-        Args:
-            fs: filestream
-
-        Raises:
-            (ValueError): Invalid filestream
-            (ValueError): Invalid object
-        """
-        warn("Write() is deprecated. Use write() instead.", DeprecationWarning, 2)
-        self.write(fs)
-
-    def write(self, fs: BinaryIO) -> None:
-        """Write the object to the filestream.
-
-        Args:
-            fs: filestream
-
-        Raises:
-            (ValueError): Invalid filestream
-            (ValueError): Invalid object
-        """
-        if fs is None:
-            raise ValueError("Invalid File Output Stream")
-        if self.signature_data is None:
-            raise ValueError("Invalid object")
-
-        fs.write(self.encode())
-
-    def GetBytes(self) -> bytes:
-        """Return bytes array produced by Write()."""
-        warn("GetBytes() is deprecated. Use encode() instead.", DeprecationWarning, 2)
-        return self.encode()
-
     def encode(self) -> bytes:
         """Return bytes array produced by Write()."""
         return self.signature_owner.bytes_le + self.signature_data
 
-    def GetTotalSize(self) -> int:
-        """Returns the total size of the object."""
-        warn("GetTotalSize() is deprecated. Use get_total_size() instead.", DeprecationWarning, 2)
-        return self.get_total_size()
-
-    def get_total_size(self) -> int:
-        """Returns the total size of the object."""
-        return EfiSignatureDataEfiCertX509.STATIC_STRUCT_SIZE + self.signature_data_size
+    def Print(self, compact: bool = False, outfs: IO = sys.stdout) -> None:
+        """Prints to the console."""
+        warn("Print() is deprecated. Use print() instead.", DeprecationWarning, 2)
+        self.print(compact=compact, outfs=outfs)
 
 
 class EfiSignatureDataEfiCertSha256(CommonUefiStructure):
