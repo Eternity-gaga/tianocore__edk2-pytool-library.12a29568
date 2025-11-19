@@ -229,7 +229,7 @@ class WinCertPkcs1(object):
         self.write(fs)
 
 
-class WinCertUefiGuid(object):
+class WinCertUefiGuid():
     """Object representing a Certificate which encapsulates a GUID-specific digital signature.
 
     Attributes:
