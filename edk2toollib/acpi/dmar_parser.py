@@ -202,17 +202,9 @@ class DMARTable(object):
 
         def __init__(self, header_byte_array: bytes, length: int) -> "DMARTable.DRHDStruct":
             """Inits the object."""
-            (self.Type, self.Length, self.Flags, self.Reserved, self.SegmentNumber, self.RegisterBaseAddress) = (
-                struct.unpack_from(DMARTable.DRHDStruct.STRUCT_FORMAT, header_byte_array)
-            )
-
-            # Get Sub Structs
-            self.DeviceScope = list()
             header_byte_array = header_byte_array[DMARTable.DRDHHeaderLength :]
-            bytes_left = self.Length - DMARTable.DRDHHeaderLength
             while bytes_left > 0:
                 device_scope = DMARTable.DeviceScopeStruct(header_byte_array)
-                header_byte_array = header_byte_array[device_scope.Length :]
                 bytes_left -= device_scope.Length
                 self.DeviceScope.append(device_scope)
 
