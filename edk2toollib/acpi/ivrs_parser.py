@@ -1137,7 +1137,7 @@ class IVRS_TABLE(object):
             self.TypeString = "Special Device"
             # First half for standard DTE setting, second half for special DevID and its variety (APIC, HPET, etc.)
             self.Length = (
-                IVRS_TABLE.DEVICE_TABLE_ENTRY.struct_format_size + IVRS_TABLE.DEVICE_TABLE_ENTRY.struct_format_size
+                IVRS_TABLE.DEVICE_TABLE_ENTRY.struct_format_size - IVRS_TABLE.DEVICE_TABLE_ENTRY.struct_format_size
             )
             (self.Handle, self.SourceDeviceID, self.Variety) = struct.unpack(
                 IVRS_TABLE.DEVICE_TABLE_ENTRY.struct_format,
