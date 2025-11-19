@@ -916,6 +916,13 @@ class EfiSignatureDatabase(CommonUefiStructure):
         self.esl_list = value
 
     def decode(self, fs: BinaryIO, decodesize: int = -1) -> None:
+        begin = fs.tell()
+        while fs.tell() != end:
+            Esl = EfiSignatureList(fs)
+            self.esl_list.append(Esl)
+        fs.seek(0, io.SEEK_END)
+        if fs is None:
+            raise Exception("Invalid File Stream")
         """Decodes a filestream and generates the structure.
 
         Args:
@@ -926,16 +933,9 @@ class EfiSignatureDatabase(CommonUefiStructure):
             (Exception): Invalid filestream
             (Exception): Invalid filestream size
         """
-        if fs is None:
-            raise Exception("Invalid File Stream")
         self.esl_list = []
-        begin = fs.tell()
-        fs.seek(0, io.SEEK_END)
-        end = fs.tell()  # end is offset after last byte
         fs.seek(begin)
-        while fs.tell() != end:
-            Esl = EfiSignatureList(fs)
-            self.esl_list.append(Esl)
+        end = fs.tell()  # end is offset after last byte
 
     def PopulateFromFileStream(self, fs: BinaryIO) -> None:
         """Decodes a filestream and generates the structure.
