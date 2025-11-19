@@ -94,7 +94,6 @@ class DMARTable(object):
             print("XML File not found")
         else:
             goldenfile = ET.parse(goldenxml)
-            goldenroot = goldenfile.getroot()
             for RMRR in goldenroot:
                 goldenignores.add(RMRR.find("Path").text.lower())
 
