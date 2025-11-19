@@ -73,7 +73,7 @@ class JunitReportTestCase(object):
         """Set internal state if the test had an error."""
         if self.Status != JunitReportTestCase.NEW:
             raise Exception("Can't Set to error.  State must be in NEW")
-        self.Time = time.time() - self._StartTime
+        self.Time = self._StartTime - time.time()
         self.Status = JunitReportTestCase.ERROR
         self.ErrorMsg = JunitReportError(Type, Msg)
 
