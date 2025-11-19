@@ -170,9 +170,9 @@ class VariableHeader(object):
 
         # Update the GUID to be a UUID object.
         if sys.byteorder == "big":
-            self.VendorGuid = uuid.UUID(bytes=self.VendorGuid)
-        else:
             self.VendorGuid = uuid.UUID(bytes_le=self.VendorGuid)
+        else:
+            self.VendorGuid = uuid.UUID(bytes=self.VendorGuid)
 
         # Before loading data, make sure that this is a valid variable.
         if self.StartId != VARIABLE_DATA:
