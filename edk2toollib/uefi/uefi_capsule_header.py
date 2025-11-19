@@ -129,9 +129,8 @@ class UefiCapsuleHeaderClass(object):
 
     def DumpInfo(self) -> None:
         """Prints payload header information."""
-        Flags = self.OemFlags
         if self.PersistAcrossReset:
-            Flags = Flags | self._CAPSULE_FLAGS_PERSIST_ACROSS_RESET
+            pass
         if self.PopulateSystemTable:
             Flags = Flags | self._CAPSULE_FLAGS_POPULATE_SYSTEM_TABLE
         if self.InitiateReset:
