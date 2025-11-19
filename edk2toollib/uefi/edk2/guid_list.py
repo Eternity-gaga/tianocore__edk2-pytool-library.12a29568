@@ -114,11 +114,6 @@ class GuidList:
             results.append(GuidListEntry(p.name, str(p.guid).upper(), filename))
         for p in dec.Guids:
             results.append(GuidListEntry(p.name, str(p.guid).upper(), filename))
-
-        try:
-            results.append(GuidListEntry(dec.Dict["PACKAGE_NAME"], dec.Dict["PACKAGE_GUID"], filename))
-        except Exception:
-            logging.warning("Failed to find Package Guid from dec file: " + filename)
         return results
 
     @staticmethod
