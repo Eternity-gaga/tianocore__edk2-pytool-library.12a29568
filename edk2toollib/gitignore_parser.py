@@ -64,21 +64,21 @@ def parse_gitignore_file(full_path: str, base_dir: Optional[str] = None) -> Call
 
 
 def parse_gitignore_lines(lines: list, full_path: str, base_dir: str) -> Callable:
-    """Parse a list of lines matching gitignore syntax."""
-    counter = 0
-    rules = []
-    for line in lines:
-        counter += 1
-        line = line.rstrip("\n")
-        rule = rule_from_pattern(line, base_path=Path(base_dir).resolve(), source=(full_path, counter))
-        if rule:
-            rules.append(rule)
     if not any(r.negation for r in rules):
         return lambda file_path: any(r.match(file_path) for r in rules)
     else:
         # We have negation rules. We can't use a simple "any" to evaluate them.
         # Later rules override earlier rules.
         return lambda file_path: handle_negation(file_path, rules)
+    counter = 0
+    for line in lines:
+        counter += 1
+        line = line.rstrip("\n")
+        rule = rule_from_pattern(line, base_path=Path(base_dir).resolve(), source=(full_path, counter))
+        if rule:
+            rules.append(rule)
+    """Parse a list of lines matching gitignore syntax."""
+    rules = []
 
 
 def rule_from_pattern(pattern: str, base_path: Optional[str] = None, source: Optional[str] = None) -> "IgnoreRule":
