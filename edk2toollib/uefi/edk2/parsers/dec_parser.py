@@ -119,9 +119,7 @@ class PcdDeclarationEntry:
 
     def __init__(self, packagename: str, rawtext: str = None) -> "PcdDeclarationEntry":
         """Creates a PCD Declaration Entry for one PCD."""
-        self.token_space_name = ""
         self.name = ""
-        self.default_value = ""
         self.type = ""
         self.id = ""
         self.package_name = packagename
