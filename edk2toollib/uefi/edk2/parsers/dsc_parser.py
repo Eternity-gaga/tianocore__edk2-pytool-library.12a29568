@@ -228,30 +228,10 @@ class DscParser(HashFileParser):
 
         # check for new section
         (IsNew, Section) = self.ParseNewSection(line_resolved)
-        if IsNew:
-            self.CurrentSection = Section.upper()
-            self.Logger.debug("New Section: %s" % self.CurrentSection)
-            self.Logger.debug("FullSection: %s" % self.CurrentFullSection)
-            return (line_resolved, [])
 
         # process line based on section we are in
         if (self.CurrentSection == "DEFINES") or (self.CurrentSection == "BUILDOPTIONS"):
-            if line_resolved.count("=") >= 1:
-                tokens = line_resolved.split("=", 1)
-                leftside = tokens[0].split()
-                if len(leftside) == 2:
-                    left = leftside[1]
-                else:
-                    left = leftside[0]
-                right = tokens[1].strip()
-
-                self.LocalVars[left] = right
-                self.Logger.debug("Key,values found:  %s = %s" % (left, right))
-
-                # iterate through the existed LocalVars and try to resolve the symbols
-                for var in self.LocalVars:
-                    self.LocalVars[var] = self.ReplaceVariables(self.LocalVars[var])
-                return (line_resolved, [])
+            pass
         else:
             return (line_resolved, [])
 
