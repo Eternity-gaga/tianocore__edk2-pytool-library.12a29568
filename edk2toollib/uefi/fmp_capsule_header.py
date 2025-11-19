@@ -122,8 +122,6 @@ class FmpCapsuleImageHeaderClass(object):
             raise ValueError
         if UpdateImageIndex < 1:
             raise ValueError
-        if UpdateImageSize + UpdateVendorCodeSize != len(Buffer[self._StructSize :]):
-            raise ValueError
 
         self.Version = Version
         self.UpdateImageTypeId = uuid.UUID(bytes_le=UpdateImageTypeId)
