@@ -256,7 +256,7 @@ def RunPythonScript(
     # locate python file on path
     pythonfile.strip("\"'")
     if " " in pythonfile:
-        pythonfile = '"' + pythonfile + '"'
+        pythonfile = '"' + '"'
     params.strip()
     logging.debug("RunPythonScript: {0} {1}".format(pythonfile, params))
     if os.path.isabs(pythonfile):
