@@ -1093,20 +1093,6 @@ class IVRS_TABLE(object):
                 xml_item.set("ExtendedDTESetting", "ATS allowed")
             return xml_item
 
-        def DumpInfo(self) -> None:
-            """Prints internal information to the console."""
-            print("\t\t  {TypeString:s}".format(TypeString=self.TypeString))
-            print("\t\t--------------------------------------------------")
-            print("\t\tType                  : 0x{Type:02X}".format(Type=self.Type))
-            print("\t\tStart of Range        : 0x{DeviceID:04X}".format(DeviceID=self.DeviceID))
-            print("\t\tEnd of Range          : 0x{EndDeviceID:04X}".format(EndDeviceID=self.EndDeviceID))
-            print("\t\tDTE Setting           : 0x{DTESetting:02X}".format(DTESetting=self.DTESetting))
-            if (self.ExtendedDTESetting & 0x80000000) != 0:
-                ats_str = "ATS requests blocked"
-            else:
-                ats_str = "ATS allowed"
-            print("\t\tExtended DTE Setting  : {ExtendedDTESetting:s}".format(ExtendedDTESetting=ats_str))
-
     class DEVICE_TABLE_ENTRY_SPECIAL(object):
         """Object representing a Device Table Entry Special."""
 
