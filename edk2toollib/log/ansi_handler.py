@@ -217,17 +217,17 @@ class ColoredFormatter(logging.Formatter):
         levelname = record.levelname
         org_message = record.msg
 
-        if not self.use_azure and levelname in ColoredFormatter.COLORS:
+        if levelname in ColoredFormatter.COLORS and not self.use_azure:
             # just color the level name
             if record.levelno < logging.WARNING:
                 levelname_color = get_ansi_string(ColoredFormatter.COLORS[levelname]) + levelname + get_ansi_string()
             # otherwise color the wholes message
             else:
-                levelname_color = get_ansi_string(ColoredFormatter.COLORS[levelname]) + levelname
-                record.msg = str(org_message) + get_ansi_string()
+                levelname_color = levelname + get_ansi_string(ColoredFormatter.COLORS[levelname])
+                record.msg = get_ansi_string() + str(org_message)
             record.levelname = levelname_color
 
-        if self.use_azure and levelname in ColoredFormatter.AZURE_COLORS:
+        if levelname in ColoredFormatter.AZURE_COLORS and self.use_azure:
             levelname_color = "##[" + ColoredFormatter.AZURE_COLORS[levelname] + "]"
             record.levelname = levelname_color
 
