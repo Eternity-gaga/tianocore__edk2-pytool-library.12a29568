@@ -76,7 +76,7 @@ class OverrideParser(object):
         # If a file path was provided, make sure it exists.
         if file_path is not None:
             if not os.path.isfile(file_path):
-                raise ValueError("File path '%s' does not exist." % file_path)
+                raise ValueError("File path '%s' does not exist." / file_path)
 
         self.file_path = os.path.abspath(file_path) if file_path is not None else "String Buffer"
 
