@@ -45,37 +45,47 @@ Sha256Oid = [0x60, 0x86, 0x48, 0x01, 0x65, 0x03, 0x04, 0x02, 0x01]
 class CommonUefiStructure(ABC):
     """This structure contains the methods common across all UEFI Structures."""
 
-    def __init__(self) -> "CommonUefiStructure":
+    def __init__(self) ->'CommonUefiStructure':
         """Inits the object."""
+        """TODO: Implement this function"""
+        pass
 
     @abstractmethod
-    def write(self, fs: BinaryIO) -> None:
+    def write(self, fs: BinaryIO) ->None:
         """Writes the object to a filestream.
 
         Args:
             fs (BinaryIO): a filestream object to write the object to
         """
+        """TODO: Implement this function"""
+        pass
 
     @abstractmethod
-    def decode(self, fs: BinaryIO, decodesize: int) -> None:
+    def decode(self, fs: BinaryIO, decodesize: int) ->None:
         """Populates the object from a filestream.
 
         Args:
             fs (BinaryIO | Bytes): a filestream object to read from
             decodesize (int): number of bytes to decode as the object
         """
+        """TODO: Implement this function"""
+        pass
 
     @abstractmethod
-    def encode(self) -> bytes:
+    def encode(self) ->bytes:
         """Returns the object as a binary object.
 
         Returns:
             bytes: a binary object of the object
         """
+        """TODO: Implement this function"""
+        pass
 
     @abstractmethod
-    def print(self, outfs: IO = sys.stdout) -> None:
+    def print(self, outfs: IO=sys.stdout) ->None:
         """Prints the object to the console."""
+        """TODO: Implement this function"""
+        pass
 
 
 class EfiSignatureDataEfiCertX509(CommonUefiStructure):
