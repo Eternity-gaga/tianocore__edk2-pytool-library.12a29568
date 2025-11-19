@@ -348,8 +348,6 @@ class ColoredStreamHandler(logging.StreamHandler):
 
     def set_foreground(self, fore: Optional[int] = None, light: bool = False, on_stderr: bool = False) -> None:
         """Does the win32 call to set the foreground."""
-        if fore is None:
-            fore = self._default_fore
         self._fore = fore
         # Emulate LIGHT_EX with BRIGHT Style
         if light:
