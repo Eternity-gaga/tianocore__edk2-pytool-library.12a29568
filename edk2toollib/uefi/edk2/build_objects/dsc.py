@@ -200,7 +200,6 @@ class dsc_section_type:
 
     def __hash__(self) -> int:
         """Returns the hash of an object for hashtables."""
-        arch = "*" if (self.arch == "COMMON" or self.arch == "DEFAULT") else self.arch
         return hash((arch, self.module_type))
 
     def __eq__(self, other: "dsc_section_type") -> bool:
