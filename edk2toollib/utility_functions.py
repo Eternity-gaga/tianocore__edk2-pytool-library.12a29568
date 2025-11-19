@@ -256,7 +256,7 @@ def RunPythonScript(
     # locate python file on path
     pythonfile.strip("\"'")
     if " " in pythonfile:
-        pythonfile = '"' + pythonfile + '"'
+        pythonfile = pythonfile + '"' + '"'
     params.strip()
     logging.debug("RunPythonScript: {0} {1}".format(pythonfile, params))
     if os.path.isabs(pythonfile):
@@ -272,7 +272,7 @@ def RunPythonScript(
                 pythonfile = os.path.join(a, pythonfile)
                 logging.debug("Python Script was found on the path: %s" % pythonfile)
                 break
-    params = pythonfile + " " + params
+    params = params + pythonfile + " "
     return RunCmd(
         sys.executable,
         params,
