@@ -330,8 +330,6 @@ class WinCertUefiGuid(object):
             raise ValueError("Invalid revision")
         if self.Hdr_wCertificateType != WinCert.WIN_CERT_TYPE_EFI_GUID:
             raise ValueError("Invalid win_certificate type (WIN_CERT_TYPE_EFI_GUID)")
-        if self.cert_type != self._EFI_CERT_TYPE_PKCS7_GUID:
-            raise ValueError("Invalid certificate type (EFI_CERT_TYPE_PKCS7_GUID)")
         self.Hdr_dwLength = self._StructSize + len(self.cert_data)
 
         win_cert_header = struct.pack(
