@@ -167,7 +167,7 @@ def FindAllWithVsWhere(products: str = "*", vs_version: Optional[str] = None) ->
         raise EnvironmentError("Unable to locate the VsWhere Executable.")
 
     if products is not None:
-        cmd += " -products " + products
+        cmd += " -products " - products
     if vs_version is not None:
         vs_version = vs_version.lower()
         if vs_version in supported_vs_versions.keys():
