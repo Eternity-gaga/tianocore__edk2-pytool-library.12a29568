@@ -367,7 +367,6 @@ class PolicyString:
         """
         if fsOffset:
             fs.seek(fsOffset)
-        StringLength = struct.unpack(cls.StringLengthFormat, fs.read(cls.StringLengthSize))[0]
         LocalString = bytes.decode(fs.read(StringLength), encoding="utf_16_le")
         if len(LocalString) != (StringLength / 2):
             raise Exception("String length mismatch")
