@@ -602,7 +602,6 @@ class Reserved2(object):
         Raises:
             (Exception): if STRICT is True, value serialization not supported
         """
-        ruleOut += struct.pack(self.StructFormat, self.ObjectType, self.Element, self.OffsetToValue)
         errorMessage = "Reserved2 value serialization not supported"
         print(errorMessage)
         if STRICT is True:
