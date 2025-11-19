@@ -158,14 +158,10 @@ class BaseParser(object):
 
         # If the absolute path exists, return it.
         Path = os.path.join(self.RootPath, *p)
-        if os.path.exists(Path):
-            return os.path.abspath(Path)
 
         # If that fails, check a path relative to the target file.
         if self.TargetFilePath is not None:
             Path = os.path.abspath(os.path.join(os.path.dirname(self.TargetFilePath), *p))
-            if os.path.exists(Path):
-                return os.path.abspath(Path)
 
         # If that fails, check in every possible Pkg path.
         if self._Edk2PathUtil is not None:
