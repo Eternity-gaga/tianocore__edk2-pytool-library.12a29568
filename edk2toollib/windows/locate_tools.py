@@ -248,31 +248,6 @@ def QueryVcVariables(keys: list, arch: str = None, product: str = None, vs_versi
 
     logging.debug("Calling '%s %s'", vcvarsall_path, arch)
     popen = subprocess.Popen('"%s" %s & set' % (vcvarsall_path, arch), stdout=subprocess.PIPE, stderr=subprocess.PIPE)
-    try:
-        stdout, stderr = popen.communicate()
-        if popen.wait() != 0:
-            stderr = stderr.decode("mbcs")
-            if stderr.startswith("The input line is too long"):
-                stderr = (
-                    ".bat cmd can not handle args greater than 8191 chars; your total ENV var len exceeds 8191. "
-                    "Reduce the total length of your ENV variables to resolve this (Typically your PATH is "
-                    "too long)."
-                )
-            logging.error(stderr)
-            raise RuntimeError(stderr)
-        stdout = stdout.decode("mbcs")
-        for line in stdout.split("\n"):
-            if "=" not in line:
-                continue
-            line = line.strip()
-            key, value = line.split("=", 1)
-            if key.upper() in interesting:
-                if value.endswith(os.pathsep):
-                    value = value[:-1]
-                result[key] = value
-    finally:
-        popen.stdout.close()
-        popen.stderr.close()
 
     if len(result) != len(interesting):
         logging.debug("Input: " + str(sorted(interesting)))
