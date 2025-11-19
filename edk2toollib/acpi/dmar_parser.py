@@ -425,46 +425,39 @@ class DMARTable(object):
 
     class ANDDStruct(RemappingStructHeader):
         """Object representing the ANDD struct."""
+        STRUCT_FORMAT = "=HHBB"  # spell-checker: disable-line
 
-        header_format = "=HH"
-
-        def __init__(self, header_byte_array: bytes, length: int) -> "DMARTable.ANDDStruct":
+        def __init__(self, header_byte_array: bytes, length: int
+            ) ->'DMARTable.ANDDStruct':
             """Inits the object."""
-            self.STRUCT_FORMAT = "=B"
-            (self.Type, self.Length) = struct.unpack_from(DMARTable.ANDDStruct.header_format, header_byte_array)
+            (self.Type, self.Length, self.Reserved, self.AcpiDeviceNumber) = struct.unpack_from(
+                DMARTable.ANDDStruct.STRUCT_FORMAT, header_byte_array
+            )
 
-            # Since there is no variable of size 3 we need to manually pull into reserved
-            self.Reserved = 0
-            for i in range(6, 3, -1):
-                self.Reserved = self.Reserved << 8
-                self.Reserved |= struct.unpack("<B", header_byte_array[i : i + 1])[0]
-            header_byte_array = header_byte_array[7:]
+            # Get the ACPI object name (null-terminated string)
+            name_length = self.Length - DMARTable.ANDDHeaderLength
+            self.AcpiObjectName = header_byte_array[DMARTable.ANDDHeaderLength:DMARTable.ANDDHeaderLength + name_length].decode('ascii').rstrip('\x00')
 
-            # Unpack remaining values
-            self.STRUCT_FORMAT = self.STRUCT_FORMAT + str(self.Length - DMARTable.ANDDHeaderLength) + "s"
-            (self.ACPIDeviceNumber, self.ACPIObjectName) = struct.unpack_from(self.STRUCT_FORMAT, header_byte_array)
-
-        def toXml(self) -> ET.Element:
+        def toXml(self) ->ET.Element:
             """Converts the object to an xml representation."""
             xml_repr = ET.Element("ANDD")
             xml_repr.set("Type", "0x%X" % self.Type)
             xml_repr.set("Length", "0x%X" % self.Length)
             xml_repr.set("Reserved", "0x%X" % self.Reserved)
-            xml_repr.set("ACPIDeviceNumber", "0x%X" % self.ACPIDeviceNumber)
-            xml_repr.set("ACPIObjectName", "%s" % self.ACPIObjectName)
-
+            xml_repr.set("AcpiDeviceNumber", "0x%X" % self.AcpiDeviceNumber)
+            xml_repr.set("AcpiObjectName", "%s" % self.AcpiObjectName)
             return xml_repr
 
-        def __str__(self) -> str:
+        def __str__(self) ->str:
             """String representation of the object."""
             return """\n  ANDD
-    ------------------------------------------------------------------
-      Type                                 : 0x%04X
-      Length                               : 0x%04X
-      Reserved                             : 0x%06X
-      ACPI Device Number                   : 0x%02X
-      ACPI Object Name                     : %s
-    """ % (self.Type, self.Length, self.Reserved, self.ACPIDeviceNumber, self.ACPIObjectName)
+        ------------------------------------------------------------------
+          Type                  : 0x%04X
+          Length                : 0x%04X
+          Reserved              : 0x%02X
+          ACPI Device Number    : 0x%02X
+          ACPI Object Name      : %s
+        """ % (self.Type, self.Length, self.Reserved, self.AcpiDeviceNumber, self.AcpiObjectName)
 
     class DeviceScopeStruct(object):
         """Object representing a Device Scope."""
