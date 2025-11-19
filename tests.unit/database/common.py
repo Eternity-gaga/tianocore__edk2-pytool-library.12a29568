@@ -167,11 +167,12 @@ class Tree:
     def create_component(self, name: str, module_type: str, **kwargs):
         """Creates a Component INF in the empty tree."""
         path = self.component_folder / f"{name}.inf"
-        kwargs["defines"] = {
+        default = {
             "FILE_GUID": str(uuid.uuid4()),
             "MODULE_TYPE": module_type,
             "BASE_NAME": name,
         }
+        kwargs["defines"] = {**default, **kwargs.get("defines", {})}
         create_inf_file(path, **kwargs)
         self.component_list.append(str(path))
         return str(path.relative_to(self.ws))
