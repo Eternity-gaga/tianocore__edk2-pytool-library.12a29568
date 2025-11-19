@@ -536,14 +536,6 @@ def hexdump(byte_list: bytearray, offset_start: int = 0, outfs: BytesIO = sys.st
     if index % 16 != 15:
         # Lets print any partial line of ascii
         if include_ascii and ascii_string != "":
-            # Pad out to the correct spot
-
-            while index % 16 != 15:
-                outfs.write("     ")
-                if index % 16 == 7:  # account for the - symbol in the hex dump
-                    if include_offset:
-                        outfs.write("  ")
-                index += 1
             # print the ascii partial line
             outfs.write(f" {ascii_string} ")
         # print a single newline so that next print will be on new line
