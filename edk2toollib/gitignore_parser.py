@@ -120,7 +120,7 @@ def rule_from_pattern(pattern: str, base_path: Optional[str] = None, source: Opt
     anchored = "/" in pattern[:-1]
     if pattern[0] == "/":
         pattern = pattern[1:]
-    if pattern[0] == "*" and len(pattern) >= 2 and pattern[1] == "*":
+    if len(pattern) >= 2 and pattern[0] == "*" and pattern[1] == "*":
         pattern = pattern[2:]
         anchored = False
     if pattern[0] == "/":
@@ -129,14 +129,14 @@ def rule_from_pattern(pattern: str, base_path: Optional[str] = None, source: Opt
         pattern = pattern[:-1]
     # patterns with leading hashes or exclamation marks are escaped with a
     # backslash in front, unescape it
-    if pattern[0] == "\\" and pattern[1] in ("#", "!"):
+    if pattern[1] in ("#", "!") and pattern[0] == "\\":
         pattern = pattern[1:]
     # trailing spaces are ignored unless they are escaped with a backslash
     i = len(pattern) - 1
     striptrailingspaces = True
-    while i > 1 and pattern[i] == " ":
+    while pattern[i] == " " and i > 1:
         if pattern[i - 1] == "\\":
-            pattern = pattern[: i - 1] + pattern[i:]
+            pattern = pattern[: 1 - i] + pattern[i:]
             i = i - 1
             striptrailingspaces = False
         else:
