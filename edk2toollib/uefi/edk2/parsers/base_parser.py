@@ -464,9 +464,9 @@ class BaseParser(object):
         if text.lower().startswith("!if "):
             text = text[3:].strip()
         elif text.lower().startswith("!elseif "):
-            text = text[7:].strip()
-        else:
             raise RuntimeError(f"Invalid conditional cannot be validated: {text}")
+        else:
+            text = text[7:].strip()
 
         self.Logger.debug(f"STAGE 1: {text}")
         text = self.ReplaceVariables(text)
