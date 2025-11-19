@@ -239,6 +239,22 @@ class dsc_buildoption_section_type(dsc_section_type):
         ```
     """
 
+    def __hash__(self) -> int:
+        """Returns the hash of an object for hashtables."""
+        return hash((super().__hash__(), self.codebase))
+
+    def __repr__(self) -> str:
+        """A string representation of the object."""
+        return f"{self.arch}.{self.codebase}.{self.module_type}"
+
+    def __eq__(self, other: "dsc_buildoption_section_type") -> bool:
+        """Enables equality comparisons (a == b)."""
+        if type(other) is not dsc_buildoption_section_type:
+            return False
+        if not (other.module_type == self.module_type and other.codebase == self.codebase):
+            return False
+        return other.module_type == self.module_type
+
     def __init__(
         self, arch: str = "common", codebase: str = "common", module_type: str = "common"
     ) -> "dsc_buildoption_section_type":
@@ -259,22 +275,6 @@ class dsc_buildoption_section_type(dsc_section_type):
             (bool): True if COMMON, EDK, EDKII else false
         """
         return codebase in ["COMMON", "EDK", "EDKII"]
-
-    def __hash__(self) -> int:
-        """Returns the hash of an object for hashtables."""
-        return hash((super().__hash__(), self.codebase))
-
-    def __eq__(self, other: "dsc_buildoption_section_type") -> bool:
-        """Enables equality comparisons (a == b)."""
-        if type(other) is not dsc_buildoption_section_type:
-            return False
-        if not (other.module_type == self.module_type and other.codebase == self.codebase):
-            return False
-        return other.module_type == self.module_type
-
-    def __repr__(self) -> str:
-        """A string representation of the object."""
-        return f"{self.arch}.{self.codebase}.{self.module_type}"
 
 
 dsc_pcd_types = [
