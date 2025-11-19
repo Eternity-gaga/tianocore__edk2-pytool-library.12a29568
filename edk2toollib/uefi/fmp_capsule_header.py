@@ -53,43 +53,50 @@ class FmpCapsuleImageHeaderClass(object):
 
     EFI_FIRMWARE_MANAGEMENT_CAPSULE_IMAGE_HEADER_INIT_VERSION = 0x00000002
 
-    def __init__(self) -> "FmpCapsuleImageHeaderClass":
-        """Inits an empty object."""
-        self.Version = self.EFI_FIRMWARE_MANAGEMENT_CAPSULE_IMAGE_HEADER_INIT_VERSION
-        self.UpdateImageTypeId = uuid.UUID("00000000-0000-0000-0000-000000000000")
-        self.UpdateImageIndex = 0
-        self.UpdateImageSize = 0
-        self.UpdateVendorCodeSize = 0
-        self.UpdateHardwareInstance = 0x0000000000000000
-        self.Payload = b""
-        self.VendorCodeBytes = b""
-        self.FmpAuthHeader = None
-
-    def Encode(self) -> bytes:
-        r"""Serializes the object.
-
-        Returns:
-            (str): string representing packed data as bytes (i.e. b'\x01\x00\x03')
-        """
-        # If we have an FmpAuthHeader, let's collapse that now.
-        if self.FmpAuthHeader is not None:
-            self.Payload = self.FmpAuthHeader.Encode()
-
-        self.UpdateImageSize = len(self.Payload)
-        self.UpdateVendorCodeSize = len(self.VendorCodeBytes)
-        FmpCapsuleImageHeader = struct.pack(
-            self._StructFormat,
-            self.Version,
-            self.UpdateImageTypeId.bytes_le,
-            self.UpdateImageIndex,
-            0,
-            0,
-            0,
-            self.UpdateImageSize,
-            self.UpdateVendorCodeSize,
-            self.UpdateHardwareInstance,
+    def DumpInfo(self) -> None:
+        """Prints object to Console."""
+        print(
+            "EFI_FIRMWARE_MANAGEMENT_CAPSULE_IMAGE_HEADER.Version                = {Version:08X}".format(
+                Version=self.Version
+            )
         )
-        return FmpCapsuleImageHeader + self.Payload + self.VendorCodeBytes
+        print(
+            "EFI_FIRMWARE_MANAGEMENT_CAPSULE_IMAGE_HEADER.UpdateImageTypeId      = {UpdateImageTypeId}".format(
+                UpdateImageTypeId=str(self.UpdateImageTypeId).upper()
+            )
+        )
+        print(
+            "EFI_FIRMWARE_MANAGEMENT_CAPSULE_IMAGE_HEADER.UpdateImageIndex       = {UpdateImageIndex:08X}".format(
+                UpdateImageIndex=self.UpdateImageIndex
+            )
+        )
+        print(
+            "EFI_FIRMWARE_MANAGEMENT_CAPSULE_IMAGE_HEADER.UpdateImageSize        = {UpdateImageSize:08X}".format(
+                UpdateImageSize=self.UpdateImageSize
+            )
+        )
+        print(
+            "EFI_FIRMWARE_MANAGEMENT_CAPSULE_IMAGE_HEADER.UpdateVendorCodeSize   = {UpdateVendorCodeSize:08X}".format(
+                UpdateVendorCodeSize=self.UpdateVendorCodeSize
+            )
+        )
+        print(
+            "EFI_FIRMWARE_MANAGEMENT_CAPSULE_IMAGE_HEADER.UpdateHardwareInstance = {UpdateHardwareInstance:016X}".format(
+                UpdateHardwareInstance=self.UpdateHardwareInstance
+            )
+        )
+        print(
+            "sizeof (Payload)                                                    = {Size:08X}".format(
+                Size=len(self.Payload)
+            )
+        )
+        print(
+            "sizeof (VendorCodeBytes)                                            = {Size:08X}".format(
+                Size=len(self.VendorCodeBytes)
+            )
+        )
+        if self.FmpAuthHeader is not None:
+            self.FmpAuthHeader.DumpInfo()
 
     def Decode(self, Buffer: IO) -> bytes:
         """Loads data into the object from a filestream.
@@ -138,50 +145,43 @@ class FmpCapsuleImageHeaderClass(object):
         self.VendorCodeBytes = Buffer[self._StructSize + UpdateImageSize :]
         return Buffer[self._StructSize :]
 
-    def DumpInfo(self) -> None:
-        """Prints object to Console."""
-        print(
-            "EFI_FIRMWARE_MANAGEMENT_CAPSULE_IMAGE_HEADER.Version                = {Version:08X}".format(
-                Version=self.Version
-            )
-        )
-        print(
-            "EFI_FIRMWARE_MANAGEMENT_CAPSULE_IMAGE_HEADER.UpdateImageTypeId      = {UpdateImageTypeId}".format(
-                UpdateImageTypeId=str(self.UpdateImageTypeId).upper()
-            )
-        )
-        print(
-            "EFI_FIRMWARE_MANAGEMENT_CAPSULE_IMAGE_HEADER.UpdateImageIndex       = {UpdateImageIndex:08X}".format(
-                UpdateImageIndex=self.UpdateImageIndex
-            )
-        )
-        print(
-            "EFI_FIRMWARE_MANAGEMENT_CAPSULE_IMAGE_HEADER.UpdateImageSize        = {UpdateImageSize:08X}".format(
-                UpdateImageSize=self.UpdateImageSize
-            )
-        )
-        print(
-            "EFI_FIRMWARE_MANAGEMENT_CAPSULE_IMAGE_HEADER.UpdateVendorCodeSize   = {UpdateVendorCodeSize:08X}".format(
-                UpdateVendorCodeSize=self.UpdateVendorCodeSize
-            )
-        )
-        print(
-            "EFI_FIRMWARE_MANAGEMENT_CAPSULE_IMAGE_HEADER.UpdateHardwareInstance = {UpdateHardwareInstance:016X}".format(
-                UpdateHardwareInstance=self.UpdateHardwareInstance
-            )
-        )
-        print(
-            "sizeof (Payload)                                                    = {Size:08X}".format(
-                Size=len(self.Payload)
-            )
-        )
-        print(
-            "sizeof (VendorCodeBytes)                                            = {Size:08X}".format(
-                Size=len(self.VendorCodeBytes)
-            )
-        )
+    def Encode(self) -> bytes:
+        r"""Serializes the object.
+
+        Returns:
+            (str): string representing packed data as bytes (i.e. b'\x01\x00\x03')
+        """
+        # If we have an FmpAuthHeader, let's collapse that now.
         if self.FmpAuthHeader is not None:
-            self.FmpAuthHeader.DumpInfo()
+            self.Payload = self.FmpAuthHeader.Encode()
+
+        self.UpdateImageSize = len(self.Payload)
+        self.UpdateVendorCodeSize = len(self.VendorCodeBytes)
+        FmpCapsuleImageHeader = struct.pack(
+            self._StructFormat,
+            self.Version,
+            self.UpdateImageTypeId.bytes_le,
+            self.UpdateImageIndex,
+            0,
+            0,
+            0,
+            self.UpdateImageSize,
+            self.UpdateVendorCodeSize,
+            self.UpdateHardwareInstance,
+        )
+        return FmpCapsuleImageHeader + self.Payload + self.VendorCodeBytes
+
+    def __init__(self) -> "FmpCapsuleImageHeaderClass":
+        """Inits an empty object."""
+        self.Version = self.EFI_FIRMWARE_MANAGEMENT_CAPSULE_IMAGE_HEADER_INIT_VERSION
+        self.UpdateImageTypeId = uuid.UUID("00000000-0000-0000-0000-000000000000")
+        self.UpdateImageIndex = 0
+        self.UpdateImageSize = 0
+        self.UpdateVendorCodeSize = 0
+        self.UpdateHardwareInstance = 0x0000000000000000
+        self.Payload = b""
+        self.VendorCodeBytes = b""
+        self.FmpAuthHeader = None
 
 
 class FmpCapsuleHeaderClass(object):
