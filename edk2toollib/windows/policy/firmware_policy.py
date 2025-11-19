@@ -89,46 +89,32 @@ class Rule(object):
     StructFormat = "<IIII"
     StructSize = struct.calcsize(StructFormat)
 
-    def __init__(
-        self,
-        RootKey: int,
-        SubKeyName: str,
-        ValueName: str,
-        Value: "PolicyValue",
-        OffsetToSubKeyName: int = 0,
-        OffsetToValueName: int = 0,
-        OffsetToValue: int = 0,
-    ) -> "Rule":
-        """Inits the Rule Object.
+    def Serialize(self, ruleOut: bytearray, valueOut: bytearray, offsetInVT: int) -> None:
+        """Serialize Rule.
 
         Args:
-            RootKey (int): The root key value
-            SubKeyName (str): the subkey name
-            ValueName (str): Name of the rule value
-            Value (PolicyValue): The value.
-            OffsetToSubKeyName (:obj:`int`, optional): Offset to read the subkey name
-            OffsetToValueName (:obj:`int`, optional): Offset to read the value name
-            OffsetToValue (:obj:`int`, optional): Offset to read the value
+            ruleOut (bytearray): serialized Reserved2 rule
+            valueOut (bytearray): not currently used
+            offsetInVT (int): not currently used
         """
-        self.RootKey = RootKey
-        self.OffsetToSubKeyName = OffsetToSubKeyName
-        self.OffsetToValueName = OffsetToValueName
-        self.OffsetToValue = OffsetToValue
-        self.SubKeyName = SubKeyName
-        self.ValueName = ValueName
-        self.Value = PolicyValue(Value.valueType, Value.value)
+        self.OffsetToSubKeyName = offsetInVT
+        localArray = bytearray()
+        self.SubKeyName.Serialize(valueOut=localArray)
+        valueOut += localArray
 
-    def __eq__(self, other: "Rule") -> bool:
-        """Rule table offsets are not considered for equivalency, only the actual key/value."""
-        if (
-            self.RootKey == other.RootKey
-            and self.SubKeyName == other.SubKeyName
-            and self.ValueName == other.ValueName
-            and self.Value == other.Value
-        ):
-            return True
-        else:
-            return False
+        self.OffsetToValueName = self.OffsetToSubKeyName + len(localArray)
+        localArray = bytearray()
+        self.ValueName.Serialize(valueOut=localArray)
+        valueOut += localArray
+
+        self.OffsetToValue = self.OffsetToValueName + len(localArray)
+        localArray = bytearray()
+        self.Value.Serialize(valueOut=localArray)
+        valueOut += localArray
+
+        ruleOut += struct.pack(
+            self.StructFormat, self.RootKey, self.OffsetToSubKeyName, self.OffsetToValueName, self.OffsetToValue
+        )
 
     @classmethod
     def FromFsAndVtOffset(cls: "Rule", fs: BinaryIO, vtOffset: int) -> "Rule":
@@ -162,6 +148,18 @@ class Rule(object):
             Value=Value,
         )
 
+    def __eq__(self, other: "Rule") -> bool:
+        """Rule table offsets are not considered for equivalency, only the actual key/value."""
+        if (
+            self.RootKey == other.RootKey
+            and self.SubKeyName == other.SubKeyName
+            and self.ValueName == other.ValueName
+            and self.Value == other.Value
+        ):
+            return True
+        else:
+            return False
+
     @classmethod
     def FromFsAndVtBytes(cls: "Rule", fs: BinaryIO, vt: bytes) -> "Rule":
         """Contstruct a Rule initialized from a deserialized stream and value table.
@@ -191,6 +189,35 @@ class Rule(object):
             Value=Value,
         )
 
+    def __init__(
+        self,
+        RootKey: int,
+        SubKeyName: str,
+        ValueName: str,
+        Value: "PolicyValue",
+        OffsetToSubKeyName: int = 0,
+        OffsetToValueName: int = 0,
+        OffsetToValue: int = 0,
+    ) -> "Rule":
+        """Inits the Rule Object.
+
+        Args:
+            RootKey (int): The root key value
+            SubKeyName (str): the subkey name
+            ValueName (str): Name of the rule value
+            Value (PolicyValue): The value.
+            OffsetToSubKeyName (:obj:`int`, optional): Offset to read the subkey name
+            OffsetToValueName (:obj:`int`, optional): Offset to read the value name
+            OffsetToValue (:obj:`int`, optional): Offset to read the value
+        """
+        self.RootKey = RootKey
+        self.OffsetToSubKeyName = OffsetToSubKeyName
+        self.OffsetToValueName = OffsetToValueName
+        self.OffsetToValue = OffsetToValue
+        self.SubKeyName = SubKeyName
+        self.ValueName = ValueName
+        self.Value = PolicyValue(Value.valueType, Value.value)
+
     def Print(self, prefix: str = "") -> None:
         """Prints the contents of the Rule.
 
@@ -205,33 +232,6 @@ class Rule(object):
         self.SubKeyName.Print(prefix=prefix + "  SubKeyName ")
         self.ValueName.Print(prefix=prefix + "  ValueName ")
         self.Value.Print(prefix=prefix + "  ")
-
-    def Serialize(self, ruleOut: bytearray, valueOut: bytearray, offsetInVT: int) -> None:
-        """Serialize Rule.
-
-        Args:
-            ruleOut (bytearray): serialized Reserved2 rule
-            valueOut (bytearray): not currently used
-            offsetInVT (int): not currently used
-        """
-        self.OffsetToSubKeyName = offsetInVT
-        localArray = bytearray()
-        self.SubKeyName.Serialize(valueOut=localArray)
-        valueOut += localArray
-
-        self.OffsetToValueName = self.OffsetToSubKeyName + len(localArray)
-        localArray = bytearray()
-        self.ValueName.Serialize(valueOut=localArray)
-        valueOut += localArray
-
-        self.OffsetToValue = self.OffsetToValueName + len(localArray)
-        localArray = bytearray()
-        self.Value.Serialize(valueOut=localArray)
-        valueOut += localArray
-
-        ruleOut += struct.pack(
-            self.StructFormat, self.RootKey, self.OffsetToSubKeyName, self.OffsetToValueName, self.OffsetToValue
-        )
 
 
 class PolicyValueType:
