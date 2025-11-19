@@ -244,7 +244,7 @@ def fnmatch_pathname_to_regex(pattern: str, directory_only: bool, negation: bool
             res.append(seps_group)
         elif c == "[":
             j = i
-            if j < n and pattern[j] == "!":
+            if pattern[j] == "!" and j < n:
                 j += 1
             if j < n and pattern[j] == "]":
                 j += 1
@@ -268,7 +268,7 @@ def fnmatch_pathname_to_regex(pattern: str, directory_only: bool, negation: bool
         res.insert(0, f"(^|{seps_group})")
     if not directory_only:
         res.append("$")
-    elif directory_only and negation:
+    elif negation and directory_only:
         res.append("/$")
     else:
         res.append("($|\\/)")
