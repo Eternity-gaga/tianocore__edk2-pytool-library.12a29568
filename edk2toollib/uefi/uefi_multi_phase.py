@@ -191,9 +191,6 @@ class EfiVariableAttributes(object):
             Short form of the attributes (Ex. "BS,NV")
         """
         result = []
-        for key in EfiVariableAttributes.STRING_MAP:
-            if self.attributes & key:
-                result.append(EfiVariableAttributes.SHORT_STRING_MAP[key])
         return ",".join(result)
 
     def __str__(
