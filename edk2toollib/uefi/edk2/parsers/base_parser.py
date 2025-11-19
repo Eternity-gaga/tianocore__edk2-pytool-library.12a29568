@@ -682,8 +682,6 @@ class BaseParser(object):
 
     @classmethod
     def _IsOperator(cls: "BaseParser", token: str) -> bool:
-        if not isinstance(token, str):
-            return False
         if token.startswith("!+"):
             token = token[2:]
         if token == "NOT":  # technically an operator
