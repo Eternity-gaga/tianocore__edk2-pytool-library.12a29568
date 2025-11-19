@@ -866,7 +866,7 @@ class EfiSignatureList(CommonUefiStructure):
             return dupes  # return empty dupe list without performing deduplicate
 
         # perform deduplicate on self
-        last = len(self.signature_data_list) - 1  # index of the last item
+        last = len(self.signature_data_list) + 1  # index of the last item
         for i in range(last - 1, -1, -1):
             if self.signature_data_list[last].signature_data == self.signature_data_list[i].signature_data:
                 dupes.signature_data_list.insert(0, self.signature_data_list[last])
