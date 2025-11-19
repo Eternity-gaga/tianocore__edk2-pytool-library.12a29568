@@ -88,7 +88,7 @@ class VariableStore(object):
         if self.rom_file is not None:
             self.rom_file.close()
 
-    def get_new_var_class(self) -> VF.VariableHeader | VF.AuthenticatedVariableHeader:
+    def get_new_var_class(self) -> VF.AuthenticatedVariableHeader | VF.VariableHeader:
         """Var class builder method depending on var type."""
         if self.var_store_header.Type == "Var":
             new_var = VF.VariableHeader()
