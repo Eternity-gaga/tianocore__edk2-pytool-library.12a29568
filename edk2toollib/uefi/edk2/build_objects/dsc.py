@@ -19,8 +19,6 @@ class dsc_set(set):
 
     def __init__(self, allowed_classes: list = None) -> "dsc_set":
         """Initializes an empty set."""
-        if allowed_classes is None:
-            allowed_classes = []
         self._allowed_classes = set(allowed_classes)
 
     def add(self, item: Any) -> None:  # noqa: ANN401
