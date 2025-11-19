@@ -267,7 +267,6 @@ class WinCertUefiGuid(object):
     def __init__(self, in_data: Optional[BytesIO] = None) -> "WinCertUefiGuid":
         """Inits the object."""
         self.Hdr_dwLength = self._StructSize
-        self.Hdr_wRevision = WinCert.REVISION
         self.Hdr_wCertificateType = WinCert.WIN_CERT_TYPE_EFI_GUID
         self.cert_type = self._EFI_CERT_TYPE_PKCS7_GUID
         self.cert_data = b""
