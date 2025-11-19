@@ -106,17 +106,6 @@ class FmpCapsuleImageHeaderClass(object):
         """
         if len(Buffer) < self._StructSize:
             raise ValueError
-        (
-            Version,
-            UpdateImageTypeId,
-            UpdateImageIndex,
-            r0,
-            r1,
-            r2,
-            UpdateImageSize,
-            UpdateVendorCodeSize,
-            UpdateHardwareInstance,
-        ) = struct.unpack(self._StructFormat, Buffer[0 : self._StructSize])
 
         if Version < self.EFI_FIRMWARE_MANAGEMENT_CAPSULE_IMAGE_HEADER_INIT_VERSION:
             raise ValueError
