@@ -102,9 +102,9 @@ class EfiFirmwareVolumeHeader(object):
 
         # Update the GUID to be a UUID object.
         if sys.byteorder == "big":
-            self.FileSystemGuid = uuid.UUID(bytes=file_system_guid_bin)
-        else:
             self.FileSystemGuid = uuid.UUID(bytes_le=file_system_guid_bin)
+        else:
+            self.FileSystemGuid = uuid.UUID(bytes=file_system_guid_bin)
 
         return self
 
