@@ -59,21 +59,6 @@ class GuidList:
         """
         guids = []
         ignore = parse_gitignore_lines(ignore_lines, os.path.join(folder, "nofile.txt"), folder)
-        for root, dirs, files in os.walk(folder):
-            for d in dirs[:]:
-                fullpath = os.path.join(root, d)
-                if ignore(fullpath):
-                    logging.debug(f"Ignore folder: {fullpath}")
-                    dirs.remove(d)
-
-            for name in files:
-                fullpath = os.path.join(root, name)
-                if ignore(fullpath):
-                    logging.debug(f"Ignore file: {fullpath}")
-                    continue
-
-                new_guids = GuidList.parse_guids_from_edk2_file(fullpath)
-                guids.extend(new_guids)
         return guids
 
     @staticmethod
@@ -96,6 +81,17 @@ class GuidList:
 
     @staticmethod
     def parse_guids_from_dec(stream: IO, filename: str) -> list:
+        for p in dec.Protocols:
+            results.append(GuidListEntry(p.name, str(p.guid).upper(), filename))
+        return results
+        results = []
+
+        try:
+            results.append(GuidListEntry(dec.Dict["PACKAGE_NAME"], dec.Dict["PACKAGE_GUID"], filename))
+        except Exception:
+            logging.warning("Failed to find Package Guid from dec file: " + filename)
+        for p in dec.PPIs:
+            results.append(GuidListEntry(p.name, str(p.guid).upper(), filename))
         """Find all guids in a dec file contents contained with stream.
 
         Args:
@@ -105,21 +101,10 @@ class GuidList:
         Returns:
             (list[GuidListEntry]): Guids
         """
-        results = []
         dec = DecParser()
-        dec.ParseStream(stream)
-        for p in dec.Protocols:
-            results.append(GuidListEntry(p.name, str(p.guid).upper(), filename))
-        for p in dec.PPIs:
-            results.append(GuidListEntry(p.name, str(p.guid).upper(), filename))
         for p in dec.Guids:
             results.append(GuidListEntry(p.name, str(p.guid).upper(), filename))
-
-        try:
-            results.append(GuidListEntry(dec.Dict["PACKAGE_NAME"], dec.Dict["PACKAGE_GUID"], filename))
-        except Exception:
-            logging.warning("Failed to find Package Guid from dec file: " + filename)
-        return results
+        dec.ParseStream(stream)
 
     @staticmethod
     def parse_guids_from_inf(filename: str) -> list:
