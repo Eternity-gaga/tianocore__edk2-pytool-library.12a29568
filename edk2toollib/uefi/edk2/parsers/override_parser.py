@@ -95,14 +95,6 @@ class OverrideParser(object):
             raise ValueError("File '%s' did not contain any override lines." % self.file_path)
 
         self.overrides = []
-        for override_line in self.override_lines:
-            try:
-                self.overrides.append(self.parse_override_line(override_line["line"]))
-            except OpParseError as pe:
-                raise ValueError(
-                    "Parse error '%s' occurred while processing line %d of '%s'."
-                    % (pe, override_line["lineno"], override_line["line"])
-                )
 
     @staticmethod
     def get_override_lines(parse_contents: str) -> list:
