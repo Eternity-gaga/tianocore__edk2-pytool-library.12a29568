@@ -124,26 +124,25 @@ class VariablePolicyEntry(object):
         self.LockPolicy = None
         self.Name = None
 
-    def __str__(self) -> str:
+    def __str__(self) ->str:
         """String representation of the object."""
-        result = "VARIABLE_POLICY_ENTRY(%s, %s)\n" % (self.Namespace, self.Name)
-
-        if self.LockPolicyType in (
-            VariablePolicyEntry.TYPE_NO_LOCK,
-            VariablePolicyEntry.TYPE_LOCK_NOW,
-            VariablePolicyEntry.TYPE_LOCK_ON_CREATE,
-        ):
-            result += "\tLock        = %s\n" % VariablePolicyEntry.LOCK_POLICY_STRING_MAP[self.LockPolicyType]
-        elif self.LockPolicyType is VariablePolicyEntry.TYPE_LOCK_ON_VAR_STATE:
-            result += "\tLock        = %s\n" % self.LockPolicy
-
-        result += "\tMin = 0x%08X, Max = 0x%08X, Must = 0x%08X, Cant = 0x%08X\n" % (
-            self.MinSize,
-            self.MaxSize,
-            self.AttributesMustHave,
-            self.AttributesCantHave,
-        )
-
+        lock_policy_str = VariablePolicyEntry.LOCK_POLICY_STRING_MAP.get(self.LockPolicyType, "UNKNOWN")
+    
+        result = f"VARIABLE_POLICY_ENTRY(Version=0x{self.Version:08X}, Namespace={self.Namespace}"
+    
+        if self.Name is not None:
+            result += f", Name='{self.Name}'"
+    
+        result += f", LockPolicyType={lock_policy_str}"
+    
+        if self.LockPolicyType == VariablePolicyEntry.TYPE_LOCK_ON_VAR_STATE and self.LockPolicy is not None:
+            result += f", LockPolicy={self.LockPolicy}"
+    
+        result += f", MinSize=0x{self.MinSize:08X}, MaxSize=0x{self.MaxSize:08X}"
+        result += f", MustHaveAttrs={EfiVariableAttributes(self.AttributesMustHave)}"
+        result += f", CantHaveAttrs={EfiVariableAttributes(self.AttributesCantHave)}"
+        result += ")"
+    
         return result
 
     @staticmethod
