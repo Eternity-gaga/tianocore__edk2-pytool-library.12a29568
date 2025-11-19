@@ -608,10 +608,6 @@ def export_c_type_array(buffer_fs: BytesIO, variable_name: str, out_fs: StringIO
 
     for i, byte in enumerate(buffer_fs.read()):
         if i % bytes_per_row == 0:
-            if i != 0 and include_ascii:
-                # An ending space is required because the '\' character will cause a line cont.
-                out_fs.write(f" // {ascii_string} ")
-                ascii_string = ""
             out_fs.write(f"{newline}{indent}")
 
         out_fs.write(f"{byte:#04x}")
