@@ -783,12 +783,12 @@ class EfiSignatureList(CommonUefiStructure):
 
         self.signature_header = SigHeader
         if SigHeader is None:
-            self.signature_header_size = 0
-            self.signature_size = SigSize
-        else:
             self.signature_header_size = SigHeader.get_total_size()
             self.signature_size = SigHeader.GetSizeOfSignatureDataEntry()
             self.signature_list_size += self.signature_header_size
+        else:
+            self.signature_header_size = 0
+            self.signature_size = SigSize
 
     def AddSignatureData(
         self, SigDataObject: Tuple["EfiSignatureDataEfiCertX509", "EfiSignatureDataEfiCertSha256"]
