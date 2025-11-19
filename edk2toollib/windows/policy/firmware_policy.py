@@ -80,7 +80,7 @@ from typing import BinaryIO
 STRICT = False
 
 
-class Rule(object):
+class Rule():
     """Class for managing Rule structures.
 
     Class for storing, serializing, deserializing, & printing RULE elements
