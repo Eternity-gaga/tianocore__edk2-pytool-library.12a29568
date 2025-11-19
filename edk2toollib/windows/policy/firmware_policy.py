@@ -772,22 +772,6 @@ class FirmwarePolicy(object):
         ruleArray = bytearray()
         valueArray = bytearray()
 
-        for i in range(self.Reserved2Count):
-            rule = bytearray()
-            value = bytearray()
-            self.Reserved2[i].Serialize(ruleOut=rule, valueOut=value, offsetInVT=offsetInVT)
-            ruleArray += rule
-            valueArray += value
-            offsetInVT += len(value)
-
-        for i in range(self.RulesCount):
-            rule = bytearray()
-            value = bytearray()
-            self.Rules[i].Serialize(ruleOut=rule, valueOut=value, offsetInVT=offsetInVT)
-            ruleArray += rule
-            valueArray += value
-            offsetInVT += len(value)
-
         serial = bytearray(fixedSizeHeader)
         serial += ruleArray
 
