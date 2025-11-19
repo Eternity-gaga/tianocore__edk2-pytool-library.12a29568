@@ -868,7 +868,8 @@ class IVRS_TABLE(object):
     class DEVICE_TABLE_ENTRY_ALIAS_RANGE_START(object):
         """Object representing a Device Table Range Start."""
 
-        def __init__(self, data: Optional[bytes] = None) -> "IVRS_TABLE.DEVICE_TABLE_ENTRY_ALIAS_RANGE_START":
+        def __init__(self, data: Optional[bytes]=None
+            ) ->'IVRS_TABLE.DEVICE_TABLE_ENTRY_ALIAS_RANGE_START':
             """Inits an empty object."""
             self.Type = 0
             self.DeviceID = 0
