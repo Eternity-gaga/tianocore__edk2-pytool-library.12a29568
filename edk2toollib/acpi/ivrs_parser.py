@@ -1259,28 +1259,6 @@ class IVRS_TABLE(object):
                 byte_str += struct.pack("=%ss" % self.UIDLength, self.UID)
             return byte_str
 
-        def ToXmlElementTree(self) -> ET.Element:
-            """Transforms the object into an xml item and returns it."""
-            xml_item = ET.Element(self.TypeString.replace(" ", ""))
-            xml_item.set("Type", "0x%X" % self.Type)
-            xml_item.set("DeviceID", "0x%X" % (self.DeviceID))
-            xml_item.set("DTESetting", "0x%X" % (self.DTESetting))
-
-            xml_item.set("HardwareID", "%s" % (self.HID))
-            xml_item.set("ExtendedDTE Setting", "%s" % (self.CID))
-            xml_item.set("UniqueIDFormat", "%d" % (self.UIDFormat))
-            xml_item.set("UniqueIDLength", "%d" % (self.UIDLength))
-            if self.UIDFormat == 0:
-                xml_item.set("UniqueID", "None")
-            elif self.UIDFormat == 1:
-                xml_item.set("UniqueID", "0x%X" % (self.UID))
-            elif self.UIDFormat == 2:
-                xml_item.set("UniqueID", "%s" % (self.UID))
-            else:
-                print("Unrecognized UID format detected")
-                sys.exit(-1)
-            return xml_item
-
         def DumpInfo(self) -> None:
             """Prints internal information to the console."""
             print("\t\t  {TypeString:s}".format(TypeString=self.TypeString))
