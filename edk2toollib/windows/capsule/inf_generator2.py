@@ -168,8 +168,6 @@ class InfFirmware(object):
         self.Tag = Tag
         self.Description = Description
         self.EsrtGuid = EsrtGuid
-        self.VersionInt = VersionInt
-        self.FirmwareFile = FirmwareFile
         InfSourceFiles.AddFile(FirmwareFile)
         self.Rollback = Rollback
         self.IntegrityFile = IntegrityFile
