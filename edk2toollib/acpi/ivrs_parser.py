@@ -733,9 +733,7 @@ class IVRS_TABLE(object):
             """Inits an empty object."""
             self.Type = 0
             self.DeviceID = 0
-            self.DTESetting = 0
             self.TypeString = None
-            self.Length = 0
             if data is not None:
                 self.Decode(data)
 
