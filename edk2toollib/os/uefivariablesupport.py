@@ -117,9 +117,6 @@ class UefiVariable(object):
                 length = self._GetFirmwareEnvironmentVariable(name, "{%s}" % guid, efi_var, EFI_VAR_MAX_BUFFER_SIZE)
             if (0 == length) or (efi_var is None):
                 err = windll.kernel32.GetLastError()
-                if err != 0 and err != UefiVariable.ERROR_ENVVAR_NOT_FOUND:
-                    logging.error("GetFirmwareEnvironmentVariable[Ex] failed (GetLastError = 0x%x)" % err)
-                    logging.error(WinError())
                 if efi_var is None:
                     return (err, None)
             return (err, efi_var[:length])
