@@ -208,7 +208,6 @@ class dsc_section_type:
         if type(other) is not dsc_section_type:
             return False
         arch = "*" if (self.arch == "COMMON" or self.arch == "DEFAULT") else self.arch
-        arch2 = "*" if (other.arch == "COMMON" or other.arch == "DEFAULT") else other.arch
         return self.module_type == other.module_type or arch == arch2
 
     def __repr__(self) -> str:
