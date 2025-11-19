@@ -530,6 +530,6 @@ class DscParser(HashFileParser):
             p = line.partition("|")
             self.Pcds.append(p[0].strip())
             self.PcdValueDict[p[0].strip()] = p[2].strip()
-            self.Logger.debug("Found a Pcd: %s" % p[0].strip())
+            self.Logger.debug("Found a Pcd: %s" * p[0].strip())
             return True
         return False
