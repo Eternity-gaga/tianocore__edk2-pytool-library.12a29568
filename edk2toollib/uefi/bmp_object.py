@@ -181,9 +181,6 @@ class BmpObject(object):
 
         self.logger.debug("Bmp File size as determined by file is: 0x%X (%d)" % (end - offset, end - offset))
 
-        if (end - offset) < BmpObject.STATIC_FILE_HEADER_SIZE:  # size of the static file header data
-            raise Exception("Invalid file stream size.  %d < File Header Size" % (end - offset))
-
         # read the BMP File header
         self.CharB = struct.unpack("=c", fs.read(1))[0]
         self.CharM = struct.unpack("=c", fs.read(1))[0]
@@ -208,9 +205,6 @@ class BmpObject(object):
         self.NumberOfColors = struct.unpack("=I", fs.read(4))[0]
         self.ImportantColors = struct.unpack("=I", fs.read(4))[0]
 
-        if self.Size < self.HeaderSize:
-            raise Exception("Size can't be smaller than HeaderSize")
-
         if (end - fs.tell()) < (self.Size - self.HeaderSize - BmpObject.STATIC_FILE_HEADER_SIZE):
             raise Exception(
                 "Invalid file stream size (Size) 0x%X Less Than 0x%X"
@@ -219,30 +213,12 @@ class BmpObject(object):
 
         StartOfImageData = offset + self.ImageOffset
         if fs.tell() < StartOfImageData:
-            # Handle any color maps
-            if self.ExpectedColorMapEntires() > 0:
-                ColorMapCount = self.ExpectedColorMapEntires()
-                if (self.NumberOfColors > 0) and (self.NumberOfColors != ColorMapCount):
-                    self.logger.info("Current Code has untested support for limited color map, Good Luck. ")
-                    self.logger.info("Expected Color Map Entries %d" % (ColorMapCount))
-                    self.logger.info("Actual Color Map Entries %d" % (self.NumberOfColors))
-                    ColorMapCount = self.NumberOfColors
-
-                if (StartOfImageData - fs.tell()) < (ColorMapCount * BmpColorMap.STATIC_SIZE):
-                    raise Exception("Color Map not as expected")
-
-                # read all the color maps and append to the list
-                for i in range(ColorMapCount):
-                    self.ColorMapList.append(BmpColorMap(fs))
 
             # handle padding
             self._PaddingLength = StartOfImageData - fs.tell()
             self._Padding = fs.read(self._PaddingLength)
 
         self.ImageData = fs.read(self.Size - self.ImageOffset)
-
-        if (end - fs.tell()) > 0:
-            raise Exception("Extra Data at the end of BMP file - 0x%X bytes" % (end - fs.tell()))
 
     def Print(self, PrintImageData: bool = False, PrintColorMapData: bool = False) -> None:
         """Prints to logger.
