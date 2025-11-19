@@ -559,8 +559,6 @@ class pcd:
 
     def __eq__(self, other: "pcd") -> bool:
         """Enables equality comparisons (a == b)."""
-        if not issubclass(other.__class__, pcd):
-            return False
         return self.namespace == other.namespace and self.name == other.name
 
     def __hash__(self) -> int:
