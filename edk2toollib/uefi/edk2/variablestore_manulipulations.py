@@ -114,7 +114,7 @@ class VariableStore(object):
             )
 
         # Now, we just have to serialize each variable in turn and write them to the mmap buffer.
-        var_offset = self.store_base + self.fv_header.HeaderLength + self.var_store_header.StructSize
+        var_offset = self.store_base + self.var_store_header.StructSize
         for var in self.variables:
             var_buffer_size = var.get_buffer_size()
             self.rom_file_map[var_offset : (var_offset + var_buffer_size)] = var.serialize(True)
