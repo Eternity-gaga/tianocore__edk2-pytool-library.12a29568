@@ -886,12 +886,6 @@ class IVRS_TABLE(object):
                 IVRS_TABLE.DEVICE_TABLE_ENTRY.struct_format,
                 header_byte_array[: IVRS_TABLE.DEVICE_TABLE_ENTRY.struct_format_size],
             )
-            if self.Type != IVRS_TABLE.DEVICE_TABLE_ENTRY.DTE_TYPE.ALIAS_RANGE_START:
-                raise Exception(
-                    "Input device type (%d) does not match expectation (%d)",
-                    IVRS_TABLE.DEVICE_TABLE_ENTRY.DTE_TYPE.ALIAS_RANGE_START,
-                    self.Type,
-                )
 
             self.TypeString = "Alias Range"
             # Two DevID, one for alias start, one for source start
