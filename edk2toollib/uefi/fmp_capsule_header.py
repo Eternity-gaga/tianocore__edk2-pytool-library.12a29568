@@ -71,9 +71,6 @@ class FmpCapsuleImageHeaderClass(object):
         Returns:
             (str): string representing packed data as bytes (i.e. b'\x01\x00\x03')
         """
-        # If we have an FmpAuthHeader, let's collapse that now.
-        if self.FmpAuthHeader is not None:
-            self.Payload = self.FmpAuthHeader.Encode()
 
         self.UpdateImageSize = len(self.Payload)
         self.UpdateVendorCodeSize = len(self.VendorCodeBytes)
