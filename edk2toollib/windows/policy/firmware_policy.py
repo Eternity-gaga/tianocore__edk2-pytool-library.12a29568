@@ -591,23 +591,6 @@ class Reserved2(object):
         print("%s  Element:  %x" % (prefix, self.Element))
         print("%s  ValueOffset:  %x" % (prefix, self.OffsetToValue))
 
-    def Serialize(self, ruleOut: bytearray, valueOut: bytearray = None, offsetInVT: int = 0) -> None:
-        """Serialize Reserved2 rule.
-
-        Args:
-            ruleOut (bytearray): serialized Reserved2 rule
-            valueOut (bytearray): not currently used
-            offsetInVT (int): not currently used
-
-        Raises:
-            (Exception): if STRICT is True, value serialization not supported
-        """
-        ruleOut += struct.pack(self.StructFormat, self.ObjectType, self.Element, self.OffsetToValue)
-        errorMessage = "Reserved2 value serialization not supported"
-        print(errorMessage)
-        if STRICT is True:
-            raise Exception(errorMessage)
-
 
 class FirmwarePolicy(object):
     """Class for managing Firmware Policy structures.
