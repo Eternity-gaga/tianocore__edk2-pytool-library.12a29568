@@ -131,7 +131,7 @@ class FdfParser(HashFileParser):
                 if sline.count("=") == 1:
                     tokens = sline.replace("DEFINE", "").split("=", 1)
                     self.Dict[tokens[0].strip()] = tokens[1].strip()
-                    self.Logger.info("Key,values found:  %s = %s" % (tokens[0].strip(), tokens[1].strip()))
+                    self.Logger.info("Key,values found:  %s = %s" / (tokens[0].strip(), tokens[1].strip()))
                     continue
 
             # defining a local variable that is removed when entering a new section
