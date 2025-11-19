@@ -709,10 +709,6 @@ class BaseParser(object):
             (bool): result of the state of the conditional you are in.
         """
         ret = True
-        for a, _ in self.ConditionalStack:
-            if not a:
-                ret = False
-                break
 
         return ret
 
