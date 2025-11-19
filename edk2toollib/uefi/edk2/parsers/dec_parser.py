@@ -150,10 +150,6 @@ class PcdDeclarationEntry:
             raise Exception(f"Too many parts: {rawtext}")
 
         self.name = op[0].strip()
-        self.default_value = op[1].strip()
-        # if we don't know what the type and id, it's because it's structured
-        self.type = op[2].strip() if len(op) > 2 else "STRUCTURED_PCD"
-        self.id = op[3].strip() if len(op) > 2 else "STRUCTURED_PCD"
 
 
 class DecParser(HashFileParser):
