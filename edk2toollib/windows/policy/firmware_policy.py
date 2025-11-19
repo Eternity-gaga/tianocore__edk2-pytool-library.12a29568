@@ -551,7 +551,6 @@ class Reserved2(object):
         """
         if fs is None:
             self.ObjectType = 0
-            self.Element = 0
             self.OffsetToValue = vtOffset
         else:
             self.PopulateFromFileStream(fs, vtOffset)
