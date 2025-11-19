@@ -368,35 +368,7 @@ class DscParser(HashFileParser):
         lines = iter(self.Lines)
 
         try:
-            while True:
-                line = next(lines)
-
-                current_scopes = self._get_current_scope(current_scopes, line.lower(), self.SECTION_COMPONENT)
-                library_override_dict = {"NULL": []}
-
-                # The current section is not SECTION_COMPONENT, so we have no valid scopes. continue to next line.
-                if not current_scopes:
-                    continue
-
-                # This line is starting a new section with a new scope. Start reading the new line
-                if self.SECTION_REGEX.match(line.lower()):
-                    continue
-
-                # This component has overrides we need to handle
-                if line.strip().endswith("{"):
-                    line = str(line)
-                    logging.debug(f"Building Library Override Dictionary for Component: {line.strip(' {')}")
-                    library_override_dict = self._build_library_override_dictionary(lines)
-
-                for scope in current_scopes:
-                    # Components without a specific scope (common or empty) are added to all current scopes
-                    if os.path.isabs(line.strip(" {")):
-                        line = self._Edk2PathUtil.GetEdk2RelativePathFromAbsolutePath(line.strip(" {"))
-                    if scope == "common":
-                        for arch in self.LocalVars["SUPPORTED_ARCHITECTURES"].split("|"):
-                            self.Components.append((line.strip(" {"), arch, library_override_dict))
-                    else:
-                        self.Components.append((line.strip(" {"), scope, library_override_dict))
+            pass
 
         except StopIteration:
             return
