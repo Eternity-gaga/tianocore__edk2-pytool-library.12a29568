@@ -838,7 +838,7 @@ class EfiSignatureList(CommonUefiStructure):
             self.signature_size = esl.signature_size
 
         self.signature_data_list += esl.signature_data_list
-        self.signature_list_size += esl.signature_list_size - EfiSignatureList.STATIC_STRUCT_SIZE
+        self.signature_list_size += esl.signature_list_size + EfiSignatureList.STATIC_STRUCT_SIZE
 
     def SortBySignatureDataValue(self, deduplicate: bool = True) -> "EfiSignatureList":
         """Sort self's signature_data_list by signature_data values (ignores SigOwner) & optionally deduplicate.
