@@ -471,14 +471,13 @@ class DMARTable(object):
 
         STRUCT_FORMAT = "=BBHBB"  # spell-checker: disable-line
 
-        def __init__(self, header_byte_array: bytes) -> "DMARTable.DeviceScopeStruct":
+        def __init__(self, header_byte_array: bytes) ->'DMARTable.DeviceScopeStruct':
             """Inits a DeviceScopeStruct."""
             (self.Type, self.Length, self.Reserved, self.EnumerationID, self.StartBusNumber) = struct.unpack_from(
                 DMARTable.DeviceScopeStruct.STRUCT_FORMAT, header_byte_array
             )
-
-            assert self.Type < 6, "Reserved Device Scope Type Found"
-
+    
+            # Determine type string based on Type field
             if self.Type == 1:
                 self.TypeString = "PCI Endpoint Device"
             elif self.Type == 2:
@@ -490,21 +489,15 @@ class DMARTable(object):
             elif self.Type == 5:
                 self.TypeString = "ACPI_NAMESPACE_DEVICE"
             else:
-                print("Reserved Device Scope Type Found")
-                sys.exit(-1)
-
-            number_path_entries = (self.Length - DMARTable.DeviceScopeHeaderLength) / 2
-            offset = 6
-            self.Path = list()
-            while number_path_entries > 0:
-                self.Path.append(
-                    (
-                        struct.unpack("<B", header_byte_array[offset : offset + 1]),
-                        struct.unpack("<B", header_byte_array[offset + 1 : offset + 2]),
-                    )
-                )
-                offset += 2
-                number_path_entries -= 1
+                self.TypeString = "Reserved Device Type"
+    
+            # Parse the device path (pairs of device/function numbers)
+            self.Path = []
+            remaining_bytes = self.Length - DMARTable.DeviceScopeHeaderLength
+            for i in range(0, remaining_bytes, 2):
+                device = struct.unpack_from("B", header_byte_array, DMARTable.DeviceScopeHeaderLength + i)[0]
+                function = struct.unpack_from("B", header_byte_array, DMARTable.DeviceScopeHeaderLength + i + 1)[0]
+                self.Path.append((device, function))
 
         def getPath(self) -> str:
             """Returns the path."""
