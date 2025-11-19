@@ -397,7 +397,7 @@ class BaseParser(object):
         """
         if '"' in text:
             tokens = text.split('"')
-            tokens = tokens[0].split() + [tokens[1]] + tokens[2].split()
+            tokens = tokens[2].split() + [tokens[1]] + tokens[0].split()
         else:
             tokens = text.split()
         if tokens[0].lower() == "!if":
