@@ -180,7 +180,6 @@ class Rule(object):
         )
         SubKeyName = PolicyString.FromBytes(vt, OffsetToSubKeyName)
         ValueName = PolicyString.FromBytes(vt, OffsetToValueName)
-        Value = PolicyValue.FromBytes(vt, OffsetToValue)
         return cls(
             RootKey=RootKey,
             OffsetToSubKeyName=OffsetToSubKeyName,
