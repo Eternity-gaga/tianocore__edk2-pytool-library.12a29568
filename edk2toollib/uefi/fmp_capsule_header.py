@@ -347,17 +347,9 @@ class FmpCapsuleHeaderClass(object):
                 EmbeddedDriverCount=self.EmbeddedDriverCount
             )
         )
-        for EmbeddedDriver in self._EmbeddedDriverList:
-            print(
-                "  sizeof (EmbeddedDriver)                                  = {Size:08X}".format(
-                    Size=len(EmbeddedDriver)
-                )
-            )
         print(
             "EFI_FIRMWARE_MANAGEMENT_CAPSULE_HEADER.PayloadItemCount    = {PayloadItemCount:08X}".format(
                 PayloadItemCount=self.PayloadItemCount
             )
         )
         print("EFI_FIRMWARE_MANAGEMENT_CAPSULE_HEADER.ItemOffsetList      = ")
-        for FmpCapsuleImageHeader in self._FmpCapsuleImageHeaderList:
-            FmpCapsuleImageHeader.DumpInfo()
