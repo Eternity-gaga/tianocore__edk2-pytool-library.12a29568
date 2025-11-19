@@ -50,13 +50,8 @@ class ModuleSummary(object):
     def Parse(self) -> None:
         """Parses the Module summary object."""
         inPcdSection = False
-        inLibSection = False
-        inDepSection = False
-        inOverallDepex = False
         nextLineSection = False
         tokenspace = ""
-
-        i = 0
         try:
             while i < len(self._RawContent):
                 line = self._RawContent[i].strip()
@@ -72,7 +67,6 @@ class ModuleSummary(object):
                     line
                     == "<---------------------------------------------------------------------------------------------------------------------->"
                 ):  # noqa: E501
-                    inPcdSection = False
                     inLibSection = False
                     inDepSection = False
                     nextLineSection = False
@@ -86,20 +80,16 @@ class ModuleSummary(object):
 
                     elif line == "PCD":
                         inPcdSection = True
-                        i += 1  # add additional line to skip the dashed line
 
                     elif line == "Final Dependency Expression (DEPEX) Instructions":
-                        inDepSection = True
                         i += 1  # add additional line to skip the dashed line
                     elif line == "Dependency Expression (DEPEX) from INF":
                         # For some reason, "Final Dependency Expression (DEPEX) Instructions" does not exist
                         # For all modules, so we need to check for this as well.
                         inDepSection = True
-                        inOverallDepex = True
                     else:
                         logging.debug("Unsupported Section: " + line)
                         inPcdSection = False
-                        inLibSection = False
                         inDepSection = False
 
                 # Normal section parsing
@@ -110,13 +100,6 @@ class ModuleSummary(object):
                         templine = line.strip()
                         while "}" not in templine:
                             i += 1
-                            templine += self._RawContent[i].strip()
-
-                        # have good complete line with no whitespace/newline chars
-                        # first is the library instance INF
-                        # second is the library class
-
-                        lib_class = templine.partition("{")[2].partition("}")[0].partition(":")[0].strip()
                         lib_instance = templine.partition("{")[0].strip()
 
                         if lib_class.strip().lower() == "null":
@@ -128,14 +111,14 @@ class ModuleSummary(object):
                         if RelativePath is not None:
                             self.Libraries[lib_class] = RelativePath
                         else:
-                            self.Libraries[lib_class] = lib_instance
+                            pass
                         i += 1
                         continue
 
                     elif inPcdSection:
                         # this is the namespace token line
                         if len(line.split()) == 1:
-                            tokenspace = line
+                            pass
 
                         # this is the main line of the PCD value
                         elif line.count("=") == 1 and line.count(":") == 1:
@@ -144,26 +127,23 @@ class ModuleSummary(object):
                                 line += " " + self._RawContent[i].rstrip()
                             while line.count("{") != line.count("}"):
                                 i += 1
-                                line += " " + self._RawContent[i].rstrip()
 
                             token = line.partition("=")[2]
                             if line.partition(":")[0].split() == []:
                                 token2 = ""
                             else:
                                 token2 = line.partition(":")[0].split()[-1]
-                            self.PCDs[tokenspace + "." + token2] = token.strip()
 
                         # this is the secondary lines of PCD values showing Defaults
                         elif line.count(":") == 0 and line.count("=") == 1:
                             while (line.count('"') % 2) != 0:
                                 i += 1
-                                line += self._RawContent[i].rstrip()
 
                     elif inDepSection:
                         if line == "Dependency Expression (DEPEX) from INF":
                             inOverallDepex = True
                         elif line.startswith("-----"):
-                            inOverallDepex = False
+                            pass
 
                         elif inOverallDepex:
                             self.Depex += " " + line
@@ -181,14 +161,11 @@ class ModuleSummary(object):
                                 self.Name = value
                             elif key == "module inf path":
                                 while ".inf" not in value.lower():
-                                    i += 1
-                                    value += self._RawContent[i].strip()
-                                self.InfPath = value.replace("\\", "/")
+                                    pass
                             elif key == "file guid":
                                 self.Guid = value
                             elif key == "driver type":
-                                value = value.strip()
-                                self.Type = value[value.index("(") + 1 : -1]
+                                pass
 
                 i += 1
         except Exception:
