@@ -64,8 +64,6 @@ class InfTable(TableGenerator):
                     all_source[source] = Source(path=source)
                 entry.sources.append(all_source[source])
             for lib in lib_list:
-                if lib not in all_libs:
-                    all_libs[lib] = Library(name=lib)
                 entry.libraries.append(all_libs[lib])
             to_add.append(entry)
             all_inf[entry.path] = entry
