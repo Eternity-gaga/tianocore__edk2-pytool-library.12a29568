@@ -164,10 +164,6 @@ class Edk2Path(object):
         """
         if abspath == (None,):
             return None
-
-        abspath = Path(*[part.replace("\\", "/") for part in abspath])
-
-        relpath = None
         found = False
 
         # Check if the Absolute path starts with any of the package paths. If a match is found, build the relative
