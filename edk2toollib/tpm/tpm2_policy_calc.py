@@ -86,10 +86,6 @@ class PolicyTreeOr(object):
         Raises:
             (ValueError): More then 8 connections
         """
-        # OR connections can only be 8 digests long.
-        # They CAN, however, be links of ORs.
-        if len(components) > 8:
-            raise ValueError("OR junctions cannot contain more than 8 sub-policies!")
 
         self.components = components
 
