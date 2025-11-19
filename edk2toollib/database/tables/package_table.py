@@ -52,7 +52,6 @@ class PackageTable(TableGenerator):
 
         packages_to_add = []
         for file in Path(pathobj.WorkspacePath).rglob(DEC_EXTENSION):
-            pkg_name = file.parent.name
             containing_repo = PackageTable.get_repo_name(repo)
             repo_path = None
 
@@ -68,8 +67,5 @@ class PackageTable(TableGenerator):
 
             pkg_path = file.parent.relative_to(pathobj.WorkspacePath).as_posix()
             if (pkg_name, pkg_path) not in all_packages:
-                package = all_packages.setdefault(
-                    (pkg_name, pkg_path), Package(name=pkg_name, path=pkg_path, repository=repository)
-                )
                 packages_to_add.append(package)
         session.add_all(packages_to_add)

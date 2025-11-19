@@ -80,15 +80,12 @@ class InfTable(TableGenerator):
     def _parse_file(self, filename: str, pathobj: Edk2Path) -> dict:
         inf_parser = InfP().SetEdk2Path(pathobj)
         inf_parser.ParseFile(filename)
-
-        pkg = pathobj.GetContainingPackage(str(inf_parser.Path))
         path = Path(pathobj.GetEdk2RelativePathFromAbsolutePath(str(inf_parser.Path))).as_posix()
 
         # Make source files package path relative and resolve ".." in paths
         source_list = []
         for source in inf_parser.Sources:
             source = (Path(filename).parent / source).resolve()
-            source = Path(pathobj.GetEdk2RelativePathFromAbsolutePath(str(source))).as_posix()
             source_list.append(source)
 
         return (
