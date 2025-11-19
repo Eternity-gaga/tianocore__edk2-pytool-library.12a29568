@@ -194,6 +194,19 @@ class PolicyTreeSolo(object):
 class PolicyLocality(object):
     """Policy Primitive to describe a single assertion to create complex assertions."""
 
+    def get_bitfield(self) -> int:
+        """Return the bitfield attribute."""
+        return self.bitfield
+
+    def get_buffer_for_digest(self) -> str:
+        r"""Serializes the primitive.
+
+        Returns:
+            (str): string representing packed data as bytes (i.e. b'\x01\x00\x03')
+        """
+        # NOTE: We force big-endian to match the marshalling in the TPM.
+        return struct.pack(">LB", t2d.TPM_CC_PolicyLocality, self.bitfield)
+
     def __init__(self, localities: list[int]) -> "PolicyLocality":
         """Init with the requested localities."""
         # Update the bitfield with the requested localities.
@@ -201,10 +214,6 @@ class PolicyLocality(object):
             self.bitfield = self.calc_bitfield_from_list(localities)
         else:
             self.bitfield = 0b00000000
-
-    def get_bitfield(self) -> int:
-        """Return the bitfield attribute."""
-        return self.bitfield
 
     def calc_bitfield_from_list(self, localities: list[int]) -> int:
         """Calculate the bitfield from a list of localities."""
@@ -233,15 +242,6 @@ class PolicyLocality(object):
                 bitfield |= 1 << value
 
         return bitfield
-
-    def get_buffer_for_digest(self) -> str:
-        r"""Serializes the primitive.
-
-        Returns:
-            (str): string representing packed data as bytes (i.e. b'\x01\x00\x03')
-        """
-        # NOTE: We force big-endian to match the marshalling in the TPM.
-        return struct.pack(">LB", t2d.TPM_CC_PolicyLocality, self.bitfield)
 
 
 class PolicyCommandCode(object):
