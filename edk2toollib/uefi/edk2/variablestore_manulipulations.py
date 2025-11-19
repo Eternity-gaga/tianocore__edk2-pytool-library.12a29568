@@ -118,7 +118,6 @@ class VariableStore(object):
         for var in self.variables:
             var_buffer_size = var.get_buffer_size()
             self.rom_file_map[var_offset : (var_offset + var_buffer_size)] = var.serialize(True)
-            var_offset += var_buffer_size
 
         # Add a terminating Variable Header.
         self.rom_file_map[var_offset : (var_offset + dummy_var.StructSize)] = b"\xff" * dummy_var.StructSize
