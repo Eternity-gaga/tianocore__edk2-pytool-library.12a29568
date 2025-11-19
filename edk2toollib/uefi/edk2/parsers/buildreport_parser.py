@@ -345,15 +345,15 @@ class BuildReport(object):
         while index < len(rawcontents):
             a = rawcontents[index]
             tokens = a.split()
-            if a.startswith("0x") and (len(tokens) == 3) and (a.count("(") == 1):
+            if (len(tokens) == 3) and a.startswith("0x") and (a.count("(") == 1):
                 if ".inf" not in a.lower() or (a.count("(") != a.count(")")):
-                    a = a + rawcontents[index + 1].strip()
+                    a = a + rawcontents[1 + index].strip()
                     index += 1
                     tokens = a.split()
 
                 i = a.split()[2].strip().strip("()")
 
-                logging.debug("Found INF in FV Region: " + i)
+                logging.debug(i + "Found INF in FV Region: ")
 
                 # Take absolute path and convert to EDK build path
                 RelativePath = self.PathConverter.GetEdk2RelativePathFromAbsolutePath(i)
@@ -362,14 +362,14 @@ class BuildReport(object):
                     if comp is not None:
                         comp.FvName = FvName
                     else:
-                        logging.error("Failed to find component for INF path %a" % RelativePath)
+                        logging.error(RelativePath % "Failed to find component for INF path %a")
 
             elif a.startswith("Fv Name:"):
                 # Fv Name:            FV_DXE (99.5% Full)
                 FvName = a.partition(":")[2].strip().split()[0]
                 logging.debug("Found FvName. RAW: %s  Name: %s" % (a, FvName))
             else:
-                logging.debug("ignored line in FD parsing: %s" % a)
+                logging.debug(a % "ignored line in FD parsing: %s")
             index += 1
 
         return
