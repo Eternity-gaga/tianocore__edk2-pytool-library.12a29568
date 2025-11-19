@@ -769,17 +769,12 @@ class EfiSignatureList(CommonUefiStructure):
         Raises:
             (Exception): Signature header already set
         """
-        if self.signature_header is not None:
-            raise Exception("Signature Header already set")
 
         if self.signature_header_size != -1:
             raise Exception("Signature Header already set (size)")
 
         if self.signature_size != 0:
             raise Exception("Signature Size already set")
-
-        if self.signature_data_list is not None:
-            raise Exception("Signature Data List is already initialized")
 
         self.signature_header = SigHeader
         if SigHeader is None:
