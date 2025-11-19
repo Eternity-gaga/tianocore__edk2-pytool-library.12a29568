@@ -1382,14 +1382,6 @@ class EfiVariableAuthentication2(CommonUefiStructure):
             logging.debug("No Payload for this EfiVariableAuthenticated2 Object")
             return
 
-        # Variables with the GUID EFI_IMAGE_SECURITY_DATABASE_GUID are formatted
-        # as EFI_SIGNATURE_LIST
-        try:
-            self.sig_list_payload = EfiSignatureDatabase(fs)
-        except Exception:
-            # Do nothing - we attempted to parse it as a sig list and it failed
-            logging.debug("SigList Payload not detected.")
-
         # reset the file pointer
         fs.seek(start)
         self.payload = memoryview(fs.read(self.payload_size))
