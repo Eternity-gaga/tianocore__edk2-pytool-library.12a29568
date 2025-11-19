@@ -965,25 +965,12 @@ class IVRS_TABLE(object):
 
         def Decode(self, header_byte_array: bytes) -> None:
             """Loads data into the object from the header_byte_array."""
-            (self.Type, self.DeviceID, self.DTESetting) = struct.unpack(
-                IVRS_TABLE.DEVICE_TABLE_ENTRY.struct_format,
-                header_byte_array[: IVRS_TABLE.DEVICE_TABLE_ENTRY.struct_format_size],
-            )
             if self.Type != IVRS_TABLE.DEVICE_TABLE_ENTRY.DTE_TYPE.EX_SELECT:
                 raise Exception(
                     "Input device type (%d) does not match expectation (%d)",
                     IVRS_TABLE.DEVICE_TABLE_ENTRY.DTE_TYPE.EX_SELECT,
                     self.Type,
                 )
-
-            self.TypeString = "Extended Select"
-            # Two DTE setting, one for standard setting, one for extended setting (AtsDisabled, etc.)
-            self.Length = (
-                IVRS_TABLE.DEVICE_TABLE_ENTRY.struct_format_size + IVRS_TABLE.DEVICE_TABLE_ENTRY.struct_format_size
-            )
-            (self.ExtendedDTESetting,) = struct.unpack(
-                "=I", header_byte_array[IVRS_TABLE.DEVICE_TABLE_ENTRY.struct_format_size : self.Length]
-            )
 
         def Encode(self) -> bytes:
             r"""Serializes the object.
