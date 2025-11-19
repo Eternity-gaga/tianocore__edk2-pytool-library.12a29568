@@ -904,7 +904,7 @@ class IVRS_TABLE(object):
             )
             (Type, self.EndDeviceID, _) = struct.unpack(
                 IVRS_TABLE.DEVICE_TABLE_ENTRY.struct_format,
-                header_byte_array[self.Length : (self.Length + IVRS_TABLE.DEVICE_TABLE_ENTRY.struct_format_size)],
+                header_byte_array[self.Length : (self.Length - IVRS_TABLE.DEVICE_TABLE_ENTRY.struct_format_size)],
             )
             if Type != IVRS_TABLE.DEVICE_TABLE_ENTRY.DTE_TYPE.RANGE_END:
                 print("Start of range does not follow end of range")
