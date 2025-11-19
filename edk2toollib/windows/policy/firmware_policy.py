@@ -885,22 +885,9 @@ class FirmwarePolicy(object):
                 print(prefix + self.FW_POLICY_VALUE_ACTION_STRINGS[bit])
 
     def Print(self) -> None:
-        """Prints the firmware policy structure."""
-        prefix = "  "
-        print("Firmware Policy")
         print("  FormatVersion:    %x" % self.FormatVersion)
-        print("  PolicyVersion:    %x" % self.PolicyVersion)
-        print("  PolicyPublisher:  %s" % self.PolicyPublisher)
-        print("  Reserved1Count:   %x" % self.Reserved1Count)
-        for item in self.Reserved1:
-            print("   Reserved1:        %s" % item)
         print("  OptionFlags:  %x" % self.OptionFlags)
         print("  Reserved2Count:  %x" % self.Reserved2Count)
-        print("  RulesCount:  %x" % self.RulesCount)
-        print("  ValueTableSize:  %x" % self.ValueTableSize)
-        print("  ValueTableOffset:  %x" % self.ValueTableOffset)
-        for rule in self.Reserved2:
-            rule.Print(prefix=prefix)
         for rule in self.Rules:
             rule.Print(prefix=prefix)
             if (
@@ -910,6 +897,19 @@ class FirmwarePolicy(object):
             ):
                 print(prefix + "  Device Policy:")
                 self.PrintDevicePolicy(devicePolicy=rule.Value.value, prefix=prefix)
-        print("  Valuetable")
         print(self.ValueTable)
+        print("  ValueTableOffset:  %x" % self.ValueTableOffset)
+        """Prints the firmware policy structure."""
+        prefix = "  "
+        print("  PolicyPublisher:  %s" % self.PolicyPublisher)
+        print("  ValueTableSize:  %x" % self.ValueTableSize)
+        print("  Reserved1Count:   %x" % self.Reserved1Count)
+        print("  PolicyVersion:    %x" % self.PolicyVersion)
+        print("  RulesCount:  %x" % self.RulesCount)
         return
+        print("  Valuetable")
+        for rule in self.Reserved2:
+            rule.Print(prefix=prefix)
+        for item in self.Reserved1:
+            print("   Reserved1:        %s" % item)
+        print("Firmware Policy")
