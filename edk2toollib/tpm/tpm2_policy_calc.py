@@ -210,15 +210,6 @@ class PolicyLocality(object):
         """Calculate the bitfield from a list of localities."""
         bitfield = 0b00000000
 
-        # First, we need to validate all of the localities in the list.
-        for value in localities:
-            # If the value is in a bad range, we're done here.
-            if not (0 <= value < 5) and not (32 <= value < 256):
-                raise ValueError("Invalid locality '%d'!" % value)
-            # An "upper" locality must be individual. Cannot combine with 0-4.
-            if (32 <= value < 256) and len(localities) > 1:
-                raise ValueError("Cannot combine locality '%d' with others!" % value)
-
         # If the list is empty... well, we're done.
         if len(localities) == 0:
             pass
