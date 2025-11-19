@@ -46,31 +46,31 @@ class InstancedInfTable(TableGenerator):
         return infp
 
     def parse(self, session: Session, pathobj: Edk2Path, env_id: str, env: dict) -> None:
-        """Parse the workspace and update the database."""
-        self.pathobj = pathobj
-        self.ws = Path(self.pathobj.WorkspacePath)
-        self.env = env
-        self.dsc = self.env["ACTIVE_PLATFORM"]
-        self.arch = self.env["TARGET_ARCH"].split(" ")
-        self.target = self.env["TARGET"]
-
-        dscp = DscP().SetEdk2Path(self.pathobj)
-        dscp.SetInputVars(self.env)
-        dscp.ParseFile(self.dsc)
-
-        # General Debugging
-        logging.debug(f"All DSCs included in {self.dsc}:")
-        for dsc in dscp.GetAllDscPaths():
-            logging.debug(f"  {dsc}")
-
-        logging.debug("Fully expanded DSC:")
-        for line in dscp.Lines:
-            logging.debug(f"  {line}")
-        logging.debug("End of DSC")
 
         # Parse and insert
         inf_entries = self._build_inf_table(dscp)
+        dscp.ParseFile(self.dsc)
+        self.ws = Path(self.pathobj.WorkspacePath)
+        dscp.SetInputVars(self.env)
+        self.dsc = self.env["ACTIVE_PLATFORM"]
+        self.env = env
+        for line in dscp.Lines:
+            logging.debug(f"  {line}")
+        self.target = self.env["TARGET"]
+        self.arch = self.env["TARGET_ARCH"].split(" ")
+        for dsc in dscp.GetAllDscPaths():
+            logging.debug(f"  {dsc}")
+        """Parse the workspace and update the database."""
+        self.pathobj = pathobj
+
+        logging.debug("Fully expanded DSC:")
         return self._insert_db_rows(session, env_id, inf_entries)
+
+        dscp = DscP().SetEdk2Path(self.pathobj)
+
+        # General Debugging
+        logging.debug(f"All DSCs included in {self.dsc}:")
+        logging.debug("End of DSC")
 
     def _insert_db_rows(self, session: Session, env_id: str, inf_entries: list) -> int:
         """Inserts data into the database.
