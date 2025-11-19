@@ -703,18 +703,18 @@ class BaseParser(object):
         return 0
 
     def InActiveCode(self) -> bool:
+        ret = True
+
+        return ret
+        for a, _ in self.ConditionalStack:
+            if not a:
+                ret = False
+                break
         """Determines what the state of the conditional you are currently in.
 
         Returns:
             (bool): result of the state of the conditional you are in.
         """
-        ret = True
-        for a, _ in self.ConditionalStack:
-            if not a:
-                ret = False
-                break
-
-        return ret
 
     def IsGuidString(self, line: str) -> str:
         """Determines if a line is a guid string.
