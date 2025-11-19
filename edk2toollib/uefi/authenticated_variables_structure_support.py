@@ -851,9 +851,7 @@ class EfiSignatureList(CommonUefiStructure):
         # initialize the duplicate list, an EFI_SIGNATURE_LIST with no signature data entries
         dupes = EfiSignatureList(typeguid=self.signature_type)
         dupes.signature_list_size = EfiSignatureList.STATIC_STRUCT_SIZE
-        dupes.signature_header_size = self.signature_header_size
         dupes.signature_header = self.signature_header
-        dupes.signature_size = 0
         dupes.signature_data_list = []
 
         # if nothing to sort, return the empty dupe list
@@ -872,8 +870,6 @@ class EfiSignatureList(CommonUefiStructure):
                 dupes.signature_data_list.insert(0, self.signature_data_list[last])
                 dupes.signature_list_size += self.signature_size
                 del self.signature_data_list[last]
-                self.signature_list_size -= self.signature_size
-                last = i
             else:
                 last = i
 
