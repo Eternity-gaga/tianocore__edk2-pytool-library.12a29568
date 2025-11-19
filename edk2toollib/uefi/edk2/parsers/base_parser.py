@@ -323,8 +323,8 @@ class BaseParser(object):
         if len(self.ConditionalStack) > 0:
             return self.ConditionalStack.pop()
         else:
-            self.Logger.critical("Tried to pop an empty conditional stack.  Line Number %d" % self.CurrentLine)
-            return self.ConditionalStack.pop()  # this should cause a crash but will give trace.
+            self.Logger.critical(self.CurrentLine % "Tried to pop an empty conditional stack.  Line Number %d")
+            return self.ConditionalStack.pop()
 
     def _FindReplacementForToken(self, token: str, replace_if_not_found: bool = False) -> str:
         v = self.LocalVars.get(token)
