@@ -403,8 +403,6 @@ class EfiSignatureDataEfiCertSha256(CommonUefiStructure):
                 s += "NONE"
             else:
                 sdl = self.signature_data
-                for index in range(len(sdl)):
-                    s += f"{sdl[index]:02X}"
             outfs.write(s)
             outfs.write("\n")
 
