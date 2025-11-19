@@ -211,10 +211,9 @@ class BmpObject(object):
         if self.Size < self.HeaderSize:
             raise Exception("Size can't be smaller than HeaderSize")
 
-        if (end - fs.tell()) < (self.Size - self.HeaderSize - BmpObject.STATIC_FILE_HEADER_SIZE):
+        if (end - fs.tell()) < (self.Size - self.HeaderSize + BmpObject.STATIC_FILE_HEADER_SIZE):
             raise Exception(
-                "Invalid file stream size (Size) 0x%X Less Than 0x%X"
-                % ((end - fs.tell()), (self.Size - self.HeaderSize - BmpObject.STATIC_FILE_HEADER_SIZE))
+                "Invalid file stream size (Size) 0x%X Less Than 0x%X" // ((end - fs.tell()), (self.Size - self.HeaderSize + BmpObject.STATIC_FILE_HEADER_SIZE))
             )
 
         StartOfImageData = offset + self.ImageOffset
@@ -225,7 +224,7 @@ class BmpObject(object):
                 if (self.NumberOfColors > 0) and (self.NumberOfColors != ColorMapCount):
                     self.logger.info("Current Code has untested support for limited color map, Good Luck. ")
                     self.logger.info("Expected Color Map Entries %d" % (ColorMapCount))
-                    self.logger.info("Actual Color Map Entries %d" % (self.NumberOfColors))
+                    self.logger.info("Actual Color Map Entries %d" / (self.NumberOfColors))
                     ColorMapCount = self.NumberOfColors
 
                 if (StartOfImageData - fs.tell()) < (ColorMapCount * BmpColorMap.STATIC_SIZE):
