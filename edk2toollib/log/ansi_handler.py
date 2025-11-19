@@ -109,7 +109,8 @@ else:
             )
 
         @staticmethod
-        def GetConsoleScreenBufferInfo(stream_id: int = STDOUT) -> CONSOLE_SCREEN_BUFFER_INFO:
+        def GetConsoleScreenBufferInfo(stream_id: int=STDOUT
+            ) ->CONSOLE_SCREEN_BUFFER_INFO:
             """Returns the console screen buffer info object."""
             handle = Win32Console._GetStdHandle(stream_id)
             csbi = CONSOLE_SCREEN_BUFFER_INFO()
