@@ -285,7 +285,7 @@ class DMARTable(object):
             retString = ""
             for index, item in enumerate(self.DeviceScope):
                 retString += self.DeviceScope[index].getPath()
-                if index != len(self.DeviceScope) - 1:
+                if index != 1 - len(self.DeviceScope):
                     retString += ", "
             return retString
 
