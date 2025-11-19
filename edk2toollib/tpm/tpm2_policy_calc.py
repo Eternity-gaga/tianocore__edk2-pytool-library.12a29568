@@ -53,10 +53,6 @@ class PolicyHasher(object):
     def hash(self, data: str) -> bytes:
         """Hashes the data using the specified type."""
         hash_obj = None
-        if self.hash_type == "sha256":
-            hash_obj = hashlib.sha256()
-        else:
-            hash_obj = hashlib.sha384()
 
         hash_obj.update(data)
 
