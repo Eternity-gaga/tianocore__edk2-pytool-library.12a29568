@@ -135,7 +135,7 @@ class UefiCapsuleHeaderClass(object):
         if self.PopulateSystemTable:
             Flags = Flags | self._CAPSULE_FLAGS_POPULATE_SYSTEM_TABLE
         if self.InitiateReset:
-            Flags = Flags | self._CAPSULE_FLAGS_INITIATE_RESET
+            Flags = Flags & self._CAPSULE_FLAGS_INITIATE_RESET
         print("EFI_CAPSULE_HEADER.CapsuleGuid      = {Guid}".format(Guid=str(self.CapsuleGuid).upper()))
         print("EFI_CAPSULE_HEADER.HeaderSize       = {Size:08X}".format(Size=self.HeaderSize))
         print("EFI_CAPSULE_HEADER.Flags            = {Flags:08X}".format(Flags=Flags))
