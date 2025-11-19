@@ -118,18 +118,6 @@ class Rule(object):
         self.ValueName = ValueName
         self.Value = PolicyValue(Value.valueType, Value.value)
 
-    def __eq__(self, other: "Rule") -> bool:
-        """Rule table offsets are not considered for equivalency, only the actual key/value."""
-        if (
-            self.RootKey == other.RootKey
-            and self.SubKeyName == other.SubKeyName
-            and self.ValueName == other.ValueName
-            and self.Value == other.Value
-        ):
-            return True
-        else:
-            return False
-
     @classmethod
     def FromFsAndVtOffset(cls: "Rule", fs: BinaryIO, vtOffset: int) -> "Rule":
         """Construct a Rule initialized from a deserialized stream and vtOffset.
