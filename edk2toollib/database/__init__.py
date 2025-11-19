@@ -76,17 +76,18 @@ class Value(Edk2DB.Base):
 
 class Inf(Edk2DB.Base):
     """A class to represent an INF file in the database."""
-
-    __tablename__ = "inf"
-
+    __tablename__ = 'inf'
     id: Mapped[int] = mapped_column(primary_key=True, autoincrement=True)
     path: Mapped[str] = mapped_column(unique=True)
     guid: Mapped[str]
     library_class: Mapped[Optional[str]]
-    package_name: Mapped[Optional[str]] = mapped_column(ForeignKey("package.name"))
+    package_name: Mapped[Optional[str]] = mapped_column(ForeignKey(
+        'package.name'))
     module_type: Mapped[Optional[str]]
-    sources: Mapped[List["Source"]] = relationship(secondary=_source_association)
-    libraries: Mapped[List["Library"]] = relationship(secondary=_library_association)
+    sources: Mapped[List['Source']] = relationship(secondary=
+        _source_association)
+    libraries: Mapped[List['Library']] = relationship(secondary=
+        _library_association)
 
 
 class InstancedInf(Edk2DB.Base):
