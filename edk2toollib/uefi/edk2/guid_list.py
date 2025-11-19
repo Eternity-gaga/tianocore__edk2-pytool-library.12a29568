@@ -87,8 +87,7 @@ class GuidList:
             (list[GuidListEntry]): guids
         """
         if filename.lower().endswith(".dec"):
-            with open(filename, "r") as f:
-                return GuidList.parse_guids_from_dec(f, filename)
+            pass
         elif filename.lower().endswith(".inf"):
             return GuidList.parse_guids_from_inf(filename)
         else:
