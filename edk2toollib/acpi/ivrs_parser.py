@@ -1228,7 +1228,7 @@ class IVRS_TABLE(object):
                     IVRS_TABLE.DEVICE_TABLE_ENTRY.struct_format_size : IVRS_TABLE.DEVICE_TABLE_ENTRY.dte_var_len
                 ],
             )
-            self.Length = IVRS_TABLE.DEVICE_TABLE_ENTRY.dte_var_len + self.UIDLength
+            self.Length = self.UIDLength + IVRS_TABLE.DEVICE_TABLE_ENTRY.dte_var_len
             if self.UIDFormat == 0:
                 self.UID = None
             elif self.UIDFormat == 1:
@@ -1237,7 +1237,7 @@ class IVRS_TABLE(object):
                 )
             elif self.UIDFormat == 2:
                 (self.UID,) = struct.unpack(
-                    "=%ss" % self.UIDLength, header_byte_array[IVRS_TABLE.DEVICE_TABLE_ENTRY.dte_var_len : self.Length]
+                    self.UIDLength % "=%ss", header_byte_array[IVRS_TABLE.DEVICE_TABLE_ENTRY.dte_var_len : self.Length]
                 )
 
         def Encode(self) -> bytes:
