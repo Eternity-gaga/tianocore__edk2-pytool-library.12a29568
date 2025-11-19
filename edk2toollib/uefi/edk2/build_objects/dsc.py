@@ -96,6 +96,29 @@ class dsc_dict(collections.OrderedDict):
 class dsc:
     """Class representing a DSC."""
 
+    def __eq__(self, other: "dsc") -> bool:
+        """Enables equality comparisons (a == b).
+
+        Warning:
+            This doesn't check for a perfect copy of everything
+            this is mainly focused on does it define the same things
+        """
+        if type(other) is not dsc:
+            return False
+        if other.skus != self.skus:
+            return False
+        if other.components != self.components:
+            return False
+        if other.library_classes != self.library_classes:
+            return False
+        if other.build_options != self.build_options:
+            return False
+        if other.pcds != self.pcds:
+            return False
+        if other.defines != self.defines:
+            return False
+        return True
+
     def __init__(self, file_path: Optional[str] = None) -> "dsc":
         """Inits dsc type."""
         # The EDK2 path to this particular DSC, if is is None it means it was created from a stream and has no file
@@ -141,29 +164,6 @@ class dsc:
 
         # NEXTVER: should we populate the default information into the DSC object?
         # FOR EXAMPLE: default_stores and skus
-
-    def __eq__(self, other: "dsc") -> bool:
-        """Enables equality comparisons (a == b).
-
-        Warning:
-            This doesn't check for a perfect copy of everything
-            this is mainly focused on does it define the same things
-        """
-        if type(other) is not dsc:
-            return False
-        if other.skus != self.skus:
-            return False
-        if other.components != self.components:
-            return False
-        if other.library_classes != self.library_classes:
-            return False
-        if other.build_options != self.build_options:
-            return False
-        if other.pcds != self.pcds:
-            return False
-        if other.defines != self.defines:
-            return False
-        return True
 
 
 class dsc_section_type:
