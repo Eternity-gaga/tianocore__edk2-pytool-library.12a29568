@@ -19,7 +19,7 @@ from edk2toollib.utility_functions import RunCmd
 from edk2toollib.windows.locate_tools import FindToolInWinSdk
 
 
-class CatGenerator(object):
+class CatGenerator():
     """A cat file generator.
 
     Attributes:
