@@ -54,27 +54,16 @@ def make_edk2_cfg_file(*args, **kwargs) -> str:
 
 def create_fdf_file(file_path, **kwargs):
     """Makes a FDF with default values that can be overwritten via kwargs."""
-    # Make default values.
-    defines = {}
-    fv_testfv = [
-        "INF TestPkg/Components/TestComp.inf",
-    ]
-
-    # Override default fv if provided
+    # Start with empty defaults
     k = {
-        "defines": kwargs.get("defines", defines),
-        "fv_testfv": kwargs.get("fv_testfv", fv_testfv),
+        "defines": kwargs.pop("defines", {}),
     }
-
-    # Append any extra FVs if provided
+    
+    # Add any additional sections from kwargs
     for key, value in kwargs.items():
-        if key == "defines" or key == "fv_testfv":
-            continue
+        k[key] = value
 
-        if key.startswith("fv_"):
-            k[key] = value
-
-    # Write to the specified file and return the dict of set values for comparing.
+    # Write to the specified file and return the dict of set values
     out = make_edk2_cfg_file(**k)
     write_file(file_path, out)
     return k
