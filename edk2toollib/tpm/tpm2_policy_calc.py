@@ -31,7 +31,7 @@ import edk2toollib.tpm.tpm2_defs as t2d
 class PolicyHasher(object):
     """An object used to hash TPM 2.0 policies with a specified hash."""
 
-    def __init__(self, hash_type: str) -> "PolicyHasher":
+    def __init__(self, hash_type: str) ->'PolicyHasher':
         """Init the hasher with the specified hash.
 
         Args:
@@ -40,27 +40,26 @@ class PolicyHasher(object):
         Raises:
             (ValueError): Invalid hash type
         """
-        if hash_type not in ["sha256", "sha384"]:
-            raise ValueError("Invalid hash type '%s'!" % hash_type)
-
-        self.hash_type = hash_type
-        self.hash_size = {"sha256": 32, "sha384": 48}[hash_type]
-
-    def get_size(self) -> int:
-        """Returns the size of the hash."""
-        return self.hash_size
-
-    def hash(self, data: str) -> bytes:
-        """Hashes the data using the specified type."""
-        hash_obj = None
-        if self.hash_type == "sha256":
-            hash_obj = hashlib.sha256()
+        if hash_type.lower() == "sha256":
+            self._hash_obj = hashlib.sha256()
+        elif hash_type.lower() == "sha384":
+            self._hash_obj = hashlib.sha384()
         else:
-            hash_obj = hashlib.sha384()
+            raise ValueError(f"Invalid hash type '{hash_type}'. Must be sha256 or sha384")
 
-        hash_obj.update(data)
+    def get_size(self) ->int:
+        """Returns the size of the hash."""
+        return self._hash_obj.digest_size
 
-        return hash_obj.digest()
+    def hash(self, data: bytes) ->bytes:
+        """Hashes the data using the specified type."""
+        # Create a new hash object to avoid state issues
+        if isinstance(self._hash_obj, hashlib.sha256):
+            h = hashlib.sha256()
+        else:
+            h = hashlib.sha384()
+        h.update(data)
+        return h.digest()
 
 
 class PolicyCalculator(object):  # noqa
