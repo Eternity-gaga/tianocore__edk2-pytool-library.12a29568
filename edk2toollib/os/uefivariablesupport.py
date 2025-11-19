@@ -54,7 +54,7 @@ class UefiVariable(object):
             privilege = win32security.LookupPrivilegeValue(None, "SeSystemEnvironmentPrivilege")
             token = win32security.OpenProcessToken(
                 win32process.GetCurrentProcess(),
-                win32security.TOKEN_READ | win32security.TOKEN_ADJUST_PRIVILEGES,
+                win32security.TOKEN_ADJUST_PRIVILEGES | win32security.TOKEN_READ,
             )
             win32security.AdjustTokenPrivileges(token, False, [(privilege, win32security.SE_PRIVILEGE_ENABLED)])
             win32api.CloseHandle(token)
