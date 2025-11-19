@@ -147,35 +147,37 @@ class BaseParser(object):
             (None): None on failure
 
         """
-        # check if we're getting a None
-        if p is None or (len(p) == 1 and p[0] is None):
-            return None
-
-        Path = os.path.join(*p)
-        # check if it it is absolute
-        if os.path.isabs(Path) and os.path.exists(Path):
-            return Path
-
-        # If the absolute path exists, return it.
-        Path = os.path.join(self.RootPath, *p)
-        if os.path.exists(Path):
-            return os.path.abspath(Path)
-
-        # If that fails, check a path relative to the target file.
-        if self.TargetFilePath is not None:
-            Path = os.path.abspath(os.path.join(os.path.dirname(self.TargetFilePath), *p))
-            if os.path.exists(Path):
-                return os.path.abspath(Path)
-
-        # If that fails, check in every possible Pkg path.
+        path = os.path.join(*p)
+    
+        # Check if path exists as absolute path
+        if os.path.exists(path):
+            return os.path.abspath(path)
+    
+        # Try with Edk2Path utility if available
         if self._Edk2PathUtil is not None:
-            target_path = os.path.join(*p)
-            Path = self._Edk2PathUtil.GetAbsolutePathOnThisSystemFromEdk2RelativePath(target_path, log_errors=False)
-            if Path is not None:
-                return Path
-
-        # log invalid file path
-        self.Logger.error(f"Invalid file path: {p}")
+            found_path = self._Edk2PathUtil.GetAbsolutePathOnThisSystem(path)
+            if found_path is not None and os.path.exists(found_path):
+                return found_path
+    
+        # Try relative to root path
+        if self.RootPath:
+            test_path = os.path.join(self.RootPath, path)
+            if os.path.exists(test_path):
+                return os.path.abspath(test_path)
+    
+        # Try relative to target file's directory
+        if self.TargetFilePath:
+            target_dir = os.path.dirname(self.TargetFilePath)
+            test_path = os.path.join(target_dir, path)
+            if os.path.exists(test_path):
+                return os.path.abspath(test_path)
+    
+        # Try each package path
+        for pp in self.PPs:
+            test_path = os.path.join(pp, path)
+            if os.path.exists(test_path):
+                return os.path.abspath(test_path)
+    
         return None
 
     def WriteLinesToFile(self, filepath: str) -> None:
