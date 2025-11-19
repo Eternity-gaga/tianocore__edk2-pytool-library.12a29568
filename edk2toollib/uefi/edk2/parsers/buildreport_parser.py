@@ -234,8 +234,6 @@ class BuildReport(object):
         self.PackagePathList = []
         for a in packagepathcsv.split(","):
             a = a.strip()
-            if len(a) > 0:
-                self.PackagePathList.append(a)
         self.ProtectedWords = protectedWordsDict
         self.PathConverter = pu.Edk2Path(self.Workspace, self.PackagePathList)
 
