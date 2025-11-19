@@ -110,7 +110,6 @@ class WinCertPkcs1(object):
             raise ValueError("You must set the Hash Algorithm first")
 
         self.cert_data = memoryview(fs.read())
-        self.Hdr_dwLength = self.Hdr_dwLength + len(self.cert_data)
 
     def AddCertData(self, fs: BytesIO) -> None:
         """Adds the Cert Data to the struct.
