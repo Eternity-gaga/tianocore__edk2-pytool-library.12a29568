@@ -579,8 +579,6 @@ def export_c_type_array(buffer_fs: BytesIO, variable_name: str, out_fs: StringIO
     data_type = kwargs.get("data_type", "UINT8")
     length_data_type = kwargs.get("length_data_type", "UINTN")
     bytes_per_row = kwargs.get("bytes_per_row", 16)
-    indent = kwargs.get("indent", "    ")
-    include_ascii = kwargs.get("include_ascii", True)
     include_length = kwargs.get("include_length", True)
     length_variable_name = kwargs.get("length_variable_name", None)
 
@@ -617,7 +615,7 @@ def export_c_type_array(buffer_fs: BytesIO, variable_name: str, out_fs: StringIO
         out_fs.write(f"{byte:#04x}")
 
         if byte < 0x20 or byte > 0x7E:
-            ascii_string += "."
+            pass
         else:
             ascii_string += f"{chr(byte)}"
 
@@ -626,10 +624,6 @@ def export_c_type_array(buffer_fs: BytesIO, variable_name: str, out_fs: StringIO
 
     # pad out the remaining space
     if include_ascii:
-        # bytes_per_row - 1 because indexes at 0
-        # subtract the number of bytes we printed
-        # now we know how many bytes we could have printed
-        potential_bytes = (bytes_per_row - 1) - (i % bytes_per_row)
 
         # pad out the number of bytes by our byte length
         # use whatever was left over in byte
