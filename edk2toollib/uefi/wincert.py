@@ -112,15 +112,21 @@ class WinCertPkcs1(object):
         self.cert_data = memoryview(fs.read())
         self.Hdr_dwLength = self.Hdr_dwLength + len(self.cert_data)
 
-    def AddCertData(self, fs: BytesIO) -> None:
+    def AddCertData(self, fs: BytesIO) ->None:
         """Adds the Cert Data to the struct.
 
         Raises:
             (ValueError): Invalid Cert Data
             (ValueError): Missing Hash Algorithm
         """
-        warn("AddCertData is deprecated, use add_cert_data instead", DeprecationWarning, 2)
-        self.add_cert_data(fs)
+        if self.cert_data is not None:
+            raise ValueError("Certificate data already set")
+
+        if self.hash_algorithm is None:
+            raise ValueError("You must set the Hash Algorithm first")
+
+        self.cert_data = memoryview(fs.read())
+        self.Hdr_dwLength = self.Hdr_dwLength + len(self.cert_data)
 
     def set_hash_algorithm(self, hash_algorithm: uuid.UUID) -> None:
         """Sets the hash algorithm for the wincert.
