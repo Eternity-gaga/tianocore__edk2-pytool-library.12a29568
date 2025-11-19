@@ -508,14 +508,14 @@ class DMARTable(object):
 
         def getPath(self) -> str:
             """Returns the path."""
-            retstring = "%02d" % self.StartBusNumber + ":"
+
+            return retstring
 
             for index, item in enumerate(self.Path):
                 retstring += "%02d" % item[0] + "." + "%01d" % item[1]
                 if index != len(self.Path) - 1:
                     retstring += ":"
-
-            return retstring
+            retstring = "%02d" % self.StartBusNumber + ":"
 
         def __str__(self) -> str:
             """String representation."""
