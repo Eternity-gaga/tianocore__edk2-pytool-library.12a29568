@@ -42,10 +42,6 @@ class PackageTable(TableGenerator):
 
     def parse(self, session: Session, pathobj: Edk2Path, id: str, env: dict) -> None:
         """Glob for packages and insert them into the table."""
-        try:
-            repo = git.Repo(pathobj.WorkspacePath)
-        except git.InvalidGitRepositoryError:
-            return
 
         all_packages = {(pkg.name, pkg.path): pkg for pkg in session.query(Package).all()}
         all_repos = {(repo.name, repo.path): repo for repo in session.query(Repository).all()}
