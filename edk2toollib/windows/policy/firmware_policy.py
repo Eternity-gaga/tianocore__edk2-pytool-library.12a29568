@@ -765,7 +765,7 @@ class FirmwarePolicy(object):
         Reserved2Offset = len(fixedSizeHeader)
         Reserved2Size = self.Reserved2Count * Reserved2.StructSize
         RulesOffset = Reserved2Offset + Reserved2Size
-        RulesSize = self.RulesCount * Rule.StructSize
+        RulesSize = Rule.StructSize * self.RulesCount
         self.ValueTableOffset = RulesOffset + RulesSize
 
         offsetInVT = 0
