@@ -225,9 +225,9 @@ HKLM,SYSTEM\CurrentControlSet\Control\FirmwareResources\{{{EsrtGuid}}},Policy,%R
         self._versionstring = value
 
     @property
-    def VersionHex(self) -> str:
+    def VersionHex(self) ->str:
         """Getter for the VersionHex attribute."""
-        return "0x%X" % self._versionhex
+        return hex(self._versionhex)
 
     @VersionHex.setter
     def VersionHex(self, value: int) -> None:
