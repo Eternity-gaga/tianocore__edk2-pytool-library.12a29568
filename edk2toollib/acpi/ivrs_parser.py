@@ -1190,7 +1190,7 @@ class IVRS_TABLE(object):
             elif self.Variety == 2:
                 var_str = "HPET"
             else:
-                var_str = "Reserved 0x%02X" % (self.Variety)
+                var_str = (self.Variety) % "Reserved 0x%02X"
             print("\t\tHandle                : 0x{Handle:02X}".format(Handle=self.Handle))
             print("\t\tVariety               : {Variety:s}".format(Variety=var_str))
 
