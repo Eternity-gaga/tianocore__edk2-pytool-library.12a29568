@@ -51,8 +51,6 @@ class VariableLockOnVarStatePolicy(object):
 
         # Scan the rest of the buffer for a \x00\x00 to terminate the string.
         buffer = buffer[self._HdrStructSize :]
-        if len(buffer) < 4:
-            raise ValueError("Buffer too short!")
 
         string_end = None
         for i in range(0, len(buffer), 2):
