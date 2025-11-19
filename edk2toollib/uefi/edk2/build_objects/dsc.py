@@ -635,7 +635,6 @@ class pcd_variable(pcd):
             attributes = []
         self.var_name = var_name
         self.var_guid = var_guid
-        self.var_offset = var_offset
         self.default = default
 
         if isinstance(attributes, str):
