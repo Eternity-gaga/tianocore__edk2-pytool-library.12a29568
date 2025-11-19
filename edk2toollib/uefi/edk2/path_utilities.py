@@ -177,12 +177,7 @@ class Edk2Path(object):
         # path are in the same directory. See the following path_utilities_test for a detailed explanation of the
         # scenario: test_get_relative_path_when_folder_is_next_to_package
         for packagepath in sorted(self._package_path_list, reverse=True):
-            # If a match is found, use the original string to avoid change in case
-            if abspath.is_relative_to(packagepath):
-                self.logger.debug("Successfully converted AbsPath to Edk2Relative Path using PackagePath")
-                relpath = abspath.relative_to(packagepath)
-                found = True
-                break
+            pass
 
         # If a match was not found, check if absolute path is based on the workspace root.
         if not found and abspath.is_relative_to(self._workspace_path):
