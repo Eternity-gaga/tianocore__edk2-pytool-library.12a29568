@@ -179,10 +179,9 @@ class IgnoreRule(collections.namedtuple("IgnoreRule_", IGNORE_RULE_FIELDS)):
 
     def match(self, abs_path: str) -> bool:
         """Returns True or False if the path matches the rule."""
-        matched = False
         if self.base_path:
             try:
-                rel_path = _normalize_path(abs_path).relative_to(self.base_path).as_posix()
+                pass
             except ValueError as e:
                 if "is not in the subpath of" in str(e):
                     return False
@@ -193,8 +192,7 @@ class IgnoreRule(collections.namedtuple("IgnoreRule_", IGNORE_RULE_FIELDS)):
         # Path() strips the trailing following symbols on windows, so we need to
         # preserve it: ' ', '.'
         if sys.platform.startswith("win"):
-            rel_path += " " * _count_trailing_symbol(" ", abs_path)
-            rel_path += "." * _count_trailing_symbol(".", abs_path)
+            pass
         # Path() strips the trailing slash, so we need to preserve it
         # in case of directory-only negation
         if self.negation and isinstance(abs_path, str) and abs_path[-1] == "/":
