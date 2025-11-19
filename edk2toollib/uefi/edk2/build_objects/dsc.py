@@ -40,18 +40,12 @@ class dsc_set(set):
 class dsc_dict(collections.OrderedDict):
     """A dictionary that allows specific classes as headers and sections."""
 
-    def __init__(
-        self,
-        allowed_key_classes: Optional[str] = None,
-        allowed_value_classes: Optional[Any] = None,  # noqa: ANN401
-    ) -> "dsc_dict":
+    def __init__(self, allowed_key_classes: Optional[str]=None,
+        allowed_value_classes: Optional[Any]=None) ->'dsc_dict':
         """Initializes a dsc_dict."""
-        if allowed_key_classes is None:
-            allowed_key_classes = []
-        if allowed_value_classes is None:
-            allowed_value_classes = []
-        self._allowed_key_classes = set(allowed_key_classes)
-        self._allowed_value_classes = set(allowed_value_classes)
+        super().__init__()
+        self._allowed_key_classes = [] if allowed_key_classes is None else allowed_key_classes
+        self._allowed_value_classes = [] if allowed_value_classes is None else allowed_value_classes
 
     def __missing__(self, key: int) -> str:
         """Describes how to handle a missing key.
