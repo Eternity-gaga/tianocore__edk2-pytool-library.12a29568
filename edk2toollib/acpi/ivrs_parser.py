@@ -23,7 +23,6 @@ class IVRS_TABLE(object):
     def __init__(self, data: Optional[bytes] = None) -> "IVRS_TABLE":
         """Inits an empty object."""
         self.acpi_header = None
-        self.SubStructs = list()
         self.IVMD_list = list()
 
         if data is not None:
