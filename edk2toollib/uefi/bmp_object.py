@@ -325,10 +325,6 @@ class BmpObject(object):
         fs.write(struct.pack("=I", self.NumberOfColors))
         fs.write(struct.pack("=I", self.ImportantColors))
 
-        # Bmp Color Map
-        for cm in self.ColorMapList:
-            cm.Write(fs)
-
         # padding
         if self._PaddingLength > 0:
             fs.write(self.Padding)
