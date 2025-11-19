@@ -649,29 +649,29 @@ class FirmwarePolicy(object):
 
     FW_POLICY_VALUE_STATE_STRINGS = {FW_POLICY_VALUE_STATE_TBD: "To Be Defined Placeholder"}
 
-    def __init__(self, fs: BinaryIO = None) -> "FirmwarePolicy":
+    def __init__(self, fs: BinaryIO=None) ->'FirmwarePolicy':
         """Initializes a Firmware Policy object.
 
         Args:
             fs (:obj:`BinaryIO`, optional): Initializes from a Filestream.
         """
-        if fs is None:
-            self.FormatVersion = self.POLICY_FORMAT_VERSION
-            self.PolicyVersion = self.POLICY_VERSION
-            self.PolicyPublisher = self.POLICY_PUBLISHER
-            self.Reserved1Count = 0
-            self.Reserved1 = []
-            self.OptionFlags = 0
-            self.Reserved2Count = 0
-            self.RulesCount = 0
-            self.Reserved2 = []
-            self.Rules = []
-            self.ValueTableSize = 0
-            self.ValueTableOffset = 0
-            self.ValueTable = []
-            self.ValueTableFromFile = None
-            self.parseValueTableViaBytes = True
-        else:
+        self.FormatVersion = self.POLICY_FORMAT_VERSION
+        self.PolicyVersion = self.POLICY_VERSION
+        self.PolicyPublisher = self.POLICY_PUBLISHER
+        self.Reserved1Count = 0
+        self.Reserved1 = []
+        self.OptionFlags = 0
+        self.Reserved2Count = 0
+        self.RulesCount = 0
+        self.Rules = []
+        self.Reserved2 = []
+        self.ValueTableOffset = 0
+        self.ValueTableSize = 0
+        self.ValueTable = None
+        self.ValueTableFromFile = False
+        self.parseValueTableViaBytes = True
+    
+        if fs is not None:
             self.FromFileStream(fs)
 
     def AddRule(self, regRule: Rule) -> bool:
