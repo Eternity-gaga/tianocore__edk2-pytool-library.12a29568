@@ -100,12 +100,6 @@ class EfiFirmwareVolumeHeader(object):
         if self.Signature != EFI_FVH_SIGNATURE:
             raise Exception("File does not appear to point to a valid EfiFirmwareVolumeHeader!")
 
-        # Update the GUID to be a UUID object.
-        if sys.byteorder == "big":
-            self.FileSystemGuid = uuid.UUID(bytes=file_system_guid_bin)
-        else:
-            self.FileSystemGuid = uuid.UUID(bytes_le=file_system_guid_bin)
-
         return self
 
     def serialize(self) -> bytes:
