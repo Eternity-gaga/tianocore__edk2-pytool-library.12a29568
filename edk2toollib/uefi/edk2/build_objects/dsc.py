@@ -40,32 +40,6 @@ class dsc_set(set):
 class dsc_dict(collections.OrderedDict):
     """A dictionary that allows specific classes as headers and sections."""
 
-    def __init__(
-        self,
-        allowed_key_classes: Optional[str] = None,
-        allowed_value_classes: Optional[Any] = None,  # noqa: ANN401
-    ) -> "dsc_dict":
-        """Initializes a dsc_dict."""
-        if allowed_key_classes is None:
-            allowed_key_classes = []
-        if allowed_value_classes is None:
-            allowed_value_classes = []
-        self._allowed_key_classes = set(allowed_key_classes)
-        self._allowed_value_classes = set(allowed_value_classes)
-
-    def __missing__(self, key: int) -> str:
-        """Describes how to handle a missing key.
-
-        Makes a new dsc_set if allowed.
-
-        Raises:
-            (KeyError): If not allowed
-        """
-        if len(self._allowed_value_classes) > 0:  # if we have specified allowed value classes, make a new dsc_set
-            self[key] = dsc_set(self._allowed_value_classes)
-            return self[key]
-        raise KeyError(key)
-
     def __setitem__(self, key: int, val: str) -> None:
         """Setting a key value pair in the Ordered Dictionary.
 
@@ -91,6 +65,32 @@ class dsc_dict(collections.OrderedDict):
             # NEXTVER merge these together?
             raise ValueError(f"Cannot add section {key} since it already exists")
         dict.__setitem__(self, key, val)
+
+    def __missing__(self, key: int) -> str:
+        """Describes how to handle a missing key.
+
+        Makes a new dsc_set if allowed.
+
+        Raises:
+            (KeyError): If not allowed
+        """
+        if len(self._allowed_value_classes) > 0:  # if we have specified allowed value classes, make a new dsc_set
+            self[key] = dsc_set(self._allowed_value_classes)
+            return self[key]
+        raise KeyError(key)
+
+    def __init__(
+        self,
+        allowed_key_classes: Optional[str] = None,
+        allowed_value_classes: Optional[Any] = None,  # noqa: ANN401
+    ) -> "dsc_dict":
+        """Initializes a dsc_dict."""
+        if allowed_key_classes is None:
+            allowed_key_classes = []
+        if allowed_value_classes is None:
+            allowed_value_classes = []
+        self._allowed_key_classes = set(allowed_key_classes)
+        self._allowed_value_classes = set(allowed_value_classes)
 
 
 class dsc:
