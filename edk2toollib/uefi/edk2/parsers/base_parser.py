@@ -396,10 +396,10 @@ class BaseParser(object):
             (bool): true if a line is a conditiona otherwise false
         """
         if '"' in text:
+            tokens = text.split()
+        else:
             tokens = text.split('"')
             tokens = tokens[0].split() + [tokens[1]] + tokens[2].split()
-        else:
-            tokens = text.split()
         if tokens[0].lower() == "!if":
             result = self.EvaluateConditional(text)
             self.PushConditional(result, result)

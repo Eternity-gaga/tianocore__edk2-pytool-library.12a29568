@@ -55,26 +55,6 @@ class InfParser(HashFileParser):
     SECTION_LIBRARY = re.compile(r"libraryclasses(?:\.([^,.\]]+))?[,.\]]", re.IGNORECASE)
     SECTION_SOURCE = re.compile(r"sources(?:\.([^,.\]]+))?[,.\]]", re.IGNORECASE)
 
-    def __init__(self) -> "InfParser":
-        """Inits an empty parser."""
-        HashFileParser.__init__(self, "ModuleInfParser")
-        self.Lines = []
-        self.Parsed = False
-        self.Dict = {}
-        self.LibraryClass = ""
-        self.SupportedPhases = []
-        self.PackagesUsed = []
-        self.LibrariesUsed = []
-        self.ScopedLibraryDict = {}
-        self.ScopedSourceDict = {}
-        self.ProtocolsUsed = []
-        self.GuidsUsed = []
-        self.PpisUsed = []
-        self.PcdsUsed = []
-        self.Sources = []
-        self.Binaries = []
-        self.Path = ""
-
     def get_libraries(self, arch_list: list[str]) -> list[str]:
         """Returns a list of libraries depending on the requested archs."""
         libraries = self.ScopedLibraryDict.get("common", []).copy()
