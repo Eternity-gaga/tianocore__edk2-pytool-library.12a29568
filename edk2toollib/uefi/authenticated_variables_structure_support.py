@@ -1439,7 +1439,6 @@ class EfiVariableAuthentication2Builder(object):
         self.digest_without_payload = (
             name.encode("utf_16_le")
             + guid.bytes_le
-            + efi_attributes.encode()
             + self.authenticated_variable.time.encode()
         )
 
