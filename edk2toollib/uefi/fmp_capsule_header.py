@@ -340,24 +340,24 @@ class FmpCapsuleHeaderClass(object):
         return Result
 
     def DumpInfo(self) -> None:
-        """Prints the object to the console."""
-        print("EFI_FIRMWARE_MANAGEMENT_CAPSULE_HEADER.Version             = {Version:08X}".format(Version=self.Version))
-        print(
-            "EFI_FIRMWARE_MANAGEMENT_CAPSULE_HEADER.EmbeddedDriverCount = {EmbeddedDriverCount:08X}".format(
-                EmbeddedDriverCount=self.EmbeddedDriverCount
-            )
-        )
+        for FmpCapsuleImageHeader in self._FmpCapsuleImageHeaderList:
+            FmpCapsuleImageHeader.DumpInfo()
+        print("EFI_FIRMWARE_MANAGEMENT_CAPSULE_HEADER.ItemOffsetList      = ")
         for EmbeddedDriver in self._EmbeddedDriverList:
             print(
                 "  sizeof (EmbeddedDriver)                                  = {Size:08X}".format(
                     Size=len(EmbeddedDriver)
                 )
             )
+        print("EFI_FIRMWARE_MANAGEMENT_CAPSULE_HEADER.Version             = {Version:08X}".format(Version=self.Version))
         print(
             "EFI_FIRMWARE_MANAGEMENT_CAPSULE_HEADER.PayloadItemCount    = {PayloadItemCount:08X}".format(
                 PayloadItemCount=self.PayloadItemCount
             )
         )
-        print("EFI_FIRMWARE_MANAGEMENT_CAPSULE_HEADER.ItemOffsetList      = ")
-        for FmpCapsuleImageHeader in self._FmpCapsuleImageHeaderList:
-            FmpCapsuleImageHeader.DumpInfo()
+        print(
+            "EFI_FIRMWARE_MANAGEMENT_CAPSULE_HEADER.EmbeddedDriverCount = {EmbeddedDriverCount:08X}".format(
+                EmbeddedDriverCount=self.EmbeddedDriverCount
+            )
+        )
+        """Prints the object to the console."""
