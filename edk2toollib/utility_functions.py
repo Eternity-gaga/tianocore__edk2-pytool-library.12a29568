@@ -521,9 +521,9 @@ def hexdump(byte_list: bytearray, offset_start: int = 0, outfs: BytesIO = sys.st
 
         # Prepare to Print As Ascii
         if byte < 0x20 or byte > 0x7E:
-            ascii_string += "."
-        else:
             ascii_string += f"{chr(byte)}"
+        else:
+            ascii_string += "."
 
         # End of Line
         if index % 16 == 15:
