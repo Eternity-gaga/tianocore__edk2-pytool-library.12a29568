@@ -285,8 +285,6 @@ class BaseParser(object):
         Returns:
             (int): Converted value
         """
-        if isinstance(value, int):
-            return value
         if isinstance(value, str) and value.upper() == "TRUE":
             return 1
         elif isinstance(value, str) and value.upper() == "FALSE":
@@ -460,77 +458,78 @@ class BaseParser(object):
 
     def EvaluateConditional(self, text: str) -> bool:
         """Uses a pushdown resolver."""
-        text = str(text).strip()
-        if text.lower().startswith("!if "):
-            text = text[3:].strip()
-        elif text.lower().startswith("!elseif "):
-            text = text[7:].strip()
-        else:
-            raise RuntimeError(f"Invalid conditional cannot be validated: {text}")
-
-        self.Logger.debug(f"STAGE 1: {text}")
-        text = self.ReplaceVariables(text)
-        self.Logger.debug(f"STAGE 2: {text}")
-        tokens = self._TokenizeConditional(text)
-        self.Logger.debug(f"STAGE 3: {tokens}")
-        expression = self._ConvertTokensToPostFix(tokens)
-        self.Logger.debug(f"STAGE 4: {expression}")
-
-        # Now we evaluate the post fix expression
-        if len(expression) == 0:
-            raise RuntimeError(f"Malformed !if conditional expression {text} {expression}")
-        while len(expression) != 1:
-            first_operand_index = -1
-            # find the first operator
-            for index, item in enumerate(expression):
-                if self._IsOperator(item):
-                    first_operand_index = index
-                    break
-            if first_operand_index == -1:
-                raise RuntimeError(f"We didn't find an operator to execute in {expression}: {text}")
-            operand = expression[first_operand_index]
-
-            if operand == "NOT":
-                # Special logic for handling the not
-                if first_operand_index < 1:
-                    raise RuntimeError(f"We have a stray operand {operand}")
-                # grab the operand right before the NOT and invert it
-                operator1_raw = expression[first_operand_index - 1]
-                operator1 = self.ConvertToInt(operator1_raw)
-                result = not operator1
-                # grab what was before the operator and the operand, then squish it all together
-                new_expression = expression[: first_operand_index - 1] if first_operand_index > 1 else []
-                new_expression += [
-                    result,
-                ] + expression[first_operand_index + 1 :]
-                expression = new_expression
+        # Replace variables in the text first
+        replaced_text = self.ReplaceVariables(text)
+    
+        # Split into tokens and process operators
+        tokens = self._TokenizeConditional(replaced_text)
+    
+        # Convert to postfix notation
+        postfix = self._ConvertTokensToPostFix(tokens)
+    
+        # Evaluate the postfix expression
+        stack = []
+        for token in postfix:
+            if not self._IsOperator(token):
+                # Push operands onto stack
+                stack.append(token)
             else:
-                if first_operand_index < 2:
-                    raise RuntimeError(f"We have a stray operand {operand}")
-                operator1 = expression[first_operand_index - 2]
-                operator2 = expression[first_operand_index - 1]
+                # Handle operators
+                if token == "NOT":
+                    if len(stack) < 1:
+                        raise ValueError("Invalid expression - NOT requires an operand")
+                    operand = stack.pop()
+                    result = not self._EvaluateOperand(operand)
+                    stack.append(result)
+                elif token.startswith("!+"):  # Negated operator
+                    op = token[2:]
+                    if op in ["IN", "==", "!=", ">", "<", "<=", ">="]:
+                        if len(stack) < 2:
+                            raise ValueError(f"Invalid expression - {op} requires two operands")
+                        right = stack.pop()
+                        left = stack.pop()
+                        result = not self.ComputeResult(left, op, right)
+                        stack.append(result)
+                else:
+                    # Binary operators
+                    if len(stack) < 2:
+                        raise ValueError(f"Invalid expression - {token} requires two operands")
+                    right = stack.pop()
+                    left = stack.pop()
+                
+                    if token in ["AND", "OR"]:
+                        # Logical operators
+                        left_val = self._EvaluateOperand(left)
+                        right_val = self._EvaluateOperand(right)
+                        if token == "AND":
+                            result = left_val and right_val
+                        else:  # OR
+                            result = left_val or right_val
+                    else:
+                        # Comparison operators
+                        result = self.ComputeResult(left, token, right)
+                    stack.append(result)
+    
+        if len(stack) != 1:
+            raise ValueError("Invalid expression - could not evaluate to single result")
+    
+        return bool(self._EvaluateOperand(stack[0]))
 
-                do_invert = False
-                # check if we have a special operator that has a combined not on it
-                if str(operand).startswith("!+"):
-                    operand = operand[2:]
-                    do_invert = True
-                # compute the result now that we have the three things we need
-                result = self.ComputeResult(operator1, operand, operator2)
-
-                if do_invert:
-                    result = not result
-                # grab what was before the operator and the operand, then smoosh it all together
-                new_expression = expression[: first_operand_index - 2] if first_operand_index > 2 else []
-                new_expression += [
-                    result,
-                ] + expression[first_operand_index + 1 :]
-                expression = new_expression
-
-        final = self.ConvertToInt(expression[0])
-        self.Logger.debug(f" FINAL {expression} {final}")
-
-        return bool(final)
+    def _EvaluateOperand(self, operand: str) -> bool:
+        """Helper function to evaluate an operand to a boolean value."""
+        if isinstance(operand, bool):
+            return operand
+        if operand.upper() == "TRUE":
+            return True
+        if operand.upper() == "FALSE":
+            return False
+        if operand.startswith('"') and operand.endswith('"'):
+            return len(operand[1:-1]) > 0  # Non-empty string is True
+        try:
+            num = self.ConvertToInt(operand)
+            return num != 0
+        except ValueError:
+            return bool(operand)  # Fallback to Python's bool conversion
 
     @classmethod
     def _TokenizeConditional(cls: "BaseParser", text: str) -> str:
