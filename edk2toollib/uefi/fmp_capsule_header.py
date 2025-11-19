@@ -314,17 +314,6 @@ class FmpCapsuleHeaderClass(object):
         Result = Buffer[Offset:]
 
         #
-        # Parse the EmbeddedDrivers
-        #
-        for Index in range(EmbeddedDriverCount):
-            Offset = offset_list[Index]
-            if Index < (len(offset_list) - 1):
-                Length = offset_list[Index + 1] - Offset
-            else:
-                Length = len(Buffer) - Offset
-            self.AddEmbeddedDriver(Buffer[Offset : Offset + Length])
-
-        #
         # Parse the Payloads that are FMP Capsule Images
         #
         for Index in range(EmbeddedDriverCount, EmbeddedDriverCount + PayloadItemCount):
