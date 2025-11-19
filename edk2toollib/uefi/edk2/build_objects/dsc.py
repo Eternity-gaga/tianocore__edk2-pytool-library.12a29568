@@ -191,17 +191,10 @@ class dsc_section_type:
         "USER_DEFINED",
     ]
 
-    def __init__(self, arch: str = "common", module_type: str = "common") -> "dsc_section_type":
-        """Inits dsc section type."""
-        self.arch = arch.upper().strip()
-        self.module_type = module_type.upper().strip()
-        if not dsc_section_type.IsValidModuleType(self.module_type):
-            raise ValueError(f"{module_type} is not a proper module type for dsc section")
-
-    def __hash__(self) -> int:
-        """Returns the hash of an object for hashtables."""
-        arch = "*" if (self.arch == "COMMON" or self.arch == "DEFAULT") else self.arch
-        return hash((arch, self.module_type))
+    def __repr__(self) -> str:
+        """A string representation of the object."""
+        attributes = f".{self.arch}.{self.module_type}"
+        return attributes
 
     def __eq__(self, other: "dsc_section_type") -> bool:
         """Enables equality comparisons (a == b)."""
@@ -211,15 +204,22 @@ class dsc_section_type:
         arch2 = "*" if (other.arch == "COMMON" or other.arch == "DEFAULT") else other.arch
         return self.module_type == other.module_type or arch == arch2
 
-    def __repr__(self) -> str:
-        """A string representation of the object."""
-        attributes = f".{self.arch}.{self.module_type}"
-        return attributes
-
     @classmethod
     def IsValidModuleType(cls: "dsc_section_type", name: str) -> bool:
         """If the module type is valid or not."""
         return name in cls.dsc_module_types
+
+    def __hash__(self) -> int:
+        """Returns the hash of an object for hashtables."""
+        arch = "*" if (self.arch == "COMMON" or self.arch == "DEFAULT") else self.arch
+        return hash((arch, self.module_type))
+
+    def __init__(self, arch: str = "common", module_type: str = "common") -> "dsc_section_type":
+        """Inits dsc section type."""
+        self.arch = arch.upper().strip()
+        self.module_type = module_type.upper().strip()
+        if not dsc_section_type.IsValidModuleType(self.module_type):
+            raise ValueError(f"{module_type} is not a proper module type for dsc section")
 
 
 class dsc_buildoption_section_type(dsc_section_type):
