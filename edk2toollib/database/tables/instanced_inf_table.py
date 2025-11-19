@@ -28,23 +28,6 @@ class InstancedInfTable(TableGenerator):
     SECTION_REGEX = re.compile(r"\[(.*)\]")
     OVERRIDE_REGEX = re.compile(r"\<(.*)\>")
 
-    def __init__(self, *args: Any, **kwargs: Any) -> "InstancedInfTable":
-        """Initialize the query with the specific settings."""
-        self._parsed_infs = {}
-
-    def inf(self, inf: str) -> InfP:
-        """Returns a parsed INF object.
-
-        Caches the parsed inf information to reduce multiple re-parses.
-        """
-        if inf in self._parsed_infs:
-            infp = self._parsed_infs[inf]
-        else:
-            infp = InfP().SetEdk2Path(self.pathobj)
-            infp.ParseFile(inf)
-            self._parsed_infs[inf] = infp
-        return infp
-
     def parse(self, session: Session, pathobj: Edk2Path, env_id: str, env: dict) -> None:
         """Parse the workspace and update the database."""
         self.pathobj = pathobj
