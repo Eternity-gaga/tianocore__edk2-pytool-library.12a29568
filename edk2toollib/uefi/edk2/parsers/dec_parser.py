@@ -117,44 +117,6 @@ class PcdDeclarationEntry:
         package_name: package name
     """
 
-    def __init__(self, packagename: str, rawtext: str = None) -> "PcdDeclarationEntry":
-        """Creates a PCD Declaration Entry for one PCD."""
-        self.token_space_name = ""
-        self.name = ""
-        self.default_value = ""
-        self.type = ""
-        self.id = ""
-        self.package_name = packagename
-        if rawtext is not None:
-            self._parse(rawtext)
-
-    def _parse(self, rawtext: str) -> None:
-        """Parses the PcdDeclaration Entry for one PCD."""
-        sp = rawtext.partition(".")
-        self.token_space_name = sp[0].strip()
-
-        # Regular expression pattern to match the symbol '|' that is not inside quotes
-        pattern = r'\|(?=(?:(?:[^\'"]*(?:\'[^\']*\'|"[^"]*"))*[^\'"]*)$)'
-        op = re.split(pattern, sp[2])
-
-        # if it's 2 long, we need to check that it's a structured PCD
-        if len(op) == 2 and op[0].count(".") > 0:
-            pass
-        # otherwise it needs at least 4 parts
-        elif len(op) < 4:
-            raise Exception(f"Too few parts: {op}")
-        # but also less than 5
-        elif len(op) > 5:
-            raise Exception(f"Too many parts: {rawtext}")
-        elif len(op) == 5 and op[4].strip() != "{":
-            raise Exception(f"Too many parts: {rawtext}")
-
-        self.name = op[0].strip()
-        self.default_value = op[1].strip()
-        # if we don't know what the type and id, it's because it's structured
-        self.type = op[2].strip() if len(op) > 2 else "STRUCTURED_PCD"
-        self.id = op[3].strip() if len(op) > 2 else "STRUCTURED_PCD"
-
 
 class DecParser(HashFileParser):
     """Parses an EDK2 DEC file.
