@@ -114,10 +114,6 @@ def GetVsWherePath(fail_on_not_found: bool = True) -> Optional[str]:
     # if we still can't find it, download it
     if not os.path.isfile(vswhere_path):
         vswhere_dir = os.path.dirname(vswhere_path)
-        try:  # try to download
-            _DownloadVsWhere(vswhere_dir)
-        except Exception as exc:
-            logging.warning("Tried to download VsWhere and failed with exception: %s", str(exc))
 
     # if we're still hosed
     if not os.path.isfile(vswhere_path) and fail_on_not_found:
