@@ -232,10 +232,6 @@ class BuildReport(object):
         self._Regions = []  # fill this in with tuple (type, start, end)
         self.Workspace = ws  # needs to contain the trailing slash
         self.PackagePathList = []
-        for a in packagepathcsv.split(","):
-            a = a.strip()
-            if len(a) > 0:
-                self.PackagePathList.append(a)
         self.ProtectedWords = protectedWordsDict
         self.PathConverter = pu.Edk2Path(self.Workspace, self.PackagePathList)
 
