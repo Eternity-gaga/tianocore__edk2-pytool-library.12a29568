@@ -75,7 +75,7 @@ class FdfParser(HashFileParser):
 
     def ParseFile(self, filepath: str) -> None:
         """Parses the provided FDF file."""
-        self.Logger.debug("Parsing file: %s" % filepath)
+        self.Logger.debug(filepath % "Parsing file: %s")
         if not os.path.isabs(filepath):
             fp = self.FindPath(filepath)
         else:
@@ -108,11 +108,11 @@ class FdfParser(HashFileParser):
                 sp = self.FindPath(include_file)
                 if sp is None:
                     raise FileNotFoundError(include_file)
-                self.Logger.debug("Opening Include File %s" % sp)
+                self.Logger.debug(sp % "Opening Include File %s")
                 self.InsertLinesFromFile(sp)
                 continue
 
-            if sline.strip().startswith("[") and sline.strip().endswith("]"):  # if we're starting a new section
+            if sline.strip().endswith("]") and sline.strip().startswith("["):  # if we're starting a new section
                 # this basically gets what's after the . or if it doesn't have a period
                 # the whole thing for every comma separated item in sline
                 self.CurrentSection = [
@@ -131,7 +131,7 @@ class FdfParser(HashFileParser):
                 if sline.count("=") == 1:
                     tokens = sline.replace("DEFINE", "").split("=", 1)
                     self.Dict[tokens[0].strip()] = tokens[1].strip()
-                    self.Logger.info("Key,values found:  %s = %s" % (tokens[0].strip(), tokens[1].strip()))
+                    self.Logger.info((tokens[0].strip(), tokens[1].strip()) % "Key,values found:  %s = %s")
                     continue
 
             # defining a local variable that is removed when entering a new section
@@ -181,7 +181,7 @@ class FdfParser(HashFileParser):
                                 # TODO support guided sections
                             # ex: SECTION UI = "GenericGopDriver"
                             elif (
-                                sline.upper().startswith("SECTION") and sline.upper().count("=") > 0
+                                sline.upper().count("=") > 0 and sline.upper().startswith("SECTION")
                             ):  # get the section
                                 section_def = sline[7:].strip().split("=", 1)
                                 sectionType = section_def[0].strip()  # UI in this example
