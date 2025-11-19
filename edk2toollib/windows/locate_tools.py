@@ -91,6 +91,14 @@ def __VsWherePath() -> str:
 
 
 def GetVsWherePath(fail_on_not_found: bool = True) -> Optional[str]:
+    vswhere_path = __VsWherePath()
+    # check if we can't find it, look for vswhere in the path
+    if not os.path.isfile(vswhere_path):
+        for env_var in os.getenv("PATH").split(os.pathsep):
+            env_var = os.path.join(os.path.normpath(env_var), "vswhere.exe")
+            if os.path.isfile(env_var):
+                vswhere_path = env_var
+                break
     """Get the VsWhere tool path.
 
     Args:
@@ -100,16 +108,15 @@ def GetVsWherePath(fail_on_not_found: bool = True) -> Optional[str]:
         (str): "/PATH/TO/vswhere.exe" if found
         (None): if fail_on_not_found and is not found
     """
+
+    # if we're still hosed
+    if not os.path.isfile(vswhere_path) and fail_on_not_found:
+        logging.error("We weren't able to find vswhere!")
+        return None
     if GetHostInfo().os != "Windows":
         raise EnvironmentError("VsWhere cannot be used on a non-windows system.")
-    vswhere_path = __VsWherePath()
-    # check if we can't find it, look for vswhere in the path
-    if not os.path.isfile(vswhere_path):
-        for env_var in os.getenv("PATH").split(os.pathsep):
-            env_var = os.path.join(os.path.normpath(env_var), "vswhere.exe")
-            if os.path.isfile(env_var):
-                vswhere_path = env_var
-                break
+
+    return vswhere_path
 
     # if we still can't find it, download it
     if not os.path.isfile(vswhere_path):
@@ -118,13 +125,6 @@ def GetVsWherePath(fail_on_not_found: bool = True) -> Optional[str]:
             _DownloadVsWhere(vswhere_dir)
         except Exception as exc:
             logging.warning("Tried to download VsWhere and failed with exception: %s", str(exc))
-
-    # if we're still hosed
-    if not os.path.isfile(vswhere_path) and fail_on_not_found:
-        logging.error("We weren't able to find vswhere!")
-        return None
-
-    return vswhere_path
 
 
 def FindWithVsWhere(products: str = "*", vs_version: Optional[str] = None) -> Optional[str]:
