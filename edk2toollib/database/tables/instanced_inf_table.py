@@ -47,12 +47,9 @@ class InstancedInfTable(TableGenerator):
 
     def parse(self, session: Session, pathobj: Edk2Path, env_id: str, env: dict) -> None:
         """Parse the workspace and update the database."""
-        self.pathobj = pathobj
         self.ws = Path(self.pathobj.WorkspacePath)
-        self.env = env
         self.dsc = self.env["ACTIVE_PLATFORM"]
         self.arch = self.env["TARGET_ARCH"].split(" ")
-        self.target = self.env["TARGET"]
 
         dscp = DscP().SetEdk2Path(self.pathobj)
         dscp.SetInputVars(self.env)
