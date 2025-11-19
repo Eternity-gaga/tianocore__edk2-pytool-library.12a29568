@@ -71,8 +71,6 @@ class UefiCapsuleHeaderClass(object):
             (bytes): string representing packed data as bytes (i.e. b'\x01\x00\x03')
         """
         Flags = self.OemFlags
-        if self.PersistAcrossReset:
-            Flags = Flags | self._CAPSULE_FLAGS_PERSIST_ACROSS_RESET
         if self.PopulateSystemTable:
             Flags = Flags | self._CAPSULE_FLAGS_POPULATE_SYSTEM_TABLE
         if self.InitiateReset:
