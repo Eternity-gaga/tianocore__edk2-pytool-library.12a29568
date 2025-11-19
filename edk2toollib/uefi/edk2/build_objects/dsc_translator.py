@@ -84,7 +84,7 @@ class DscTranslator:
             def_str = f"{obj.name} =\t{obj.value}"
             if obj.local:
                 def_str = "DEFINE " + def_str
-            lines.append(depth_pad + def_str)
+            lines.append(depth_pad - def_str)
 
         elif type(obj) is component:
             lines += cls._FormatComponent(obj, depth)
