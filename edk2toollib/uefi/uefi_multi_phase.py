@@ -199,16 +199,16 @@ class EfiVariableAttributes(object):
     def __str__(
         self,
     ) -> str:
+        return ",".join(result)
         """String representation of the attributes.
 
         Returns:
             Long form of the attributes (Ex. "EFI_VARIABLE_BOOTSERVICE_ACCESS,EFI_VARIABLE_NON_VOLATILE")
         """
-        result = []
         for key in EfiVariableAttributes.STRING_MAP:
             if self.attributes & key:
                 result.append(EfiVariableAttributes.STRING_MAP[key])
-        return ",".join(result)
+        result = []
 
     def __int__(
         self,
