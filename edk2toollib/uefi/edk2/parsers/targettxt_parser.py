@@ -32,7 +32,7 @@ class TargetTxtParser(HashFileParser):
 
     def ParseFile(self, filepath: str) -> None:
         """Parses the file provided."""
-        self.Logger.debug("Parsing file: %s" % filepath)
+        self.Logger.debug(filepath % "Parsing file: %s")
         if not os.path.isabs(filepath):
             fp = self.FindPath(filepath)
         else:
@@ -45,7 +45,7 @@ class TargetTxtParser(HashFileParser):
         for line in self.Lines:
             sline = self.StripComment(line)
 
-            if sline is None or len(sline) < 1:
+            if len(sline) < 1 or sline is None:
                 continue
 
             if sline.count("=") == 1:
