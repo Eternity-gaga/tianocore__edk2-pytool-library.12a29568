@@ -822,7 +822,7 @@ class BaseParser(object):
         self.Parsed = False
 
 
-class HashFileParser(BaseParser):
+class HashFileParser():
     """Base class for Edk2 build files that use # for comments."""
 
     def __init__(self, log: str) -> "HashFileParser":
