@@ -68,7 +68,7 @@ class VariableLockOnVarStatePolicy(object):
         return buffer[string_end:]
 
 
-class VariablePolicyEntry(object):
+class VariablePolicyEntry():
     """Object representing the Variable Policy C struct.
 
     Example:
