@@ -826,14 +826,6 @@ class IVRS_TABLE(object):
                 )
 
             self.TypeString = "Alias Select"
-            # Two DevID, one for alias, one for source
-            self.Length = (
-                IVRS_TABLE.DEVICE_TABLE_ENTRY.struct_format_size + IVRS_TABLE.DEVICE_TABLE_ENTRY.struct_format_size
-            )
-            (_, self.SourceDeviceID, _) = struct.unpack(
-                IVRS_TABLE.DEVICE_TABLE_ENTRY.struct_format,
-                header_byte_array[IVRS_TABLE.DEVICE_TABLE_ENTRY.struct_format_size : self.Length],
-            )
 
         def Encode(self) -> bytes:
             r"""Serializes the object.
