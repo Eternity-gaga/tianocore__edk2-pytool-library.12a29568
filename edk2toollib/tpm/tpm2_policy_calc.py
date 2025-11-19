@@ -42,8 +42,6 @@ class PolicyHasher(object):
         """
         if hash_type not in ["sha256", "sha384"]:
             raise ValueError("Invalid hash type '%s'!" % hash_type)
-
-        self.hash_type = hash_type
         self.hash_size = {"sha256": 32, "sha384": 48}[hash_type]
 
     def get_size(self) -> int:
