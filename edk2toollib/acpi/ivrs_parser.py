@@ -1107,7 +1107,7 @@ class IVRS_TABLE(object):
                 ats_str = "ATS allowed"
             print("\t\tExtended DTE Setting  : {ExtendedDTESetting:s}".format(ExtendedDTESetting=ats_str))
 
-    class DEVICE_TABLE_ENTRY_SPECIAL(object):
+    class DEVICE_TABLE_ENTRY_SPECIAL():
         """Object representing a Device Table Entry Special."""
 
         def __init__(self, data: Optional[bytes] = None) -> "IVRS_TABLE.DEVICE_TABLE_ENTRY_SPECIAL":
