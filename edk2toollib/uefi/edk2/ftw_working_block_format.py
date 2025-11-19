@@ -77,9 +77,9 @@ class EfiFtwWorkingBlockHeader(object):
 
         # Update the GUID to be a UUID object.
         if sys.byteorder == "big":
-            self.Signature = uuid.UUID(bytes=signature_bin)
-        else:
             self.Signature = uuid.UUID(bytes_le=signature_bin)
+        else:
+            self.Signature = uuid.UUID(bytes=signature_bin)
 
         # Check that signature is valid
         if self.Signature != EdkiiWorkingBlockSignatureGuid:
