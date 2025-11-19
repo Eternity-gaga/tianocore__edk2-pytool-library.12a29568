@@ -28,10 +28,6 @@ class InstancedInfTable(TableGenerator):
     SECTION_REGEX = re.compile(r"\[(.*)\]")
     OVERRIDE_REGEX = re.compile(r"\<(.*)\>")
 
-    def __init__(self, *args: Any, **kwargs: Any) -> "InstancedInfTable":
-        """Initialize the query with the specific settings."""
-        self._parsed_infs = {}
-
     def inf(self, inf: str) -> InfP:
         """Returns a parsed INF object.
 
@@ -45,32 +41,112 @@ class InstancedInfTable(TableGenerator):
             self._parsed_infs[inf] = infp
         return infp
 
-    def parse(self, session: Session, pathobj: Edk2Path, env_id: str, env: dict) -> None:
-        """Parse the workspace and update the database."""
-        self.pathobj = pathobj
-        self.ws = Path(self.pathobj.WorkspacePath)
-        self.env = env
-        self.dsc = self.env["ACTIVE_PLATFORM"]
-        self.arch = self.env["TARGET_ARCH"].split(" ")
-        self.target = self.env["TARGET"]
+    def _lib_to_instance(self, library_class_name: str, scope: str, library_dict: dict, override_dict: dict) -> str:
+        """Converts a library name to the actual instance of the library.
 
-        dscp = DscP().SetEdk2Path(self.pathobj)
-        dscp.SetInputVars(self.env)
-        dscp.ParseFile(self.dsc)
+        This conversion is based off the library section definitions in the DSC.
+        """
+        arch, module = tuple(scope.split("."))
 
-        # General Debugging
-        logging.debug(f"All DSCs included in {self.dsc}:")
-        for dsc in dscp.GetAllDscPaths():
-            logging.debug(f"  {dsc}")
+        # NOTE: it is recognized that the below code could be reduced to have less repetitiveness,
+        # but I personally believe that the below makes it more clear the order in which we search
+        # for matches, and that the order is quite important.
 
-        logging.debug("Fully expanded DSC:")
-        for line in dscp.Lines:
-            logging.debug(f"  {line}")
-        logging.debug("End of DSC")
+        # https://tianocore-docs.github.io/edk2-DscSpecification/release-1.28/2_dsc_overview/27_[libraryclasses]_section_processing.html#27-libraryclasses-section-processing
 
-        # Parse and insert
-        inf_entries = self._build_inf_table(dscp)
-        return self._insert_db_rows(session, env_id, inf_entries)
+        # 1. If a Library class instance (INF) is specified in the Edk2 II [Components] section (an override),
+        #    and the library supports the module, then it will be used.
+        if library_class_name in override_dict:
+            return override_dict[library_class_name]
+
+        # 2/3. If the Library Class instance (INF) is defined in the [LibraryClasses.$(ARCH).$(MODULE_TYPE)] section,
+        #      and the library supports the module, then it will be used.
+        lookup = f"{arch}.{module}.{library_class_name}"
+        if lookup in library_dict:
+            library_instance = self._reduce_lib_instances(module, library_dict[lookup])
+            if library_instance is not None:
+                return library_instance
+
+        # 4. If the Library Class instance (INF) is defined in the [LibraryClasses.common.$(MODULE_TYPE)] section,
+        #    and the library supports the module, then it will be used.
+        lookup = f"common.{module}.{library_class_name}"
+        if lookup in library_dict:
+            library_instance = self._reduce_lib_instances(module, library_dict[lookup])
+            if library_instance is not None:
+                return library_instance
+
+        # 5. If the Library Class instance (INF) is defined in the [LibraryClasses.$(ARCH)] section,
+        #    and the library supports the module, then it will be used.
+        lookup = f"{arch}.{library_class_name}"
+        if lookup in library_dict:
+            library_instance = self._reduce_lib_instances(module, library_dict[lookup])
+            if library_instance is not None:
+                return library_instance
+
+        # 6. If the Library Class Instance (INF) is defined in the [LibraryClasses] section,
+        #    and the library supports the module, then it will be used.
+        lookup = f"common.{library_class_name}"
+        if lookup in library_dict:
+            library_instance = self._reduce_lib_instances(module, library_dict[lookup])
+            if library_instance is not None:
+                return library_instance
+
+        logging.debug(f"scoped library contents: {library_dict}")
+        logging.debug(f"override dictionary: {override_dict}")
+        e = f"Cannot find library class [{library_class_name}] for scope [{scope}] when evaluating {self.dsc}"
+        logging.warning(e)
+        return None
+
+    def _get_null_lib_instances(
+        self,
+        scope: str,
+        library_dict: dict,
+    ) -> list:
+        """Returns all null libraries for a given scope.
+
+        Args:
+            scope (str): The scope to search for null libraries.
+            library_dict (dict): The dictionary of libraries to search through.
+
+        Returns:
+            list: A list of null libraries for the given scope.
+        """
+        arch, module = tuple(scope.split("."))
+        null_libs = []
+
+        lookup = f"{arch}.{module}.null"
+        null_libs.extend(library_dict.get(lookup, []))
+
+        lookup = f"common.{module}.null"
+        null_libs.extend(library_dict.get(lookup, []))
+
+        lookup = f"{arch}.null"
+        null_libs.extend(library_dict.get(lookup, []))
+
+        lookup = "common.null"
+        null_libs.extend(library_dict.get(lookup, []))
+
+        return null_libs
+
+    def _reduce_lib_instances(self, module: str, library_instance_list: list[str]) -> str:
+        """For a DSC, multiple library instances for the same library class can exist.
+
+        This is either due to a mistake by the developer, or because the library class
+        instance only supports certain modules. That is to say a library class instance
+        defining `MyLib| PEIM` and one defining `MyLib| PEI_CORE` both being defined in
+        the same LibraryClasses section is acceptable.
+
+        Due to this, we need to filter to the first library class instance that supports
+        the module type.
+        """
+        for library_instance in library_instance_list:
+            infp = self.inf(library_instance)
+            if module.lower() in [phase.lower() for phase in infp.SupportedPhases]:
+                # Ensure the returned path is relative to the closest package path
+                library_instance = self.pathobj.GetAbsolutePathOnThisSystemFromEdk2RelativePath(library_instance)
+                library_instance = self.pathobj.GetEdk2RelativePathFromAbsolutePath(library_instance)
+                return library_instance
+        return None
 
     def _insert_db_rows(self, session: Session, env_id: str, inf_entries: list) -> int:
         """Inserts data into the database.
@@ -143,45 +219,9 @@ class InstancedInfTable(TableGenerator):
 
         session.commit()
 
-    def _build_inf_table(self, dscp: DscP) -> list:
-        """Create the instanced inf entries, including components and libraries.
-
-        Multiple entries of the same library will exist if multiple components use it.
-        This is where we merge DSC parser information with INF parser information.
-        """
-        inf_entries = []
-        for inf, scope, overrides in dscp.Components:
-            # components section scope should only contain the arch.
-            # module_type is only needed for libraryclasses section.
-            if "." in scope:
-                logging.debug(f"DSC section header unnecessarily contains MODULE_TYPE: [Components.{scope.upper()}]")
-                scope = scope.split(".")[0]
-
-            # Ignore components built with an architecture that is not in TARGET_ARCH
-            arch = scope.upper()
-            if arch not in self.arch:
-                continue
-
-            # Developers can set an inf path to be relative to any package path. Convert it to be the closest
-            # package path relative path to the INF, which is done by `GetEdk2RelativePathFromAbsolutePath`
-            inf = self.pathobj.GetAbsolutePathOnThisSystemFromEdk2RelativePath(inf)
-            inf = self.pathobj.GetEdk2RelativePathFromAbsolutePath(inf)
-
-            logging.debug(f"Parsing Component: [{arch}][{inf}]")
-            infp = InfP().SetEdk2Path(self.pathobj)
-            infp.ParseFile(inf)
-
-            # Libraries marked as a component only have source compiled and do not link against other libraries
-            if "LIBRARY_CLASS" in infp.Dict:
-                continue
-
-            # scope for libraries need to contain the MODULE_TYPE also, so we will append it, if it exists
-            if "MODULE_TYPE" in infp.Dict:
-                scope += f".{infp.Dict['MODULE_TYPE']}".lower()
-
-            inf_entries += self._parse_inf_recursively(inf, None, inf, dscp.ScopedLibraryDict, overrides, scope, [])
-
-        return inf_entries
+    def __init__(self, *args: Any, **kwargs: Any) -> "InstancedInfTable":
+        """Initialize the query with the specific settings."""
+        self._parsed_infs = {}
 
     def _parse_inf_recursively(
         self,
@@ -283,109 +323,69 @@ class InstancedInfTable(TableGenerator):
         )
         return to_return
 
-    def _lib_to_instance(self, library_class_name: str, scope: str, library_dict: dict, override_dict: dict) -> str:
-        """Converts a library name to the actual instance of the library.
+    def _build_inf_table(self, dscp: DscP) -> list:
+        """Create the instanced inf entries, including components and libraries.
 
-        This conversion is based off the library section definitions in the DSC.
+        Multiple entries of the same library will exist if multiple components use it.
+        This is where we merge DSC parser information with INF parser information.
         """
-        arch, module = tuple(scope.split("."))
+        inf_entries = []
+        for inf, scope, overrides in dscp.Components:
+            # components section scope should only contain the arch.
+            # module_type is only needed for libraryclasses section.
+            if "." in scope:
+                logging.debug(f"DSC section header unnecessarily contains MODULE_TYPE: [Components.{scope.upper()}]")
+                scope = scope.split(".")[0]
 
-        # NOTE: it is recognized that the below code could be reduced to have less repetitiveness,
-        # but I personally believe that the below makes it more clear the order in which we search
-        # for matches, and that the order is quite important.
+            # Ignore components built with an architecture that is not in TARGET_ARCH
+            arch = scope.upper()
+            if arch not in self.arch:
+                continue
 
-        # https://tianocore-docs.github.io/edk2-DscSpecification/release-1.28/2_dsc_overview/27_[libraryclasses]_section_processing.html#27-libraryclasses-section-processing
+            # Developers can set an inf path to be relative to any package path. Convert it to be the closest
+            # package path relative path to the INF, which is done by `GetEdk2RelativePathFromAbsolutePath`
+            inf = self.pathobj.GetAbsolutePathOnThisSystemFromEdk2RelativePath(inf)
+            inf = self.pathobj.GetEdk2RelativePathFromAbsolutePath(inf)
 
-        # 1. If a Library class instance (INF) is specified in the Edk2 II [Components] section (an override),
-        #    and the library supports the module, then it will be used.
-        if library_class_name in override_dict:
-            return override_dict[library_class_name]
+            logging.debug(f"Parsing Component: [{arch}][{inf}]")
+            infp = InfP().SetEdk2Path(self.pathobj)
+            infp.ParseFile(inf)
 
-        # 2/3. If the Library Class instance (INF) is defined in the [LibraryClasses.$(ARCH).$(MODULE_TYPE)] section,
-        #      and the library supports the module, then it will be used.
-        lookup = f"{arch}.{module}.{library_class_name}"
-        if lookup in library_dict:
-            library_instance = self._reduce_lib_instances(module, library_dict[lookup])
-            if library_instance is not None:
-                return library_instance
+            # Libraries marked as a component only have source compiled and do not link against other libraries
+            if "LIBRARY_CLASS" in infp.Dict:
+                continue
 
-        # 4. If the Library Class instance (INF) is defined in the [LibraryClasses.common.$(MODULE_TYPE)] section,
-        #    and the library supports the module, then it will be used.
-        lookup = f"common.{module}.{library_class_name}"
-        if lookup in library_dict:
-            library_instance = self._reduce_lib_instances(module, library_dict[lookup])
-            if library_instance is not None:
-                return library_instance
+            # scope for libraries need to contain the MODULE_TYPE also, so we will append it, if it exists
+            if "MODULE_TYPE" in infp.Dict:
+                scope += f".{infp.Dict['MODULE_TYPE']}".lower()
 
-        # 5. If the Library Class instance (INF) is defined in the [LibraryClasses.$(ARCH)] section,
-        #    and the library supports the module, then it will be used.
-        lookup = f"{arch}.{library_class_name}"
-        if lookup in library_dict:
-            library_instance = self._reduce_lib_instances(module, library_dict[lookup])
-            if library_instance is not None:
-                return library_instance
+            inf_entries += self._parse_inf_recursively(inf, None, inf, dscp.ScopedLibraryDict, overrides, scope, [])
 
-        # 6. If the Library Class Instance (INF) is defined in the [LibraryClasses] section,
-        #    and the library supports the module, then it will be used.
-        lookup = f"common.{library_class_name}"
-        if lookup in library_dict:
-            library_instance = self._reduce_lib_instances(module, library_dict[lookup])
-            if library_instance is not None:
-                return library_instance
+        return inf_entries
 
-        logging.debug(f"scoped library contents: {library_dict}")
-        logging.debug(f"override dictionary: {override_dict}")
-        e = f"Cannot find library class [{library_class_name}] for scope [{scope}] when evaluating {self.dsc}"
-        logging.warning(e)
-        return None
+    def parse(self, session: Session, pathobj: Edk2Path, env_id: str, env: dict) -> None:
+        """Parse the workspace and update the database."""
+        self.pathobj = pathobj
+        self.ws = Path(self.pathobj.WorkspacePath)
+        self.env = env
+        self.dsc = self.env["ACTIVE_PLATFORM"]
+        self.arch = self.env["TARGET_ARCH"].split(" ")
+        self.target = self.env["TARGET"]
 
-    def _reduce_lib_instances(self, module: str, library_instance_list: list[str]) -> str:
-        """For a DSC, multiple library instances for the same library class can exist.
+        dscp = DscP().SetEdk2Path(self.pathobj)
+        dscp.SetInputVars(self.env)
+        dscp.ParseFile(self.dsc)
 
-        This is either due to a mistake by the developer, or because the library class
-        instance only supports certain modules. That is to say a library class instance
-        defining `MyLib| PEIM` and one defining `MyLib| PEI_CORE` both being defined in
-        the same LibraryClasses section is acceptable.
+        # General Debugging
+        logging.debug(f"All DSCs included in {self.dsc}:")
+        for dsc in dscp.GetAllDscPaths():
+            logging.debug(f"  {dsc}")
 
-        Due to this, we need to filter to the first library class instance that supports
-        the module type.
-        """
-        for library_instance in library_instance_list:
-            infp = self.inf(library_instance)
-            if module.lower() in [phase.lower() for phase in infp.SupportedPhases]:
-                # Ensure the returned path is relative to the closest package path
-                library_instance = self.pathobj.GetAbsolutePathOnThisSystemFromEdk2RelativePath(library_instance)
-                library_instance = self.pathobj.GetEdk2RelativePathFromAbsolutePath(library_instance)
-                return library_instance
-        return None
+        logging.debug("Fully expanded DSC:")
+        for line in dscp.Lines:
+            logging.debug(f"  {line}")
+        logging.debug("End of DSC")
 
-    def _get_null_lib_instances(
-        self,
-        scope: str,
-        library_dict: dict,
-    ) -> list:
-        """Returns all null libraries for a given scope.
-
-        Args:
-            scope (str): The scope to search for null libraries.
-            library_dict (dict): The dictionary of libraries to search through.
-
-        Returns:
-            list: A list of null libraries for the given scope.
-        """
-        arch, module = tuple(scope.split("."))
-        null_libs = []
-
-        lookup = f"{arch}.{module}.null"
-        null_libs.extend(library_dict.get(lookup, []))
-
-        lookup = f"common.{module}.null"
-        null_libs.extend(library_dict.get(lookup, []))
-
-        lookup = f"{arch}.null"
-        null_libs.extend(library_dict.get(lookup, []))
-
-        lookup = "common.null"
-        null_libs.extend(library_dict.get(lookup, []))
-
-        return null_libs
+        # Parse and insert
+        inf_entries = self._build_inf_table(dscp)
+        return self._insert_db_rows(session, env_id, inf_entries)
