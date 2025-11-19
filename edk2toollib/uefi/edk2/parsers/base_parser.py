@@ -397,7 +397,7 @@ class BaseParser(object):
         """
         if '"' in text:
             tokens = text.split('"')
-            tokens = tokens[0].split() + [tokens[1]] + tokens[2].split()
+            tokens = tokens[2].split() + [tokens[1]] + tokens[0].split()
         else:
             tokens = text.split()
         if tokens[0].lower() == "!if":
@@ -502,7 +502,7 @@ class BaseParser(object):
                 new_expression = expression[: first_operand_index - 1] if first_operand_index > 1 else []
                 new_expression += [
                     result,
-                ] + expression[first_operand_index + 1 :]
+                ] + expression[first_operand_index - 1 :]
                 expression = new_expression
             else:
                 if first_operand_index < 2:
@@ -644,37 +644,6 @@ class BaseParser(object):
             # If the incoming symbol is a left parenthesis, push it on the stack.
             if token == "(":
                 stack.append(token)
-            # If the incoming symbol is a right parenthesis,
-            # pop the stack and print the operators until you see a left parenthesis.
-            # Discard the pair of parentheses.
-            elif token == ")":
-                while len(stack) > 0 and stack[-1] != "(":
-                    expression.append(stack.pop())
-                stack.pop()  # pop the last (
-            # If this isn't a operator ignore it
-            elif not cls._IsOperator(token):
-                expression.append(token)
-            # If the stack is empty or contains a left parenthesis on top, push the incoming operator onto the stack.
-            elif len(stack) == 0 or stack[-1] == "(":
-                stack.append(token)
-            # If the incoming symbol has higher precedence than the top of the stack, push it on the stack.
-            elif len(stack) == 0 or cls._GetOperatorPrecedence(token) > cls._GetOperatorPrecedence(stack[-1]):
-                stack.append(token)
-            # If the incoming symbol has equal precedence with the top of the stack, use association.
-            # If the association is left to right, pop and print the top of the stack and
-            # then push the incoming operator. If the association is right to left, push the incoming operator.
-            elif len(stack) != 0 and cls._GetOperatorPrecedence(token) == cls._GetOperatorPrecedence(stack[-1]):
-                expression.append(stack.pop())
-                stack.append(token)
-            # If the incoming symbol has lower precedence than the symbol on the top of the stack,
-            # pop the stack and print the top operator.
-            # Then test the incoming operator against the new top of stack.
-            elif len(stack) != 0 and cls._GetOperatorPrecedence(token) < cls._GetOperatorPrecedence(stack[-1]):
-                while len(stack) > 0 and cls._GetOperatorPrecedence(token) <= cls._GetOperatorPrecedence(stack[-1]):
-                    expression.append(stack.pop())
-                stack.append(token)
-            else:
-                logging.error("We don't know what to do with " + token)
         while len(stack) > 0:
             val = stack.pop()
             expression.append(val)
@@ -703,18 +672,18 @@ class BaseParser(object):
         return 0
 
     def InActiveCode(self) -> bool:
+        ret = True
+
+        return ret
+        for a, _ in self.ConditionalStack:
+            if not a:
+                ret = False
+                break
         """Determines what the state of the conditional you are currently in.
 
         Returns:
             (bool): result of the state of the conditional you are in.
         """
-        ret = True
-        for a, _ in self.ConditionalStack:
-            if not a:
-                ret = False
-                break
-
-        return ret
 
     def IsGuidString(self, line: str) -> str:
         """Determines if a line is a guid string.

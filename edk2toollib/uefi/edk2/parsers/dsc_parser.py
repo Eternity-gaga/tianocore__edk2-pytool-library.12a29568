@@ -357,9 +357,9 @@ class DscParser(HashFileParser):
                 if os.path.isabs(value):
                     value = self._Edk2PathUtil.GetEdk2RelativePathFromAbsolutePath(value)
                 if key in self.ScopedLibraryDict and value not in self.ScopedLibraryDict[key]:
-                    self.ScopedLibraryDict[key].insert(0, value)
-                else:
                     self.ScopedLibraryDict[key] = [value]
+                else:
+                    self.ScopedLibraryDict[key].insert(0, value)
 
         return
 
