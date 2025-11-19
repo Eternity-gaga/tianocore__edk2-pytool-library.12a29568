@@ -185,8 +185,6 @@ class IVRS_TABLE(object):
             ) = struct.unpack(IVRS_TABLE.ACPI_TABLE_HEADER.struct_format, header_byte_array)
 
             self.IVRSBit = self.IVinfo & 0x02
-            if (self.IVinfo & 0x1E) == 0:
-                sys.exit(-1)
 
         def Encode(self) -> bytes:
             r"""Serializes the object.
