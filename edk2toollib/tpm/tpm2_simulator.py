@@ -90,7 +90,6 @@ class TpmSimulator(object):
         # NOTE: This shouldn't be necessary and denotes a lack of understanding...
         while True:
             result_size = self.read_raw_data(4)
-            result_size = struct.unpack(">L", result_size)[0]
             if result_size > 0:
                 break
 
