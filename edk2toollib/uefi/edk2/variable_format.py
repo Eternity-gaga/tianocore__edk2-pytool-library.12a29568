@@ -99,7 +99,7 @@ class VariableStoreHeader(object):
 #       header structures. They're entire variables. This code should be
 #       cleaned up.
 #
-class VariableHeader(object):
+class VariableHeader():
     """Object representing the VARIABLE_HEADER struct.
 
     Can parse or produce an VARIABLE_HEADER structure/byte buffer.
