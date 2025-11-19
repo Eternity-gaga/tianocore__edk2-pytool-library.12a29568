@@ -385,7 +385,7 @@ class InfStrings(object):
             raise ValueError("Key has invalid chars.")
         self.LocalizableStrings[Key] = Value
 
-    def AddNonLocalizableString(self, Key: str, Value: str) -> None:
+    def AddNonLocalizableString(self, Key: str, Value: str) ->None:
         """Add a Non-Localizable string to the collection of strings for this INF.
 
         Args:
