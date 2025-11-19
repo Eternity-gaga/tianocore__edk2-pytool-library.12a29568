@@ -286,15 +286,9 @@ def RunPythonScript(
     )
 
 
-def DetachedSignWithSignTool(
-    SignToolPath: str,
-    ToSignFilePath: str,
-    SignatureOutputFile: str,
-    PfxFilePath: str,
-    PfxPass: Optional[str] = None,
-    Oid: str = "1.2.840.113549.1.7.2",
-    Eku: Optional[str] = None,
-) -> int:
+def DetachedSignWithSignTool(SignToolPath: str, ToSignFilePath: str,
+    SignatureOutputFile: str, PfxFilePath: str, PfxPass: Optional[str]=None,
+    Oid: str='1.2.840.113549.1.7.2', Eku: Optional[str]=None) ->int:
     """Locally Sign input file using Windows SDK signtool.
 
     This will use a local Pfx file.
@@ -312,29 +306,25 @@ def DetachedSignWithSignTool(
     if " " in SignToolPath:
         SignToolPath = '"' + SignToolPath + '"'
 
-    OutputDir = os.path.dirname(SignatureOutputFile)
+    OutputDir = os.path.dirname(ToSignFilePath)
     # Signtool docs https://docs.microsoft.com/en-us/dotnet/framework/tools/signtool-exe
-    # Signtool parameters from
-    #   https://docs.microsoft.com/en-us/windows-hardware/manufacture/desktop/secure-boot-key-generation-and-signing-using-hsm--example  # noqa: E501
-    # Search for "Secure Boot Key Generation and Signing Using HSM"
-    params = (
-        "sign /fd sha256 /p7ce DetachedSignedData /p7co " + Oid + ' /p7 "' + OutputDir + '" /f "' + PfxFilePath + '"'
-    )
+    # Detached signing for UEFI requires /p7ce (Content Include) and /p7 (Detached Signature)
+    params = "sign /fd SHA256 /p7ce ContentInclude /p7co " + Oid + " /f " + PfxFilePath
+    
+    # add EKU if specified
     if Eku is not None:
-        params += " /u " + Eku
+        params += " /eku " + Eku
+    
+    # add password if set
     if PfxPass is not None:
-        # add password if set
-        params = params + " /p " + PfxPass
-    params = params + ' /debug /v "' + ToSignFilePath + '" '
-    ret = RunCmd(SignToolPath, params)
+        params += " /p " + PfxPass
+    
+    # specify detached signature output and input file
+    params += ' /p7 "' + SignatureOutputFile + '" /debug /v "' + ToSignFilePath + '"'
+    
+    ret = RunCmd(SignToolPath, params, workingdir=OutputDir)
     if ret != 0:
         logging.error("Signtool failed %d" % ret)
-        return ret
-    signedfile = os.path.join(OutputDir, os.path.basename(ToSignFilePath) + ".p7")
-    if not os.path.isfile(signedfile):
-        raise Exception("Output file doesn't exist %s" % signedfile)
-
-    shutil.move(signedfile, SignatureOutputFile)
     return ret
 
 
