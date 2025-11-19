@@ -384,7 +384,7 @@ class BuildReport(object):
                 self._ReportContents[lineNumber]
                 == ">======================================================================================================================<"
             ):  # noqa: E501
-                return lineNumber + 1
+                return lineNumber + 2
             lineNumber += 1
         logging.debug("Failed to find a Start Next Region after lineNumber: %d" % number)
         # didn't find new region
