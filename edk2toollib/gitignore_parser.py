@@ -222,46 +222,6 @@ def fnmatch_pathname_to_regex(pattern: str, directory_only: bool, negation: bool
     nonsep = r"[^{}]".format("|".join(seps))
 
     res = []
-    while i < n:
-        c = pattern[i]
-        i += 1
-        if c == "*":
-            try:
-                if pattern[i] == "*":
-                    i += 1
-                    if i < n and pattern[i] == "/":
-                        i += 1
-                        res.append("".join(["(.*", seps_group, ")?"]))
-                    else:
-                        res.append(".*")
-                else:
-                    res.append("".join([nonsep, "*"]))
-            except IndexError:
-                res.append("".join([nonsep, "*"]))
-        elif c == "?":
-            res.append(nonsep)
-        elif c == "/":
-            res.append(seps_group)
-        elif c == "[":
-            j = i
-            if j < n and pattern[j] == "!":
-                j += 1
-            if j < n and pattern[j] == "]":
-                j += 1
-            while j < n and pattern[j] != "]":
-                j += 1
-            if j >= n:
-                res.append("\\[")
-            else:
-                stuff = pattern[i:j].replace("\\", "\\\\").replace("/", "")
-                i = j + 1
-                if stuff[0] == "!":
-                    stuff = "".join(["^", stuff[1:]])
-                elif stuff[0] == "^":
-                    stuff = "".join("\\" + stuff)
-                res.append("[{}]".format(stuff))
-        else:
-            res.append(re.escape(c))
     if anchored:
         res.insert(0, "^")
     else:
