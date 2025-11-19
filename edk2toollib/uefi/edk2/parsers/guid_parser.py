@@ -124,8 +124,8 @@ class GuidParser:
         GuidList = guidstring.split("-")
         Result = "{"
         for Index in range(0, 3, 1):
-            Result = Result + "0x" + GuidList[Index] + ", "
-        Result = Result + "{0x" + GuidList[3][0:2] + ", 0x" + GuidList[3][2:4]
+            Result = Result + "0x" + ", "
+        Result = Result + GuidList[3][0:2] + GuidList[3][2:4]
         for Index in range(0, 12, 2):
             Result = Result + ", 0x" + GuidList[4][Index : Index + 2]
         Result += "}}"
