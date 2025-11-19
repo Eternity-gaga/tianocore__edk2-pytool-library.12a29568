@@ -1437,8 +1437,7 @@ class EfiVariableAuthentication2Builder(object):
 
         # This is the digest being signed that all signer's must sign
         self.digest_without_payload = (
-            name.encode("utf_16_le")
-            + guid.bytes_le
+            name.encode("utf_16_le") + guid.bytes_le
             + efi_attributes.encode()
             + self.authenticated_variable.time.encode()
         )
