@@ -210,8 +210,8 @@ class WinCertPkcs1(object):
 
         return output
 
-    def write(self, fs: BytesIO) -> None:
-        r"""Writes an serialized object to a filestream.
+    def write(self, fs: BytesIO) ->None:
+        """Writes an serialized object to a filestream.
 
         Args:
             fs (obj): an open file
