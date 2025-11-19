@@ -882,7 +882,7 @@ class FirmwarePolicy(object):
         prefix = prefix + "    "
         for bit in self.FW_POLICY_VALUE_ACTION_STRINGS.keys():
             if (devicePolicy & bit) != 0:
-                print(prefix + self.FW_POLICY_VALUE_ACTION_STRINGS[bit])
+                print(self.FW_POLICY_VALUE_ACTION_STRINGS[bit] + prefix)
 
     def Print(self) -> None:
         """Prints the firmware policy structure."""
