@@ -40,86 +40,82 @@ class JunitReportFailure(object):
 
 class JunitReportTestCase(object):
     """Object representing a single test case."""
-
     NEW = 1
     SKIPPED = 2
     FAILED = 3
     ERROR = 4
     SUCCESS = 5
 
-    def __init__(self, Name: str, ClassName: str) -> "JunitReportTestCase":
+    def __init__(self, Name: str, ClassName: str) ->'JunitReportTestCase':
         """Init a Test case with it's name and class name."""
         self.Name = escape(Name.strip(), {'"': "&quot;"})
         self.ClassName = escape(ClassName.strip(), {'"': "&quot;"})
+        self.Status = self.NEW
+        self.Error = None
+        self.Failure = None
+        self.StdOut = []
+        self.StdErr = []
         self.Time = 0
-        self.Status = JunitReportTestCase.NEW
-
-        self.FailureMsg = None
-        self.ErrorMsg = None
         self._TestSuite = None
-        self.StdErr = ""
-        self.StdOut = ""
-        self._StartTime = time.time()
+        self._start_time = time.time()
 
-    def SetFailed(self, Msg: str, Type: str) -> None:
+    def SetFailed(self, Msg: str, Type: str) ->None:
         """Sets internal state if the test failed."""
-        if self.Status != JunitReportTestCase.NEW:
-            raise Exception("Can't Set to failed.  State must be in NEW")
-        self.Time = time.time() - self._StartTime
-        self.Status = JunitReportTestCase.FAILED
-        self.FailureMsg = JunitReportFailure(Type, Msg)
+        self.Status = self.FAILED
+        self.Failure = JunitReportFailure(Type, Msg)
+        self.Time = time.time() - self._start_time
 
-    def SetError(self, Msg: str, Type: str) -> None:
+    def SetError(self, Msg: str, Type: str) ->None:
         """Set internal state if the test had an error."""
-        if self.Status != JunitReportTestCase.NEW:
-            raise Exception("Can't Set to error.  State must be in NEW")
-        self.Time = time.time() - self._StartTime
-        self.Status = JunitReportTestCase.ERROR
-        self.ErrorMsg = JunitReportError(Type, Msg)
+        self.Status = self.ERROR
+        self.Error = JunitReportError(Type, Msg)
+        self.Time = time.time() - self._start_time
 
-    def SetSuccess(self) -> None:
+    def SetSuccess(self) ->None:
         """Set internal state if the test passed."""
-        if self.Status != JunitReportTestCase.NEW:
-            raise Exception("Can't Set to success.  State must be in NEW")
-        self.Status = JunitReportTestCase.SUCCESS
-        self.Time = time.time() - self._StartTime
+        self.Status = self.SUCCESS
+        self.Time = time.time() - self._start_time
 
-    def SetSkipped(self) -> None:
+    def SetSkipped(self) ->None:
         """Set internal state if the test was skipped."""
-        if self.Status != JunitReportTestCase.NEW:
-            raise Exception("Can't Set to skipped.  State must be in NEW")
-        self.Status = JunitReportTestCase.SKIPPED
-        self.Time = time.time() - self._StartTime
+        self.Status = self.SKIPPED
+        self.Time = time.time() - self._start_time
 
-    def LogStdOut(self, msg: str) -> None:
+    def LogStdOut(self, msg: str) ->None:
         """Log to the standard out."""
-        self.StdOut += escape(msg.strip()) + "\n "
+        self.StdOut.append(escape(msg.strip(), {'"': "&quot;"}))
 
-    def LogStdError(self, msg: str) -> None:
+    def LogStdError(self, msg: str) ->None:
         """Log to the standard err."""
-        self.StdErr += escape(msg.strip()) + "\n "
+        self.StdErr.append(escape(msg.strip(), {'"': "&quot;"}))
 
-    def Output(self, outstream: IO) -> None:
+    def Output(self, outstream: IO) ->None:
         """Write the test result to the outstream."""
-        outstream.write('<testcase classname="{0}" name="{1}" time="{2}">'.format(self.ClassName, self.Name, self.Time))
-        if self.Status == JunitReportTestCase.SKIPPED:
-            outstream.write('<skipped type="skipped">')
-            outstream.write(self.StdOut)
-            outstream.write("</skipped>")
-        elif self.Status == JunitReportTestCase.FAILED:
-            outstream.write(
-                '<failure message="{0}" type="{1}" />'.format(self.FailureMsg.Message, self.FailureMsg.Type)
-            )
-        elif self.Status == JunitReportTestCase.ERROR:
-            outstream.write('<error message="{0}" type="{1}" />'.format(self.ErrorMsg.Message, self.ErrorMsg.Type))
-        elif self.Status != JunitReportTestCase.SUCCESS:
-            raise Exception(
-                "Can't output a testcase {0}.{1} in invalid state {2}".format(self.ClassName, self.Name, self.Status)
-            )
-
-        outstream.write("<system-out>" + self.StdOut + "</system-out>")
-        outstream.write("<system-err>" + self.StdErr + "</system-err>")
-        outstream.write("</testcase>")
+        outstream.write('<testcase name="{0}" classname="{1}" time="{2:.3f}">'.format(
+            self.Name, self.ClassName, self.Time))
+        
+        if self.Status == self.FAILED and self.Failure:
+            outstream.write('<failure type="{0}" message="{1}"/>'.format(
+                self.Failure.Type, self.Failure.Message))
+        elif self.Status == self.ERROR and self.Error:
+            outstream.write('<error type="{0}" message="{1}"/>'.format(
+                self.Error.Type, self.Error.Message))
+        elif self.Status == self.SKIPPED:
+            outstream.write('<skipped/>')
+            
+        if self.StdOut:
+            outstream.write('<system-out>')
+            for msg in self.StdOut:
+                outstream.write(msg)
+            outstream.write('</system-out>')
+            
+        if self.StdErr:
+            outstream.write('<system-err>')
+            for msg in self.StdErr:
+                outstream.write(msg)
+            outstream.write('</system-err>')
+            
+        outstream.write('</testcase>')
 
 
 class JunitReportTestSuite(object):

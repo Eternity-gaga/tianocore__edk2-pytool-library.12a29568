@@ -103,8 +103,6 @@ class WinCertPkcs1(object):
             (ValueError): Invalid Cert Data
             (ValueError): Missing Hash Algorithm
         """
-        if self.cert_data is not None:
-            raise ValueError("Certificate data already set")
 
         if self.hash_algorithm is None:
             raise ValueError("You must set the Hash Algorithm first")
@@ -475,9 +473,6 @@ class WinCertUefiGuid(object):
         Args:
             in_data (obj): Data to read.
         """
-        # if the data is already set, let's subtract it from the length before adding the new data
-        if self.cert_data is not None:
-            self.Hdr_dwLength -= len(self.cert_data)
 
         # Account for back compat. Behave differently for file streams.
         if hasattr(in_data, "seek"):
