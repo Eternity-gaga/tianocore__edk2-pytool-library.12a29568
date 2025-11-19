@@ -543,7 +543,6 @@ class BaseParser(object):
         CONDITION_MODE = 3
         CONDITION_CHARACTERS = ["=", ">", "<", "!"]
         token = ""
-        mode = 0
         tokens = []
         for character in text:
             if character == '"' and len(token) == 0 and mode != QUOTE_MODE:
@@ -557,9 +556,7 @@ class BaseParser(object):
                 mode = TEXT_MODE
             elif character == "$" and len(token) == 0:
                 token += character
-                mode = MACRO_MODE
             elif character == ")" and mode == MACRO_MODE:
-                token += character
                 tokens.append(token)
                 token = ""
                 mode = TEXT_MODE
@@ -577,7 +574,6 @@ class BaseParser(object):
                 mode = TEXT_MODE
                 if len(token) > 0:
                     tokens.append(token)
-                    token = ""
                 tokens.append(character)
             elif character in CONDITION_CHARACTERS and mode == CONDITION_MODE:
                 token += character
@@ -590,20 +586,17 @@ class BaseParser(object):
                 if len(token) > 0:
                     tokens.append(token)
                     token = ""
-                token = character
                 mode = CONDITION_MODE
             else:
-                token += character
+                pass
         # make sure to add in the last token just in case
         if len(token) > 0:
             tokens.append(token)
 
         # then we do the lexer and convert operands as necessary
         for index in range(len(tokens)):
-            token = tokens[index]
-            token_upper = token.upper()
             if token_upper in cls.operators:
-                token = token_upper
+                pass
             elif token_upper == "||":
                 token = "OR"
             elif token_upper == "&&":
@@ -618,7 +611,6 @@ class BaseParser(object):
 
         # collapse the not
         collapsed_tokens = []
-        found_not = False
         for token in tokens:
             if str(token).upper() == "NOT":
                 found_not = True
@@ -629,7 +621,6 @@ class BaseParser(object):
                 collapsed_tokens.append("!+" + token)
                 found_not = False
             else:  # add the not back
-                found_not = False
                 collapsed_tokens.append("NOT")
                 collapsed_tokens.append(token)
 

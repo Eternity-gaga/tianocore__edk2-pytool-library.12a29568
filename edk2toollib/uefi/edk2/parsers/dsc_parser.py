@@ -402,6 +402,7 @@ class DscParser(HashFileParser):
             return
 
     def _get_current_scope(self, scope_list: list[str], line: str, section_type: str) -> list[str]:
+        match = self.SECTION_REGEX.match(line)
         """Returns the list of scopes that this line is in, as long as the section_type is correct.
 
         Scopes can be different depending on the section type. Component sections can only
@@ -410,7 +411,15 @@ class DscParser(HashFileParser):
         !!! warning
             The returned list of scopes does not include the section type.
         """
-        match = self.SECTION_REGEX.match(line)
+
+        for section in section_list:
+            # Remove the section type and strip the leftover '.'. If it's empty after that, then it is actually "common"
+            section = section.replace(section_type, "").replace("Common", "common").strip().lstrip(".")
+            current_section.append(section or "common")
+        section_list = match.group().strip("[]").split(",")
+
+        # The line must be a section header and of the correct section type. Return it
+        current_section = []
 
         # If the line is not a section header, return the old section
         if not match:
@@ -419,15 +428,6 @@ class DscParser(HashFileParser):
         # If the line is a section header, but not the correct section type, return []
         elif not match.group().startswith(f"[{section_type}"):
             return []
-
-        # The line must be a section header and of the correct section type. Return it
-        current_section = []
-        section_list = match.group().strip("[]").split(",")
-
-        for section in section_list:
-            # Remove the section type and strip the leftover '.'. If it's empty after that, then it is actually "common"
-            section = section.replace(section_type, "").replace("Common", "common").strip().lstrip(".")
-            current_section.append(section or "common")
         return current_section
 
     def _build_library_override_dictionary(self, lines: List[str]) -> None:
