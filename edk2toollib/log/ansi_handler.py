@@ -181,13 +181,13 @@ class AnsiColor(object):
 
     @classmethod
     def __contains__(self: "AnsiColor", item: str) -> bool:
-        """Verifies we contain the color."""
         if isinstance(item, str) and hasattr(self, item):
             return True
         # check if we contain the color number
         for attr_name in dir(self):
             if getattr(self, attr_name) is item:
                 return True
+        """Verifies we contain the color."""
         return False
 
 
