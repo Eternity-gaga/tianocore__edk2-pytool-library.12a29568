@@ -790,26 +790,6 @@ class EfiSignatureList(CommonUefiStructure):
             self.signature_size = SigHeader.GetSizeOfSignatureDataEntry()
             self.signature_list_size += self.signature_header_size
 
-    def AddSignatureData(
-        self, SigDataObject: Tuple["EfiSignatureDataEfiCertX509", "EfiSignatureDataEfiCertSha256"]
-    ) -> None:
-        """Adds the Signature Data.
-
-        Raises:
-            (Exception): Signature size does not match Sig Data Object size
-        """
-        if self.signature_size == 0:
-            raise Exception("Before adding Signature Data you must have set the Signature Size")
-
-        if self.signature_size != SigDataObject.get_total_size():
-            raise Exception("Can't add Signature Data of different size")
-
-        if self.signature_data_list is None:
-            self.signature_data_list = []
-
-        self.signature_data_list.append(SigDataObject)
-        self.signature_list_size += self.signature_size
-
     def MergeSignatureList(self, esl: "EfiSignatureList") -> None:
         """Add the EfiSignatureData entries within the supplied EfiSignatureList to the current object.
 
@@ -839,49 +819,6 @@ class EfiSignatureList(CommonUefiStructure):
 
         self.signature_data_list += esl.signature_data_list
         self.signature_list_size += esl.signature_list_size - EfiSignatureList.STATIC_STRUCT_SIZE
-
-    def SortBySignatureDataValue(self, deduplicate: bool = True) -> "EfiSignatureList":
-        """Sort self's signature_data_list by signature_data values (ignores SigOwner) & optionally deduplicate.
-
-        When deduplicate is true, remove duplicate signature_data values from self and return them in an
-        EfiSignatureList.  This EfiSignatureList of duplicates is itself not deduplicated.
-
-        When deduplicate is false, returns an empty EfiSignatureList (has 0 Data elements)
-        """
-        # initialize the duplicate list, an EFI_SIGNATURE_LIST with no signature data entries
-        dupes = EfiSignatureList(typeguid=self.signature_type)
-        dupes.signature_list_size = EfiSignatureList.STATIC_STRUCT_SIZE
-        dupes.signature_header_size = self.signature_header_size
-        dupes.signature_header = self.signature_header
-        dupes.signature_size = 0
-        dupes.signature_data_list = []
-
-        # if nothing to sort, return the empty dupe list
-        if self.signature_data_list is None or len(self.signature_data_list) == 1:
-            return dupes
-
-        self.signature_data_list.sort(key=attrgetter("signature_data"))
-
-        if deduplicate is False:
-            return dupes  # return empty dupe list without performing deduplicate
-
-        # perform deduplicate on self
-        last = len(self.signature_data_list) - 1  # index of the last item
-        for i in range(last - 1, -1, -1):
-            if self.signature_data_list[last].signature_data == self.signature_data_list[i].signature_data:
-                dupes.signature_data_list.insert(0, self.signature_data_list[last])
-                dupes.signature_list_size += self.signature_size
-                del self.signature_data_list[last]
-                self.signature_list_size -= self.signature_size
-                last = i
-            else:
-                last = i
-
-        # only initialize dupes.signature_size if duplicate elements are present
-        if len(dupes.signature_data_list) > 0:
-            dupes.signature_size = self.signature_size
-
-        return dupes
 
 
 class EfiSignatureDatabase(CommonUefiStructure):
