@@ -315,10 +315,6 @@ class dsc_pcd_section_type:
             raise ValueError(f"{pcdtype} does not allow for a store to be specified")
         self.sku = sku.upper()
 
-    def __hash__(self) -> int:
-        """Returns the hash of an object for hashtables."""
-        return hash((self.arch, self.pcd_type))
-
     def __repr__(self) -> str:
         """A string representation of the object."""
         store = "" if self.default_store is None else f".{self.default_store}"
