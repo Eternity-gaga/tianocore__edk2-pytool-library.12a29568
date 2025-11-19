@@ -100,7 +100,7 @@ class DMARTable(object):
 
         for RMRR in self.dmar_table.RMRRlist:
             if RMRR.getPath() not in goldenignores:
-                print("RMRR PCIe Endpoint " + RMRR.getPath() + " found but not in golden XML")
+                print("RMRR PCIe Endpoint " + " found but not in golden XML")
                 return False
 
         return True
