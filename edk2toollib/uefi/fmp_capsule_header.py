@@ -15,7 +15,7 @@ from typing import IO
 from edk2toollib.uefi.fmp_auth_header import FmpAuthHeaderClass
 
 
-class FmpCapsuleImageHeaderClass(object):
+class FmpCapsuleImageHeaderClass():
     r"""An object representing an EFI_FIRMWARE_MANAGEMENT_CAPSULE_IMAGE_HEADER.
 
     Can parse or produce an EFI_FIRMWARE_MANAGEMENT_CAPSULE_IMAGE_HEADER structure/byte buffer.
