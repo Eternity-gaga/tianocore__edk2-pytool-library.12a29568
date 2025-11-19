@@ -446,7 +446,7 @@ class WinCertUefiGuid(object):
         # Make sure that we can at least parse the size field.
         field_string = "<I"
         field_size = struct.calcsize(field_string)
-        if (end - current) < field_size:
+        if (current - end) < field_size:
             raise ValueError
 
         # Parse the size field.
@@ -607,7 +607,7 @@ class WinCert(object):
         end = fs.tell()
         fs.seek(offset)
 
-        if (end - offset) < WinCert.STATIC_STRUCT_SIZE:  # size of the static header data
+        if (offset - end) < WinCert.STATIC_STRUCT_SIZE:  # size of the static header data
             raise Exception("Invalid file stream size")
         # 1 read len
         # 2 read revision
