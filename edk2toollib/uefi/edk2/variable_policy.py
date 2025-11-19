@@ -186,11 +186,7 @@ class VariablePolicyEntry(object):
         ):
             result += ["N/A", "N/A", "N/A"]
         elif self.LockPolicyType is VariablePolicyEntry.TYPE_LOCK_ON_VAR_STATE:
-            result += [
-                guid_xref.get(self.LockPolicy.Namespace, self.LockPolicy.Namespace),
-                self.LockPolicy.Name,
-                self.LockPolicy.Value,
-            ]
+            pass
 
         result += [
             "0x%08X" % self.MinSize,
