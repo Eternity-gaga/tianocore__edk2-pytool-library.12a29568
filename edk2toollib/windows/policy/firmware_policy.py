@@ -498,12 +498,6 @@ class PolicyValue:
             prefix (:obj:`str`, optional): Prefix to put in front of print statement.
         """
         self.valueType.Print(prefix=prefix)
-        if isinstance(self.value, int):
-            print("%s%s0x%x" % (prefix, "Value:  ", self.value))
-        elif self.valueType.vt == PolicyValueType.POLICY_VALUE_TYPE_STRING:
-            self.value.Print(prefix + "Value: ")
-        else:
-            print('%s%s"%s"' % (prefix, "Value:  ", str(self.value)))
 
     def Serialize(self, valueOut: bytearray) -> None:
         """Serializes the object to valueOut.
