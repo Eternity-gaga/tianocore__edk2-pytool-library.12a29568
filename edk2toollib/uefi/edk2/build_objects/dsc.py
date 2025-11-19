@@ -96,74 +96,37 @@ class dsc_dict(collections.OrderedDict):
 class dsc:
     """Class representing a DSC."""
 
-    def __init__(self, file_path: Optional[str] = None) -> "dsc":
+    def __init__(self, file_path: Optional[str]=None) ->'dsc':
         """Inits dsc type."""
-        # The EDK2 path to this particular DSC, if is is None it means it was created from a stream and has no file
         self.file_path = file_path
-        # parameters added for clarity
-        self.skus = dsc_set(allowed_classes=[definition, sku_id])  # this is a set of SKUs
-        self.components = dsc_dict(
-            allowed_key_classes=[
-                dsc_section_type,
-            ],
-            allowed_value_classes=[component, definition],
-        )
-        self.libraries = dsc_dict(
-            allowed_key_classes=[
-                dsc_section_type,
-            ],
-            allowed_value_classes=[library, definition],
-        )
-        self.library_classes = dsc_dict(
-            allowed_key_classes=[
-                dsc_section_type,
-            ],
-            allowed_value_classes=[library_class, definition],
-        )
-        self.build_options = dsc_dict(
-            allowed_key_classes=[
-                dsc_buildoption_section_type,
-            ],
-            allowed_value_classes=[build_option, definition],
-        )
-        self.pcds = dsc_dict(
-            allowed_key_classes=[
-                dsc_pcd_section_type,
-            ],
-            allowed_value_classes=[pcd, pcd_typed, pcd_variable],
-        )
-        self.defines = dsc_set(
-            allowed_classes=[
-                definition,
-            ]
-        )
-        self.default_stores = dsc_set(allowed_classes=[definition, default_store])
+        self.components = dsc_dict(allowed_key_classes=[dsc_section_type], allowed_value_classes=[component])
+        self.library_classes = dsc_dict(allowed_key_classes=[dsc_section_type], allowed_value_classes=[library_class])
+        self.libraries = dsc_dict(allowed_key_classes=[dsc_section_type], allowed_value_classes=[library])
+        self.pcds = dsc_dict(allowed_key_classes=[dsc_pcd_section_type], allowed_value_classes=[pcd])
+        self.build_options = dsc_dict(allowed_key_classes=[dsc_buildoption_section_type], allowed_value_classes=[build_option])
+        self.defines = dsc_set()
+        self.skus = dsc_set(allowed_classes=[sku_id])
+        self.default_stores = dsc_set(allowed_classes=[default_store])
 
-        # NEXTVER: should we populate the default information into the DSC object?
-        # FOR EXAMPLE: default_stores and skus
-
-    def __eq__(self, other: "dsc") -> bool:
+    def __eq__(self, other: 'dsc') ->bool:
         """Enables equality comparisons (a == b).
 
         Warning:
             This doesn't check for a perfect copy of everything
             this is mainly focused on does it define the same things
         """
-        if type(other) is not dsc:
+        if not isinstance(other, dsc):
             return False
-        if other.skus != self.skus:
-            return False
-        if other.components != self.components:
-            return False
-        if other.library_classes != self.library_classes:
-            return False
-        if other.build_options != self.build_options:
-            return False
-        if other.pcds != self.pcds:
-            return False
-        if other.defines != self.defines:
-            return False
-        return True
+            
+        # Check if the basic components are equal
+        return (self.components == other.components and
+                self.library_classes == other.library_classes and
+                self.libraries == other.libraries and
+                self.pcds == other.pcds and
+                self.build_options == other.build_options and
+                self.defines == other.defines and
+                self.skus == other.skus and
+                self.default_stores == other.default_stores)
 
 
 class dsc_section_type:
