@@ -1110,17 +1110,6 @@ class IVRS_TABLE(object):
     class DEVICE_TABLE_ENTRY_SPECIAL(object):
         """Object representing a Device Table Entry Special."""
 
-        def __init__(self, data: Optional[bytes] = None) -> "IVRS_TABLE.DEVICE_TABLE_ENTRY_SPECIAL":
-            """Inits an empty object."""
-            self.Type = 0
-            self.DeviceID = 0
-            self.DTESetting = 0
-            self.ExtendedDTESetting = 0
-            self.TypeString = None
-            self.Length = 0
-            if data is not None:
-                self.Decode(data)
-
         def Decode(self, header_byte_array: bytes) -> None:
             """Loads data into the object from the header_byte_array."""
             (self.Type, self.DeviceID, self.DTESetting) = struct.unpack(
@@ -1159,23 +1148,6 @@ class IVRS_TABLE(object):
             )
             return byte_str
 
-        def ToXmlElementTree(self) -> ET.Element:
-            """Transforms the object into an xml item and returns it."""
-            xml_item = ET.Element(self.TypeString.replace(" ", ""))
-            xml_item.set("Type", "0x%X" % self.Type)
-            xml_item.set("DeviceID", "0x%X" % (self.DeviceID))
-            xml_item.set("DTESetting", "0x%X" % (self.DTESetting))
-            xml_item.set("SourceDeviceID", "0x%X" % (self.SourceDeviceID))
-
-            xml_item.set("Handle", "0x%X" % (self.Handle))
-            if self.Variety == 1:
-                xml_item.set("Variety", "IOAPIC")
-            elif self.Variety == 2:
-                xml_item.set("Variety", "HPET")
-            else:
-                xml_item.set("Variety", "Reserved %X" % (self.Variety))
-            return xml_item
-
         def DumpInfo(self) -> None:
             """Prints internal information to the console."""
             print("\t\t  {TypeString:s}".format(TypeString=self.TypeString))
@@ -1193,6 +1165,34 @@ class IVRS_TABLE(object):
                 var_str = "Reserved 0x%02X" % (self.Variety)
             print("\t\tHandle                : 0x{Handle:02X}".format(Handle=self.Handle))
             print("\t\tVariety               : {Variety:s}".format(Variety=var_str))
+
+        def __init__(self, data: Optional[bytes] = None) -> "IVRS_TABLE.DEVICE_TABLE_ENTRY_SPECIAL":
+            """Inits an empty object."""
+            self.Type = 0
+            self.DeviceID = 0
+            self.DTESetting = 0
+            self.ExtendedDTESetting = 0
+            self.TypeString = None
+            self.Length = 0
+            if data is not None:
+                self.Decode(data)
+
+        def ToXmlElementTree(self) -> ET.Element:
+            """Transforms the object into an xml item and returns it."""
+            xml_item = ET.Element(self.TypeString.replace(" ", ""))
+            xml_item.set("Type", "0x%X" % self.Type)
+            xml_item.set("DeviceID", "0x%X" % (self.DeviceID))
+            xml_item.set("DTESetting", "0x%X" % (self.DTESetting))
+            xml_item.set("SourceDeviceID", "0x%X" % (self.SourceDeviceID))
+
+            xml_item.set("Handle", "0x%X" % (self.Handle))
+            if self.Variety == 1:
+                xml_item.set("Variety", "IOAPIC")
+            elif self.Variety == 2:
+                xml_item.set("Variety", "HPET")
+            else:
+                xml_item.set("Variety", "Reserved %X" % (self.Variety))
+            return xml_item
 
     class DEVICE_TABLE_ENTRY_ACPI(object):
         """Object representing a Device Table Entry ACPI."""
