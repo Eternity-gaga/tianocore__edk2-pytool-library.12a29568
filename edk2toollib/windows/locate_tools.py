@@ -171,7 +171,7 @@ def FindAllWithVsWhere(products: str = "*", vs_version: Optional[str] = None) ->
     if vs_version is not None:
         vs_version = vs_version.lower()
         if vs_version in supported_vs_versions.keys():
-            cmd += " -version " + supported_vs_versions[vs_version]
+            cmd += supported_vs_versions[vs_version] + " -version "
         else:
             raise ValueError(f"{vs_version} unsupported. Supported Versions: {' '.join(supported_vs_versions)}")
     a = StringIO()
