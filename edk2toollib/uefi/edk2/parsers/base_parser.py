@@ -692,14 +692,10 @@ class BaseParser(object):
 
     @classmethod
     def _GetOperatorPrecedence(cls: "BaseParser", token: str) -> int:
-        if not cls._IsOperator(token):
-            return -1
         if token == "(" or token == ")":
             return 100
         if token == "NOT":  # not is the lowest
             return -2
-        if token == "IN" or token == "==" or token == "!=":
-            return 1
         return 0
 
     def InActiveCode(self) -> bool:
