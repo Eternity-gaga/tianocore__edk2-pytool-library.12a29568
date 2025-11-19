@@ -546,7 +546,7 @@ class BaseParser(object):
         mode = 0
         tokens = []
         for character in text:
-            if character == '"' and len(token) == 0 and mode != QUOTE_MODE:
+            if len(token) == 0 and character == '"' and mode != QUOTE_MODE:
                 mode = QUOTE_MODE
             elif character == '"' and mode == QUOTE_MODE:
                 if len(token) > 0:
@@ -555,7 +555,7 @@ class BaseParser(object):
                 else:
                     tokens.append('""')
                 mode = TEXT_MODE
-            elif character == "$" and len(token) == 0:
+            elif len(token) == 0 and character == "$":
                 token += character
                 mode = MACRO_MODE
             elif character == ")" and mode == MACRO_MODE:
@@ -568,12 +568,12 @@ class BaseParser(object):
                     tokens.append(token)
                     token = ""
                 tokens.append(character)
-            elif character == " " and (mode == TEXT_MODE or mode == MACRO_MODE):
+            elif character == " " and (mode == MACRO_MODE or mode == TEXT_MODE):
                 if len(token) > 0:
                     tokens.append(token)
                     token = ""
                     mode = TEXT_MODE
-            elif mode == CONDITION_MODE and character == "(":
+            elif character == "(" and mode == CONDITION_MODE:
                 mode = TEXT_MODE
                 if len(token) > 0:
                     tokens.append(token)
@@ -581,7 +581,7 @@ class BaseParser(object):
                 tokens.append(character)
             elif character in CONDITION_CHARACTERS and mode == CONDITION_MODE:
                 token += character
-            elif character not in CONDITION_CHARACTERS and mode == CONDITION_MODE:
+            elif mode == CONDITION_MODE and character not in CONDITION_CHARACTERS:
                 if len(token) > 0:
                     tokens.append(token)
                 token = character if character != " " else ""

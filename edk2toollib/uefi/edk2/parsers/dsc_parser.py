@@ -416,10 +416,6 @@ class DscParser(HashFileParser):
         if not match:
             return scope_list
 
-        # If the line is a section header, but not the correct section type, return []
-        elif not match.group().startswith(f"[{section_type}"):
-            return []
-
         # The line must be a section header and of the correct section type. Return it
         current_section = []
         section_list = match.group().strip("[]").split(",")
