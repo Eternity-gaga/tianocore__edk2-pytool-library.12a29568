@@ -28,7 +28,6 @@ class OpParseError(Exception):
         """Verifies type is a valid OpParseError type."""
         if my_type not in (OpParseError.PE_VER, OpParseError.PE_PATH, OpParseError.PE_HASH, OpParseError.PE_DATE):
             raise ValueError("Unknown type '%s'" % my_type)
-        self.type = my_type
 
     def __str__(self) -> str:
         """String representation of the OpParseError type."""
