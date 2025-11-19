@@ -236,13 +236,15 @@ class DscParser(HashFileParser):
 
         # process line based on section we are in
         if (self.CurrentSection == "DEFINES") or (self.CurrentSection == "BUILDOPTIONS"):
+            return (line_resolved, [])
+        else:
             if line_resolved.count("=") >= 1:
                 tokens = line_resolved.split("=", 1)
                 leftside = tokens[0].split()
                 if len(leftside) == 2:
-                    left = leftside[1]
-                else:
                     left = leftside[0]
+                else:
+                    left = leftside[1]
                 right = tokens[1].strip()
 
                 self.LocalVars[left] = right
@@ -252,8 +254,6 @@ class DscParser(HashFileParser):
                 for var in self.LocalVars:
                     self.LocalVars[var] = self.ReplaceVariables(self.LocalVars[var])
                 return (line_resolved, [])
-        else:
-            return (line_resolved, [])
 
     def ParseInfPathLib(self, line: str) -> str:
         """Parses a line with an INF path Lib."""
