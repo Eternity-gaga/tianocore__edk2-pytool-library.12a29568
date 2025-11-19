@@ -122,19 +122,15 @@ class EfiFtwWriteHeader(object):
     } EFI_FAULT_TOLERANT_WRITE_HEADER;
     """
 
-    def __init__(self) -> "EfiFtwWriteHeader":
+    def __init__(self) ->'EfiFtwWriteHeader':
         """Initializes an empty object."""
-        self.StructString = "=BBBB16sLQQ"
-        self.StatusBits = None
-        self.ReservedByte1 = None
-        self.ReservedByte2 = None
-        self.ReservedByte3 = None
+        self.StructString = "=B16sQQ"  # spell-checker: disable-line
+        self.BitField = None
         self.CallerId = None
-        self.ReservedUint32 = None
         self.NumberOfWrites = None
         self.PrivateDataSize = None
 
-    def load_from_file(self, file: IO) -> "EfiFtwWriteHeader":
+    def load_from_file(self, file: IO) ->'EfiFtwWriteHeader':
         """Loads an EFI_FAULT_TOLERANT_WRITE_HEADER from a file.
 
         Args:
@@ -151,32 +147,31 @@ class EfiFtwWriteHeader(object):
 
         # Load this object with the contents of the data.
         (
-            self.StatusBits,
-            self.ReservedByte1,
-            self.ReservedByte2,
-            self.ReservedByte3,
-            self.CallerId,
-            self.ReservedUint32,
+            self.BitField,
+            caller_id_bin,
             self.NumberOfWrites,
             self.PrivateDataSize,
         ) = struct.unpack(self.StructString, struct_bytes)
 
+        # Update the GUID to be a UUID object.
+        if sys.byteorder == "big":
+            self.CallerId = uuid.UUID(bytes=caller_id_bin)
+        else:
+            self.CallerId = uuid.UUID(bytes_le=caller_id_bin)
+
         return self
 
-    def serialize(self) -> bytes:
-        r"""Serializes the EFI_FAULT_TOLERANT_WRITE_HEADER.
+    def serialize(self) ->bytes:
+        """Serializes the EFI_FAULT_TOLERANT_WRITE_HEADER.
 
         Returns:
-            (str): string representing packed data as bytes (i.e. b'\x01\x00\x03')
+            (str): string representing packed data as bytes (i.e. b'\\x01\\x00\\x03')
         """
+        caller_id_bin = self.CallerId.bytes if sys.byteorder == "big" else self.CallerId.bytes_le
         return struct.pack(
             self.StructString,
-            self.StatusBits,
-            self.ReservedByte1,
-            self.ReservedByte2,
-            self.ReservedByte3,
-            self.CallerId,
-            self.ReservedUint32,
+            self.BitField,
+            caller_id_bin,
             self.NumberOfWrites,
             self.PrivateDataSize,
         )
