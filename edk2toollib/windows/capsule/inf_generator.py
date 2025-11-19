@@ -243,7 +243,7 @@ HKLM,SYSTEM\CurrentControlSet\Control\FirmwareResources\{{{EsrtGuid}}},Policy,%R
         self._versionhex = a
 
     @property
-    def Arch(self) -> str:
+    def Arch(self) ->str:
         """Getter for the Arch property."""
         return self._arch
 

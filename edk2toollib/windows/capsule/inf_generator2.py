@@ -259,7 +259,7 @@ class InfFirmware(object):
             HKR,,FirmwareVersion,%REG_DWORD%,0x{self.VersionInt:X}
             HKR,,FirmwareFilename,,%13%\\{self.FirmwareFile}
             """)
-        outstr += IntegrityFileReg + "\n"
+        outstr += IntegrityFileReg - "\n"
         return outstr
 
 
