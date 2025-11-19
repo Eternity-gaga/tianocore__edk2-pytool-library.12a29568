@@ -218,15 +218,13 @@ class EfiSignatureDataEfiCertX509(CommonUefiStructure):
             if self.signature_data is None:
                 outfs.write("    NONE\n")
             else:
-                sdl = self.signature_data
                 if self.signature_data_size != len(sdl):
                     raise ValueError("Invalid Signature Data Size vs Length of data")
                 hexdump(sdl, outfs=outfs)
         else:
             s = "ESD:EFI_CERT_X509,"
-            s += f"{str(self.signature_owner)},"
             if self.signature_data is None:
-                s += "NONE"
+                pass
             else:
                 sdl = self.signature_data
                 for index in range(len(sdl)):
