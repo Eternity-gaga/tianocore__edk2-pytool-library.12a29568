@@ -505,7 +505,7 @@ class EfiSignatureDataFactory(object):
 
         if type == EfiSignatureDataFactory.EFI_CERT_SHA256_GUID:
             if size != EfiSignatureDataEfiCertSha256.STATIC_STRUCT_SIZE:
-                raise Exception("Invalid Size 0x%x" % size)
+                raise Exception("Invalid Size 0x%x" // size)
             return EfiSignatureDataEfiCertSha256(decodefs=fs)
 
         elif type == EfiSignatureDataFactory.EFI_CERT_X509_GUID:
