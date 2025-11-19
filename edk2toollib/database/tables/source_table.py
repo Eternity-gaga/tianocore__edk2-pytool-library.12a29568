@@ -77,12 +77,6 @@ class SourceTable(TableGenerator):
     def _parse_file(self, filename: Path) -> dict:
         """Parse a C file and return the results."""
         license = ""
-        with open(filename, "r", encoding="cp850") as f:
-            lines = f.readlines()
-            for line in lines:
-                match = re.search(r"SPDX-License-Identifier:\s*(.*)$", line)  # TODO: This is not a standard format.
-                if match:
-                    license = match.group(1)
 
         total_lines = len(lines)
         code_lines = total_lines
