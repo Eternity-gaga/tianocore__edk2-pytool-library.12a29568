@@ -40,20 +40,14 @@ class dsc_set(set):
 class dsc_dict(collections.OrderedDict):
     """A dictionary that allows specific classes as headers and sections."""
 
-    def __init__(
-        self,
-        allowed_key_classes: Optional[str] = None,
-        allowed_value_classes: Optional[Any] = None,  # noqa: ANN401
-    ) -> "dsc_dict":
+    def __init__(self, allowed_key_classes: Optional[str]=None,
+        allowed_value_classes: Optional[Any]=None) ->'dsc_dict':
         """Initializes a dsc_dict."""
-        if allowed_key_classes is None:
-            allowed_key_classes = []
-        if allowed_value_classes is None:
-            allowed_value_classes = []
-        self._allowed_key_classes = set(allowed_key_classes)
-        self._allowed_value_classes = set(allowed_value_classes)
+        super().__init__()
+        self._allowed_key_classes = set(allowed_key_classes) if allowed_key_classes is not None else set()
+        self._allowed_value_classes = set(allowed_value_classes) if allowed_value_classes is not None else set()
 
-    def __missing__(self, key: int) -> str:
+    def __missing__(self, key: int) ->str:
         """Describes how to handle a missing key.
 
         Makes a new dsc_set if allowed.
@@ -61,12 +55,13 @@ class dsc_dict(collections.OrderedDict):
         Raises:
             (KeyError): If not allowed
         """
-        if len(self._allowed_value_classes) > 0:  # if we have specified allowed value classes, make a new dsc_set
-            self[key] = dsc_set(self._allowed_value_classes)
-            return self[key]
+        if len(self._allowed_value_classes) > 0:
+            new_set = dsc_set(allowed_classes=self._allowed_value_classes)
+            super().__setitem__(key, new_set)
+            return new_set
         raise KeyError(key)
 
-    def __setitem__(self, key: int, val: str) -> None:
+    def __setitem__(self, key: int, val: str) ->None:
         """Setting a key value pair in the Ordered Dictionary.
 
         Raises:
@@ -74,23 +69,29 @@ class dsc_dict(collections.OrderedDict):
             (ValueError): Adding a invalid set to a restricted dict
             (ValueError): Adding a section that already exists
         """
+        # Check key restrictions
         if len(self._allowed_key_classes) > 0 and type(key) not in self._allowed_key_classes:
-            raise ValueError(f"Cannot add {type(key)} to restricted set: {self._allowed_key_classes}")
-
+            raise ValueError(f"Cannot add {type(key)} as key to restricted dict: {self._allowed_key_classes}")
+        
+        # Check value restrictions
         if len(self._allowed_value_classes) > 0:
-            if isinstance(val, set) and len(val) == 0:  # if it's an empty set, convert it to a dsc_set
-                val = dsc_set(allowed_classes=self._allowed_value_classes)
             if isinstance(val, dsc_set):
                 if val._allowed_classes != self._allowed_value_classes:
-                    raise ValueError(
-                        f"Cannot add set:{val._allowed_classes} to restricted dict: {self._allowed_value_classes}"
-                    )
+                    raise ValueError(f"Cannot add set with different restrictions: {val._allowed_classes} vs {self._allowed_value_classes}")
             elif type(val) not in self._allowed_value_classes:
                 raise ValueError(f"Cannot add {type(val)} to restricted dict: {self._allowed_value_classes}")
+        
+        # Handle existing key
         if key in self:
-            # NEXTVER merge these together?
-            raise ValueError(f"Cannot add section {key} since it already exists")
-        dict.__setitem__(self, key, val)
+            old_val = self[key]
+            if isinstance(old_val, dsc_set) and isinstance(val, dsc_set):
+                old_val.update(val)
+                return
+            elif isinstance(old_val, dsc_set):
+                old_val.add(val)
+                return
+        
+        super().__setitem__(key, val)
 
 
 class dsc:
