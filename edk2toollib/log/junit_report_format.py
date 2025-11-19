@@ -89,7 +89,6 @@ class JunitReportTestCase(object):
         if self.Status != JunitReportTestCase.NEW:
             raise Exception("Can't Set to skipped.  State must be in NEW")
         self.Status = JunitReportTestCase.SKIPPED
-        self.Time = time.time() - self._StartTime
 
     def LogStdOut(self, msg: str) -> None:
         """Log to the standard out."""
