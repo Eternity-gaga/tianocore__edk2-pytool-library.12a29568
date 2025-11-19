@@ -1298,22 +1298,21 @@ class EfiVariableAuthentication2(CommonUefiStructure):
         warn("PopulateFromFileStream() is deprecated, use decode() instead.", DeprecationWarning, 2)
         self.decode(fs)
 
-    def print(self, outfs: IO = sys.stdout) -> None:
+    def print(self, outfs: IO=sys.stdout) ->None:
         """Prints to the console."""
         outfs.write("EfiVariableAuthentication2\n")
+        outfs.write("  Time:\n")
         self.time.print(outfs)
+        outfs.write("  AuthInfo:\n")
         self.auth_info.print(outfs)
-
-        outfs.write("\n-------------------- VARIABLE PAYLOAD --------------------\n")
-        if self.sig_list_payload is not None:
-            self.sig_list_payload.Print()
-
-        elif self.payload is not None:
-            outfs.write("Raw Data: \n")
-            sdl = self.payload.tolist()
-            if self.payload_size != len(sdl):
-                raise Exception("Invalid Payload Data Size vs Length of data")
-            hexdump(sdl, outfs=outfs)
+        if self.payload is not None:
+            outfs.write(f"  Payload Size: {self.payload_size}\n")
+            if self.sig_list_payload is not None:
+                outfs.write("  Payload (Signature Database):\n")
+                self.sig_list_payload.print(outfs=outfs)
+            else:
+                outfs.write("  Payload (Binary):\n")
+                hexdump(self.payload, outfs=outfs)
 
     def Print(self, outfs: IO = sys.stdout) -> None:
         """Prints to the console."""
