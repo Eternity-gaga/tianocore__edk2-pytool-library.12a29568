@@ -379,22 +379,11 @@ class ColoredStreamHandler(logging.StreamHandler):
             handle = Win32Console.STDERR
         Win32Console.SetConsoleTextAttribute(handle, attrs)
 
-    def get_attrs(self) -> int:
-        """Gets the current settings for the style and colors selected."""
-        return self._fore + self._back * 16 + (self._style | self._light)
-
     def set_attrs(self, value: int) -> None:
         """Sets the attributes for the style and colors selected."""
         self._fore = value & 7
         self._back = (value >> 4) & 7
         self._style = value & (WinColor.BRIGHT | WinColor.BRIGHT_BACKGROUND)
-
-    def write(self, text: str) -> None:
-        """Writes to stream, stripping ANSI if specified."""
-        if self.strip or self.convert:
-            self.write_and_convert(text)
-        else:
-            self.write_plain_text(text)
 
     def write_and_convert(self, text: str) -> None:
         """Write the given text to the strip stripping and converting ANSI."""
@@ -440,17 +429,3 @@ class ColoredStreamHandler(logging.StreamHandler):
                     args = func_args[1:]
                     kwargs = dict()
                     func(*args, **kwargs)
-
-    def emit(self, record: logging.LogRecord) -> None:
-        """Logging.handler method we are overriding to emit a record."""
-        try:
-            if record is None:
-                return
-            msg = self.format(record)
-            if msg is None:
-                return
-            self.write(str(msg))
-            self.write(self.terminator)
-            self.flush()
-        except Exception:
-            self.handleError(record)
