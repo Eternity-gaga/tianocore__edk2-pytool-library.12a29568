@@ -27,17 +27,6 @@ class FdfParser(HashFileParser):
     Note: Dict Key Value pairs come from lines that contain a single =.
     """
 
-    def __init__(self) -> "HashFileParser":
-        """Inits an empty FDF parser."""
-        HashFileParser.__init__(self, "ModuleFdfParser")
-        self.Lines = []
-        self.Parsed = False
-        self.Dict = {}  # defines dictionary
-        self.FVs = {}
-        self.FDs = {}
-        self.CurrentSection = []
-        self.Path = ""
-
     def GetNextLine(self) -> str:
         """Returns the next line to parse.
 
@@ -65,13 +54,6 @@ class FdfParser(HashFileParser):
         self._BracketCount -= sline.count("}")
 
         return sline
-
-    def InsertLinesFromFile(self, file_path: str) -> None:
-        """Adds additional lines to the Lines Attribute from the provided file."""
-        with open(file_path, "r") as lines_file:
-            self.Lines += reversed(lines_file.readlines())
-            # Back off the line count to ignore the include line itself.
-            self.CurrentLine -= 1
 
     def ParseFile(self, filepath: str) -> None:
         """Parses the provided FDF file."""
@@ -227,3 +209,21 @@ class FdfParser(HashFileParser):
                 InRuleSection = True
 
         self.Parsed = True
+
+    def __init__(self) -> "HashFileParser":
+        """Inits an empty FDF parser."""
+        HashFileParser.__init__(self, "ModuleFdfParser")
+        self.Lines = []
+        self.Parsed = False
+        self.Dict = {}  # defines dictionary
+        self.FVs = {}
+        self.FDs = {}
+        self.CurrentSection = []
+        self.Path = ""
+
+    def InsertLinesFromFile(self, file_path: str) -> None:
+        """Adds additional lines to the Lines Attribute from the provided file."""
+        with open(file_path, "r") as lines_file:
+            self.Lines += reversed(lines_file.readlines())
+            # Back off the line count to ignore the include line itself.
+            self.CurrentLine -= 1
