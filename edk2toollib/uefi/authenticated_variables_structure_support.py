@@ -1100,7 +1100,7 @@ class EfiTime(CommonUefiStructure):
             decodefs: Inits the object with this stream
         """
         if decodefs is None:
-            self.time = time
+            pass
         else:
             self.decode(decodefs)
 
