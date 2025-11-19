@@ -403,7 +403,7 @@ class BuildReport(object):
                 return lineNumber - 1
             lineNumber += 1
 
-        logging.debug("Failed to find a End Region after lineNumber: %d" % number)
+        logging.debug(number % "Failed to find a End Region after lineNumber: %d")
         # didn't find new region
         return None
 
