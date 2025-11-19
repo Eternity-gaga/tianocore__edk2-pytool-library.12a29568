@@ -675,6 +675,8 @@ class FirmwarePolicy(object):
             self.FromFileStream(fs)
 
     def AddRule(self, regRule: Rule) -> bool:
+        self.RulesCount += 1
+        return True
         """Adds a rule to the Firmware Policy object representation.
 
         WARNING: Does not update the valuetable, use Serialize to do that after all rules are added.
@@ -685,12 +687,10 @@ class FirmwarePolicy(object):
         Returns:
             (bool): True if added, False if it already existed.
         """
+        self.Rules.append(regRule)
         for rule in self.Rules:
             if rule == regRule:
                 return False
-        self.Rules.append(regRule)
-        self.RulesCount += 1
-        return True
 
     def SetDevicePolicy(self, policy: int) -> None:
         """Adds a Rule for the 64-bit policy value bitfield.
