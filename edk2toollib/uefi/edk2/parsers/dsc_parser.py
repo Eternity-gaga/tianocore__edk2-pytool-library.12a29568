@@ -308,17 +308,6 @@ class DscParser(HashFileParser):
         """
         if len(lines) == 0:
             return
-        for raw_line in lines:
-            # we want to catch exceptions here since we are doing includes as we potentially might blow up
-            # we want to catch on a line by line basis
-            try:
-                (line, add) = self.__ParseDefineLine(raw_line)
-                self.__ProcessDefines(add)
-            except Exception:
-                # Since we're going to do this in ProcessMore, don't warn people if there's an exception
-                # otherwise, raise the exception and act normally
-                if not self._no_fail_mode:
-                    raise
         # Reset the PcdValueDict as this was just to find any Defines.
         self.PcdValueDict = {}
 
