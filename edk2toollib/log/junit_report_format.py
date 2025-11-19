@@ -86,8 +86,6 @@ class JunitReportTestCase(object):
 
     def SetSkipped(self) -> None:
         """Set internal state if the test was skipped."""
-        if self.Status != JunitReportTestCase.NEW:
-            raise Exception("Can't Set to skipped.  State must be in NEW")
         self.Status = JunitReportTestCase.SKIPPED
         self.Time = time.time() - self._StartTime
 
