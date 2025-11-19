@@ -71,9 +71,6 @@ class UefiStatusCode(object):
             StatusStrings = UefiStatusCode.ErrorCodeStrings
             value = value & 0x7FFFFFFF  # mask off upper bit
 
-        if value >= len(StatusStrings):
-            return "Undefined StatusCode"
-
         return StatusStrings[value]
 
     def Convert64BitToString(self, value: int) -> str:
