@@ -215,22 +215,6 @@ class PolicyLocality(object):
             # If the value is in a bad range, we're done here.
             if not (0 <= value < 5) and not (32 <= value < 256):
                 raise ValueError("Invalid locality '%d'!" % value)
-            # An "upper" locality must be individual. Cannot combine with 0-4.
-            if (32 <= value < 256) and len(localities) > 1:
-                raise ValueError("Cannot combine locality '%d' with others!" % value)
-
-        # If the list is empty... well, we're done.
-        if len(localities) == 0:
-            pass
-
-        # Now, if we're an "upper" locality, that's a simple value.
-        elif len(localities) == 1 and (32 <= localities[0] < 256):
-            bitfield = localities[0]
-
-        # We have to actually "think" to calculate the "lower" localities.
-        else:
-            for value in localities:
-                bitfield |= 1 << value
 
         return bitfield
 
