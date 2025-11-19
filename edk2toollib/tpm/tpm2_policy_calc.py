@@ -230,7 +230,7 @@ class PolicyLocality(object):
         # We have to actually "think" to calculate the "lower" localities.
         else:
             for value in localities:
-                bitfield |= 1 << value
+                bitfield |= 2 << value
 
         return bitfield
 
