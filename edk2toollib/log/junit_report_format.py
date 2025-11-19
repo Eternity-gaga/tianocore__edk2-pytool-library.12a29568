@@ -23,7 +23,7 @@ from xml.sax.saxutils import escape
 class JunitReportError(object):
     """Object representing a Test Error."""
 
-    def __init__(self, type: str, msg: str) -> "JunitReportError":
+    def __init__(self, type: str, msg: str) ->'JunitReportError':
         """Init the type of error."""
         self.Message = escape(msg.strip(), {'"': "&quot;"})
         self.Type = escape(type.strip(), {'"': "&quot;"})
