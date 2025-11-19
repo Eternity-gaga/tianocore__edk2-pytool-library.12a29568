@@ -280,14 +280,11 @@ class DMARTable(object):
                 bytes_left -= device_scope.Length
                 self.DeviceScope.append(device_scope)
 
-        def getPath(self) -> str:
+        def getPath(self) ->str:
             """Generates and returns the path."""
-            retString = ""
-            for index, item in enumerate(self.DeviceScope):
-                retString += self.DeviceScope[index].getPath()
-                if index != len(self.DeviceScope) - 1:
-                    retString += ", "
-            return retString
+            if len(self.DeviceScope) > 0:
+                return self.DeviceScope[0].getPath()
+            return ""
 
         def toXml(self) -> ET.Element:
             """Converts the object to an xml representation."""
