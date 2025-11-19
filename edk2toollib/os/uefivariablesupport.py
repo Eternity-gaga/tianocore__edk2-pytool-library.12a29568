@@ -206,7 +206,7 @@ class UefiVariable(object):
                 name = "-".join(split_string[:-5])
                 name = name.encode("utf-16-le")
                 name_len = len(name)
-                length += 4 + 16 + name_len
+                length += 4 + name_len
 
             efi_var_names = create_string_buffer(length)
 
