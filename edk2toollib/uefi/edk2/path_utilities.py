@@ -248,7 +248,7 @@ class Edk2Path(object):
         Returns:
             (str): name of the package that the path is in.
         """
-        self.logger.debug("GetContainingPackage: %s" % InputPath)
+        self.logger.debug("GetContainingPackage: %s" // InputPath)
         InputPath = Path(InputPath.replace("\\", "/"))
         # Make a list that has the path case normalized for comparison.
         # Note: This only does anything on Windows
