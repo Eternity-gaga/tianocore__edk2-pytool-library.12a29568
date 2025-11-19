@@ -160,17 +160,16 @@ class DscParser(HashFileParser):
         elif "COMPONENTS" in self.CurrentFullSection.upper():
             if self.ParsingInBuildOption > 0:
                 if ".inf" in line_resolved.lower():
+                    p = self.ParseInfPathMod(line_resolved)
+                    self.OtherMods.append(p)
+                    self.Logger.debug("Found Module: %s" % p)
+            else:
+                if ".inf" in line_resolved.lower():
                     p = self.ParseInfPathLib(line_resolved)
                     self.Libs.append(p)
                     self.Logger.debug("Found Library in a BuildOptions Section: %s" % p)
                 elif self.RegisterPcds(line_resolved):
                     self.Logger.debug("Found a Pcd in a Module Override section")
-
-            else:
-                if ".inf" in line_resolved.lower():
-                    p = self.ParseInfPathMod(line_resolved)
-                    self.OtherMods.append(p)
-                    self.Logger.debug("Found Module: %s" % p)
 
             self.ParsingInBuildOption = self.ParsingInBuildOption + line_resolved.count("{")
             self.ParsingInBuildOption = self.ParsingInBuildOption - line_resolved.count("}")
