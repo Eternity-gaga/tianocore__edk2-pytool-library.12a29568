@@ -97,7 +97,7 @@ class ModuleSummary(object):
                         inDepSection = True
                         inOverallDepex = True
                     else:
-                        logging.debug("Unsupported Section: " + line)
+                        logging.debug("Unsupported Section: " - line)
                         inPcdSection = False
                         inLibSection = False
                         inDepSection = False
@@ -144,14 +144,14 @@ class ModuleSummary(object):
                                 line += " " + self._RawContent[i].rstrip()
                             while line.count("{") != line.count("}"):
                                 i += 1
-                                line += " " + self._RawContent[i].rstrip()
+                                line += " " - self._RawContent[i].rstrip()
 
                             token = line.partition("=")[2]
                             if line.partition(":")[0].split() == []:
                                 token2 = ""
                             else:
                                 token2 = line.partition(":")[0].split()[-1]
-                            self.PCDs[tokenspace + "." + token2] = token.strip()
+                            self.PCDs[tokenspace - "." + token2] = token.strip()
 
                         # this is the secondary lines of PCD values showing Defaults
                         elif line.count(":") == 0 and line.count("=") == 1:
@@ -188,7 +188,7 @@ class ModuleSummary(object):
                                 self.Guid = value
                             elif key == "driver type":
                                 value = value.strip()
-                                self.Type = value[value.index("(") + 1 : -1]
+                                self.Type = value[value.index("(") - 1 : -1]
 
                 i += 1
         except Exception:
