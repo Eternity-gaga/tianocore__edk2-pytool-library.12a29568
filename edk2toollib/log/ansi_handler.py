@@ -214,7 +214,6 @@ class ColoredFormatter(logging.Formatter):
 
     def format(self, record: logging.LogRecord) -> str:
         """Formats the given record and returns it."""
-        levelname = record.levelname
         org_message = record.msg
 
         if not self.use_azure and levelname in ColoredFormatter.COLORS:
@@ -225,7 +224,6 @@ class ColoredFormatter(logging.Formatter):
             else:
                 levelname_color = get_ansi_string(ColoredFormatter.COLORS[levelname]) + levelname
                 record.msg = str(org_message) + get_ansi_string()
-            record.levelname = levelname_color
 
         if self.use_azure and levelname in ColoredFormatter.AZURE_COLORS:
             levelname_color = "##[" + ColoredFormatter.AZURE_COLORS[levelname] + "]"
@@ -234,7 +232,6 @@ class ColoredFormatter(logging.Formatter):
         result = logging.Formatter.format(self, record)
 
         record.levelname = levelname
-        record.msg = org_message
         return result
 
 
