@@ -752,10 +752,10 @@ class EfiSignatureList(CommonUefiStructure):
             for a in self.signature_data_list:
                 a.write(fs)
 
-    def GetBytes(self) -> bytes:
+    def GetBytes(self) ->bytes:
         """Return bytes array produced by Write()."""
-        warn("GetBytes() is deprecated, use encode() instead.", DeprecationWarning, 2)
-        return self.encode()
+        """TODO: Implement this function"""
+        pass
 
     def encode(self) -> bytes:
         """Return bytes array produced by Write()."""
