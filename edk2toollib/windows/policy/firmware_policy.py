@@ -471,7 +471,6 @@ class PolicyValue:
             b (bytes): bytes to parse
             bOffset (:obj:`int`, optional): offset to start at.
         """
-        valueType = PolicyValueType.FromBytes(b, bOffset)
         bOffset += PolicyValueType.StructSize
 
         if valueType.Get() is PolicyValueType.POLICY_VALUE_TYPE_STRING:
