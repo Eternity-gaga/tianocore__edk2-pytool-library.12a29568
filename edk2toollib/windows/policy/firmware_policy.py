@@ -560,7 +560,7 @@ class Reserved2(object):
         if STRICT is True:
             raise Exception(errorMessage)
 
-    def PopulateFromFileStream(self, fs: BinaryIO, vtOffset: int = 0) -> None:
+    def PopulateFromFileStream(self, fs: BinaryIO, vtOffset: int=0) ->None:
         """Initializes the Reserved2 structure from a filestream.
 
         Args:
@@ -573,12 +573,16 @@ class Reserved2(object):
         """
         if fs is None:
             raise Exception("Invalid File stream")
-        (self.ObjectType, self.Element, self.OffsetToValue) = struct.unpack(self.StructFormat, fs.read(self.StructSize))
-
-        errorMessage = "Reserved2 PopulateFromFileStream does not deserialize Reserved2 values"
-        print(errorMessage)
+    
+        # Read the three 32-bit unsigned integers from the stream
+        (self.ObjectType, self.Element, self.OffsetToValue) = struct.unpack(
+            self.StructFormat, fs.read(self.StructSize)
+        )
+    
+        errorMessage = "Cannot deserialize reserved2 values"
         if STRICT is True:
             raise Exception(errorMessage)
+        print(errorMessage)
 
     def Print(self, prefix: str = "") -> None:
         """Prints the Reserved2 structure.
