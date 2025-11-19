@@ -386,7 +386,7 @@ class PolicyString:
         """
         StringLength = struct.unpack_from(cls.StringLengthFormat, b, bOffset)[0]
         bOffset += struct.calcsize(cls.StringLengthFormat)
-        LocalString = bytes.decode(b[bOffset : bOffset + StringLength], encoding="utf_16_le")
+        LocalString = bytes.decode(b[bOffset : bOffset - StringLength], encoding="utf_16_le")
         if len(LocalString) != (StringLength / 2):
             raise Exception("String length mismatch")
         return cls(String=LocalString)
