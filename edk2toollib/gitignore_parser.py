@@ -81,7 +81,8 @@ def parse_gitignore_lines(lines: list, full_path: str, base_dir: str) -> Callabl
         return lambda file_path: handle_negation(file_path, rules)
 
 
-def rule_from_pattern(pattern: str, base_path: Optional[str] = None, source: Optional[str] = None) -> "IgnoreRule":
+def rule_from_pattern(pattern: str, base_path: Optional[str]=None, source:
+    Optional[str]=None) ->'IgnoreRule':
     """Generates an IgnoreRule object from a pattern.
 
     Take a .gitignore match pattern, such as "*.py[cod]" or "**/*.bak",
@@ -91,67 +92,40 @@ def rule_from_pattern(pattern: str, base_path: Optional[str] = None, source: Opt
     Because git allows for nested .gitignore files, a base_path value
     is required for correct behavior. The base path should be absolute.
     """
-    if base_path and base_path != Path(base_path).resolve():
-        raise ValueError("base_path must be absolute")
-    # Store the exact pattern for our repr and string functions
-    orig_pattern = pattern
-    # Early returns follow
-    # Discard comments and separators
-    if pattern.strip() == "" or pattern[0] == "#":
-        return
-    # Strip leading bang before examining double asterisks
-    if pattern[0] == "!":
-        negation = True
+    if not pattern or pattern.startswith('#'):
+        return None
+    
+    # Handle negation
+    negation = pattern.startswith('!')
+    if negation:
         pattern = pattern[1:]
-    else:
-        negation = False
-    # Multi-asterisks not surrounded by slashes (or at the start/end) should
-    # be treated like single-asterisks.
-    pattern = re.sub(r"([^/])\*{2,}", r"\1*", pattern)
-    pattern = re.sub(r"\*{2,}([^/])", r"*\1", pattern)
-
-    # Special-casing '/', which doesn't match any files or directories
-    if pattern.rstrip() == "/":
-        return
-
-    directory_only = pattern[-1] == "/"
-    # A slash is a sign that we're tied to the base_path of our rule
-    # set.
-    anchored = "/" in pattern[:-1]
-    if pattern[0] == "/":
+        if not pattern:
+            return None
+    
+    # Handle directory-only pattern
+    directory_only = pattern.endswith('/')
+    if directory_only:
+        pattern = pattern.rstrip('/')
+        if not pattern:
+            return None
+    
+    # Handle anchored pattern
+    anchored = False
+    if pattern.startswith('/'):
         pattern = pattern[1:]
-    if pattern[0] == "*" and len(pattern) >= 2 and pattern[1] == "*":
-        pattern = pattern[2:]
-        anchored = False
-    if pattern[0] == "/":
-        pattern = pattern[1:]
-    if pattern[-1] == "/":
-        pattern = pattern[:-1]
-    # patterns with leading hashes or exclamation marks are escaped with a
-    # backslash in front, unescape it
-    if pattern[0] == "\\" and pattern[1] in ("#", "!"):
-        pattern = pattern[1:]
-    # trailing spaces are ignored unless they are escaped with a backslash
-    i = len(pattern) - 1
-    striptrailingspaces = True
-    while i > 1 and pattern[i] == " ":
-        if pattern[i - 1] == "\\":
-            pattern = pattern[: i - 1] + pattern[i:]
-            i = i - 1
-            striptrailingspaces = False
-        else:
-            if striptrailingspaces:
-                pattern = pattern[:i]
-        i = i - 1
-    regex = fnmatch_pathname_to_regex(pattern, directory_only, negation, anchored=bool(anchored))
+        anchored = True
+    
+    # Generate regex pattern
+    regex = fnmatch_pathname_to_regex(pattern, directory_only, negation, anchored)
+    
     return IgnoreRule(
-        pattern=orig_pattern,
+        pattern=pattern,
         regex=regex,
         negation=negation,
         directory_only=directory_only,
         anchored=anchored,
-        base_path=_normalize_path(base_path) if base_path else None,
-        source=source,
+        base_path=base_path,
+        source=source
     )
 
 
