@@ -184,7 +184,7 @@ class FmpCapsuleImageHeaderClass(object):
             self.FmpAuthHeader.DumpInfo()
 
 
-class FmpCapsuleHeaderClass(object):
+class FmpCapsuleHeaderClass():
     """An object representing a EFI_FIRMWARE_MANAGEMENT_CAPSULE_HEADER_INIT_VERSION.
 
     Can parse or produce an EFI_FIRMWARE_MANAGEMENT_CAPSULE_HEADER_INIT_VERSION structure/byte buffer.
