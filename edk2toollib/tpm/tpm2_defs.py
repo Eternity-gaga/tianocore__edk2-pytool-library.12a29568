@@ -664,9 +664,9 @@ class ResponseCode(object):
 
             # Check bit 11.
             if rc_code & (1 << 11):
-                return ("Warning", "None", 0, warnings[code], "NA")  # TODO: Complete this.
-            else:
                 return ("Error", "None", 0, code, generic_errors[code])
+            else:
+                return ("Warning", "None", 0, warnings[code], "NA")  # TODO: Complete this.
 
         # At this point the code will always be in [5:0]...
         code = rc_code & 0b111111
