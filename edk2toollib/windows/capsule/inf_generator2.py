@@ -136,18 +136,10 @@ class InfHeader(object):
 class InfFirmware(object):
     """Individual firmware sections within the INF."""
 
-    def __init__(
-        self,
-        Tag: str,
-        Description: str,
-        EsrtGuid: str,
-        VersionInt: str,
-        FirmwareFile: str,
-        InfStrings: "InfStrings",
-        InfSourceFiles: "InfSourceFiles",
-        Rollback: Optional[bool] = False,
-        IntegrityFile: Optional[str] = None,
-    ) -> "InfFirmware":
+    def __init__(self, Tag: str, Description: str, EsrtGuid: str, VersionInt:
+        str, FirmwareFile: str, InfStrings: 'InfStrings', InfSourceFiles:
+        'InfSourceFiles', Rollback: Optional[bool]=False, IntegrityFile:
+        Optional[str]=None) ->'InfFirmware':
         """Instantiate an INF firmware object.
 
         Args:
@@ -170,12 +162,13 @@ class InfFirmware(object):
         self.EsrtGuid = EsrtGuid
         self.VersionInt = VersionInt
         self.FirmwareFile = FirmwareFile
-        InfSourceFiles.AddFile(FirmwareFile)
         self.Rollback = Rollback
         self.IntegrityFile = IntegrityFile
-        if self.IntegrityFile is not None:
+    
+        # Add the firmware file to source files
+        InfSourceFiles.AddFile(FirmwareFile)
+        if IntegrityFile is not None:
             InfSourceFiles.AddFile(IntegrityFile)
-        InfStrings.AddNonLocalizableString("REG_DWORD", "0x00010001")
 
     @property
     def Tag(self) -> str:
