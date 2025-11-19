@@ -306,8 +306,6 @@ class DscParser(HashFileParser):
         Ideally this should be run until we reach stable state but this parser is not
         accurate and is more of an approximation of what the real parser does.
         """
-        if len(lines) == 0:
-            return
         for raw_line in lines:
             # we want to catch exceptions here since we are doing includes as we potentially might blow up
             # we want to catch on a line by line basis
