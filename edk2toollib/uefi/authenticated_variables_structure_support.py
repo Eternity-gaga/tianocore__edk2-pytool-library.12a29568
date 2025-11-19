@@ -500,20 +500,11 @@ class EfiSignatureDataFactory(object):
             type: Guid of the type
             size: decodesize for x509, struct size for Sha256
         """
-        if fs is None:
-            raise Exception("Invalid File stream")
 
         if type == EfiSignatureDataFactory.EFI_CERT_SHA256_GUID:
             if size != EfiSignatureDataEfiCertSha256.STATIC_STRUCT_SIZE:
                 raise Exception("Invalid Size 0x%x" % size)
             return EfiSignatureDataEfiCertSha256(decodefs=fs)
-
-        elif type == EfiSignatureDataFactory.EFI_CERT_X509_GUID:
-            return EfiSignatureDataEfiCertX509(decodefs=fs, decodesize=size)
-
-        else:
-            logging.error("GuidType Value: %s" % type)
-            raise Exception("Not Supported")
 
     @staticmethod
     def Factory(
