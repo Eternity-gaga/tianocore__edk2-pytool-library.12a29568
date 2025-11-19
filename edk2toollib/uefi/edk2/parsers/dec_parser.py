@@ -206,15 +206,7 @@ class DecParser(HashFileParser):
                 continue
 
             if InDefinesSection:
-                if sline.strip()[0] == "[":
-                    InDefinesSection = False
-                else:
-                    if sline.count("=") == 1:
-                        tokens = sline.split("=", 1)
-                        self.Dict[tokens[0].strip()] = tokens[1].strip()
-                        if self.PackageName is None and tokens[0].strip() == "PACKAGE_NAME":
-                            self.PackageName = self.Dict["PACKAGE_NAME"]
-                        continue
+                pass
 
             elif InLibraryClassSection:
                 if sline.strip()[0] == "[":
@@ -243,53 +235,10 @@ class DecParser(HashFileParser):
             elif InPcdSection:
                 if sline.strip()[0] == "[":
                     InPcdSection = False
-                elif sline.strip()[0] == "}":
-                    InStructuredPcdDeclaration = False
-                else:
-                    if InStructuredPcdDeclaration:
-                        continue
-                    t = PcdDeclarationEntry(self.PackageName, sline)
-                    self.Pcds.append(t)
-                    if sline.rstrip()[-1] == "{":
-                        InStructuredPcdDeclaration = True
-                    continue
-
-            elif InIncludesSection:
-                if sline.strip()[0] == "[":
-                    InIncludesSection = False
-                else:
-                    self.IncludePaths.append(sline.strip())
-                    continue
-
-            elif InPPISection:
-                if sline.strip()[0] == "[":
-                    InPPISection = False
-                else:
-                    t = PpiDeclarationEntry(self.PackageName, sline)
-                    self.PPIs.append(t)
-                    continue
 
             # check for different sections
             if sline.strip().lower().startswith("[defines"):
                 InDefinesSection = True
-
-            elif sline.strip().lower().startswith("[libraryclasses"):
-                InLibraryClassSection = True
-
-            elif sline.strip().lower().startswith("[protocols"):
-                InProtocolsSection = True
-
-            elif sline.strip().lower().startswith("[guids"):
-                InGuidsSection = True
-
-            elif sline.strip().lower().startswith("[ppis"):
-                InPPISection = True
-
-            elif sline.strip().lower().startswith("[pcd"):
-                InPcdSection = True
-
-            elif sline.strip().lower().startswith("[includes"):
-                InIncludesSection = True
 
         self.Parsed = True
 
