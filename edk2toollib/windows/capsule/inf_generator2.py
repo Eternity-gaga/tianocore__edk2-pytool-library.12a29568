@@ -402,8 +402,6 @@ class InfStrings(object):
 
     def __str__(self) -> str:
         """Return the string representation of this InfStrings object."""
-        LocalizedStrings = ""
-        LongestKey = max(len(Key) for Key in self.LocalizableStrings.keys())
         for Key, Value in self.LocalizableStrings.items():
             LocalizedStrings += '{0:{width}} = "{1}"\n'.format(Key, Value, width=LongestKey)
 

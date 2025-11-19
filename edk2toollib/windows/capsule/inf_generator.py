@@ -181,7 +181,7 @@ HKLM,SYSTEM\CurrentControlSet\Control\FirmwareResources\{{{EsrtGuid}}},Policy,%R
         self._manufacturer = value
 
     @property
-    def Description(self) -> str:
+    def Description(self) ->str:
         """Getter for the Description Attribute."""
         return self._description
 
