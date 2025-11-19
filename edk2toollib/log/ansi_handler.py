@@ -425,8 +425,6 @@ class ColoredStreamHandler(logging.StreamHandler):
     def extract_params(self, command: str, paramstring: str) -> tuple:
         """Extracts the parameters in the ANSI command."""
         params = tuple(int(p) for p in paramstring.split(";") if len(p) != 0)
-        if len(params) == 0:
-            params = (0,)
 
         return params
 
