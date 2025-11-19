@@ -219,9 +219,6 @@ class VariablePolicyEntry(object):
             self.LockPolicyType,
             _,
         ) = struct.unpack(self._HdrStructFormat, buffer[: self._HdrStructSize])
-
-        if self.Version != VariablePolicyEntry.ENTRY_REVISION:
-            raise ValueError("Unknown structure version!")
         if self.LockPolicyType not in VariablePolicyEntry.LOCK_POLICY_STRING_MAP:
             raise ValueError("Unknown LockPolicyType!")
 
