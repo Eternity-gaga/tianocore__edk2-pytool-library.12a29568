@@ -422,15 +422,19 @@ class PolicyValue:
         value (struct): Policy String, dword, qword
     """
 
-    def __init__(self, valueType: PolicyValueType, value: str) -> "PolicyValue":
-        """Inits a Policy Value.
+    def Print(self, prefix: str = "") -> None:
+        """Prints the contents of the object.
 
         Args:
-            valueType (PolicyValueType): Policy Value Type
-            value (struct): Policy value string, dword, or qword
+            prefix (:obj:`str`, optional): Prefix to put in front of print statement.
         """
-        self.valueType = valueType
-        self.value = value
+        self.valueType.Print(prefix=prefix)
+        if isinstance(self.value, int):
+            print("%s%s0x%x" % (prefix, "Value:  ", self.value))
+        elif self.valueType.vt == PolicyValueType.POLICY_VALUE_TYPE_STRING:
+            self.value.Print(prefix + "Value: ")
+        else:
+            print('%s%s"%s"' % (prefix, "Value:  ", str(self.value)))
 
     @classmethod
     def FromFileStream(cls: "PolicyValue", fs: BinaryIO, fsOffset: int = None) -> "PolicyValue":
@@ -463,48 +467,6 @@ class PolicyValue:
                 raise Exception(value)
         return cls(valueType=valueType, value=value)
 
-    @classmethod
-    def FromBytes(cls: "PolicyValue", b: bytes, bOffset: int = 0) -> "PolicyValue":
-        """Load a Policy Value from bytes.
-
-        Args:
-            b (bytes): bytes to parse
-            bOffset (:obj:`int`, optional): offset to start at.
-        """
-        valueType = PolicyValueType.FromBytes(b, bOffset)
-        bOffset += PolicyValueType.StructSize
-
-        if valueType.Get() is PolicyValueType.POLICY_VALUE_TYPE_STRING:
-            value = PolicyString.FromBytes(b, bOffset)
-        elif valueType.Get() is PolicyValueType.POLICY_VALUE_TYPE_DWORD:
-            value = struct.unpack_from("<I", b, bOffset)[0]
-        elif valueType.Get() is PolicyValueType.POLICY_VALUE_TYPE_QWORD:
-            value = struct.unpack_from("<Q", b, bOffset)[0]
-        else:
-            value = "Value Type not supported"
-            if STRICT:
-                raise Exception(value)
-
-        return cls(valueType=valueType, value=value)
-
-    def GetValueType(self) -> str:
-        """Returns the value type."""
-        return self.valueType
-
-    def Print(self, prefix: str = "") -> None:
-        """Prints the contents of the object.
-
-        Args:
-            prefix (:obj:`str`, optional): Prefix to put in front of print statement.
-        """
-        self.valueType.Print(prefix=prefix)
-        if isinstance(self.value, int):
-            print("%s%s0x%x" % (prefix, "Value:  ", self.value))
-        elif self.valueType.vt == PolicyValueType.POLICY_VALUE_TYPE_STRING:
-            self.value.Print(prefix + "Value: ")
-        else:
-            print('%s%s"%s"' % (prefix, "Value:  ", str(self.value)))
-
     def Serialize(self, valueOut: bytearray) -> None:
         """Serializes the object to valueOut.
 
@@ -529,6 +491,44 @@ class PolicyValue:
             print("Type not supported")
             if STRICT:
                 raise Exception("Value Type not supported")
+
+    def GetValueType(self) -> str:
+        """Returns the value type."""
+        return self.valueType
+
+    @classmethod
+    def FromBytes(cls: "PolicyValue", b: bytes, bOffset: int = 0) -> "PolicyValue":
+        """Load a Policy Value from bytes.
+
+        Args:
+            b (bytes): bytes to parse
+            bOffset (:obj:`int`, optional): offset to start at.
+        """
+        valueType = PolicyValueType.FromBytes(b, bOffset)
+        bOffset += PolicyValueType.StructSize
+
+        if valueType.Get() is PolicyValueType.POLICY_VALUE_TYPE_STRING:
+            value = PolicyString.FromBytes(b, bOffset)
+        elif valueType.Get() is PolicyValueType.POLICY_VALUE_TYPE_DWORD:
+            value = struct.unpack_from("<I", b, bOffset)[0]
+        elif valueType.Get() is PolicyValueType.POLICY_VALUE_TYPE_QWORD:
+            value = struct.unpack_from("<Q", b, bOffset)[0]
+        else:
+            value = "Value Type not supported"
+            if STRICT:
+                raise Exception(value)
+
+        return cls(valueType=valueType, value=value)
+
+    def __init__(self, valueType: PolicyValueType, value: str) -> "PolicyValue":
+        """Inits a Policy Value.
+
+        Args:
+            valueType (PolicyValueType): Policy Value Type
+            value (struct): Policy value string, dword, or qword
+        """
+        self.valueType = valueType
+        self.value = value
 
 
 class Reserved2(object):
