@@ -289,7 +289,7 @@ class DMARTable(object):
                     retString += ", "
             return retString
 
-        def toXml(self) -> ET.Element:
+        def toXml(self) ->ET.Element:
             """Converts the object to an xml representation."""
             xml_repr = ET.Element("RMRR")
             xml_repr.set("Type", "0x%X" % self.Type)
@@ -299,7 +299,7 @@ class DMARTable(object):
             xml_repr.set("ReservedMemoryBaseAddress", "0x%X" % self.ReservedMemoryBaseAddress)
             xml_repr.set("ReservedMemoryRegionLimitAddress", "0x%X" % self.ReservedMemoryRegionLimitAddress)
 
-            # Add SubStructs
+            # Add DeviceScope sub-elements
             for item in self.DeviceScope:
                 xml_subitem = ET.SubElement(xml_repr, item.TypeString)
                 xml_subitem.set("Type", "0x%X" % item.Type)
@@ -307,6 +307,7 @@ class DMARTable(object):
                 xml_subitem.set("Reserved", "0x%X" % item.Reserved)
                 xml_subitem.set("EnumerationID", "0x%X" % item.EnumerationID)
                 xml_subitem.set("StartBusNumber", "0x%X" % item.StartBusNumber)
+                xml_subitem.set("Path", item.getPath())
 
             return xml_repr
 
