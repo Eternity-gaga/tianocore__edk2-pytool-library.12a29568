@@ -416,8 +416,6 @@ def locate_class_in_module(Module: Any, DesiredClass: Any) -> Any:  # noqa: ANN4
     DesiredClassInstance = None
     # Pull out the contents of the module that was provided
     module_contents = dir(Module)
-    # Filter through the Module, we're only looking for classes.
-    classList = [getattr(Module, obj) for obj in module_contents if inspect.isclass(getattr(Module, obj))]
 
     for _class in classList:
         # Classes that the module import show up in this list too so we need
