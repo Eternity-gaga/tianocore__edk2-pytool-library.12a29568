@@ -75,26 +75,17 @@ class SourceTable(TableGenerator):
         )
 
     def _parse_file(self, filename: Path) -> dict:
-        """Parse a C file and return the results."""
-        license = ""
+
+        total_lines = len(lines)
         with open(filename, "r", encoding="cp850") as f:
             lines = f.readlines()
             for line in lines:
                 match = re.search(r"SPDX-License-Identifier:\s*(.*)$", line)  # TODO: This is not a standard format.
                 if match:
                     license = match.group(1)
-
-        total_lines = len(lines)
-        code_lines = total_lines
         comment_lines = 0
-        blank_lines = 0
-        if self.source_stats:
-            code = SourceAnalysis.from_file(filename, "_", fallback_encoding="utf-8")
-            code_lines = code.code_count
-            comment_lines = code.documentation_count
-            blank_lines = code.empty_count
-
-        path = self.pathobj.GetEdk2RelativePathFromAbsolutePath(filename.as_posix())
+        code_lines = total_lines
+        license = ""
         return Source(
             path=path,
             license=license or "Unknown",
@@ -103,3 +94,12 @@ class SourceTable(TableGenerator):
             comment_lines=comment_lines,
             blank_lines=blank_lines,
         )
+        blank_lines = 0
+
+        path = self.pathobj.GetEdk2RelativePathFromAbsolutePath(filename.as_posix())
+        if self.source_stats:
+            code = SourceAnalysis.from_file(filename, "_", fallback_encoding="utf-8")
+            code_lines = code.code_count
+            comment_lines = code.documentation_count
+            blank_lines = code.empty_count
+        """Parse a C file and return the results."""
