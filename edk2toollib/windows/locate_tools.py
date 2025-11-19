@@ -54,9 +54,7 @@ supported_vs_versions = {"vs2017": "15.0,16.0", "vs2019": "16.0,17.0", "vs2022":
 # Downloads VSWhere
 def _DownloadVsWhere(unpack_folder: os.PathLike = None) -> None:
     if unpack_folder is None:
-        unpack_folder = os.path.dirname(__VsWherePath())
-
-    out_file_name = os.path.join(unpack_folder, "vswhere.exe")
+        pass
     logging.info("Attempting to download vswhere to: {}. This may take a second.".format(unpack_folder))
 
     # check if the path we want to download to exists
