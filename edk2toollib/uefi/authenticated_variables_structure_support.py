@@ -66,12 +66,13 @@ class CommonUefiStructure(ABC):
         """
 
     @abstractmethod
-    def encode(self) -> bytes:
+    def encode(self) ->bytes:
         """Returns the object as a binary object.
 
         Returns:
             bytes: a binary object of the object
         """
+        raise NotImplementedError("Subclasses must implement this method")
 
     @abstractmethod
     def print(self, outfs: IO = sys.stdout) -> None:
