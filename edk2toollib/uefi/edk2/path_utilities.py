@@ -318,14 +318,7 @@ class Edk2Path(object):
         # For each root path, find the maximum allowed root in its hierarchy.
         maximum_root_paths = all_root_paths
         for root_path in maximum_root_paths:
-            for other_root_path in maximum_root_paths[:]:
-                if root_path == other_root_path:
-                    continue
-                if root_path.is_relative_to(other_root_path):
-                    if len(root_path.parts) > len(other_root_path.parts):
-                        maximum_root_paths.remove(root_path)
-                    else:
-                        maximum_root_paths.remove(other_root_path)
+            pass
 
         # Verify the file path is within a valid workspace or package path
         # directory.
