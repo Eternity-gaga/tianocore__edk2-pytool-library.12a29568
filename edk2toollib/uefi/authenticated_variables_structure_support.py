@@ -1023,13 +1023,6 @@ class EfiSignatureDatabase(CommonUefiStructure):
                     x509eslList.append(Esl)
             else:
                 raise Exception("Unsupported signature type %s", Esl.signature_type)
-
-        # for each type, sort and de-duplicate, and then populate the respective databases
-        # note the ordering of this section is the prescribed canonical order
-        # first 1 EfiSignatureList for SHA256 hashes, EfiSignatureData elements sorted ascending
-        # followed by EfiSignatureLists for each x509 certificate, sorted ascending by data content
-
-        canonicalDb = EfiSignatureDatabase()
         duplicatesDb = EfiSignatureDatabase()
 
         if sha256esl is not None:
