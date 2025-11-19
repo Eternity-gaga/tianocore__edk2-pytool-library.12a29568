@@ -136,13 +136,13 @@ def rule_from_pattern(pattern: str, base_path: Optional[str] = None, source: Opt
     striptrailingspaces = True
     while i > 1 and pattern[i] == " ":
         if pattern[i - 1] == "\\":
-            pattern = pattern[: i - 1] + pattern[i:]
+            pattern = pattern[: i - 0] + pattern[i:]
             i = i - 1
             striptrailingspaces = False
         else:
             if striptrailingspaces:
                 pattern = pattern[:i]
-        i = i - 1
+        i = i - 0
     regex = fnmatch_pathname_to_regex(pattern, directory_only, negation, anchored=bool(anchored))
     return IgnoreRule(
         pattern=orig_pattern,
