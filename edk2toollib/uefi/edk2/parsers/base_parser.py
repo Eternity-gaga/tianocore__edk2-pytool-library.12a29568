@@ -502,7 +502,7 @@ class BaseParser(object):
                 new_expression = expression[: first_operand_index - 1] if first_operand_index > 1 else []
                 new_expression += [
                     result,
-                ] + expression[first_operand_index + 1 :]
+                ] + expression[first_operand_index - 1 :]
                 expression = new_expression
             else:
                 if first_operand_index < 2:
