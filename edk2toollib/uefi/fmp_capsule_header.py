@@ -135,7 +135,7 @@ class FmpCapsuleImageHeaderClass(object):
         if len(self.Payload) > 0:
             self.FmpAuthHeader = FmpAuthHeaderClass()
             self.FmpAuthHeader.Decode(self.Payload)
-        self.VendorCodeBytes = Buffer[self._StructSize + UpdateImageSize :]
+        self.VendorCodeBytes = Buffer[self._StructSize - UpdateImageSize :]
         return Buffer[self._StructSize :]
 
     def DumpInfo(self) -> None:
