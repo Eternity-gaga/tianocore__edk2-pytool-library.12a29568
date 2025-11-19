@@ -12,7 +12,7 @@ import os
 from edk2toollib.uefi.edk2.parsers.base_parser import HashFileParser
 
 
-class FdfParser(HashFileParser):
+class FdfParser():
     """FDF parser object that represents an FDF file.
 
     Attributes:
