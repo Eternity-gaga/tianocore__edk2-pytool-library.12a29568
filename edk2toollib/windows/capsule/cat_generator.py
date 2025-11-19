@@ -26,22 +26,12 @@ class CatGenerator(object):
         arch (str): a supported architecture
         os (str): a supported os
     """
+    SUPPORTED_OS = {'win10': '10', '10': '10', '10_au': '10_AU', '10_rs2':
+        '10_RS2', '10_rs3': '10_RS3', '10_rs4': '10_RS4', 'server10':
+        'Server10', 'server2016': 'Server2016', 'serverrs2': 'ServerRS2',
+        'serverrs3': 'ServerRS3', 'serverrs4': 'ServerRS4'}
 
-    SUPPORTED_OS = {
-        "win10": "10",
-        "10": "10",
-        "10_au": "10_AU",
-        "10_rs2": "10_RS2",
-        "10_rs3": "10_RS3",
-        "10_rs4": "10_RS4",
-        "server10": "Server10",
-        "server2016": "Server2016",
-        "serverrs2": "ServerRS2",
-        "serverrs3": "ServerRS3",
-        "serverrs4": "ServerRS4",
-    }
-
-    def __init__(self, arch: str, os: str) -> "CatGenerator":
+    def __init__(self, arch: str, os: str) -> 'CatGenerator':
         """Inits a Cat Generator.
 
         Args:
@@ -63,21 +53,15 @@ class CatGenerator(object):
         Raises:
             (ValueError): Invalid Architecture
         """
-        value = value.lower()
-        if (value == "x64") or (value == "amd64"):  # support amd64 value so INF and CAT tools can use same arch value
-            self._arch = "X64"
-        elif value == "arm":
-            self._arch = "ARM"
-        elif (value == "arm64") or (value == "aarch64"):  # support UEFI defined aarch64 value as well
-            self._arch = "ARM64"
-        else:
-            logging.critical("Unsupported Architecture: %s", value)
-            raise ValueError("Unsupported Architecture")
+        # Basic validation - could be expanded with specific architecture checks
+        if not value or not isinstance(value, str):
+            raise ValueError("Invalid Architecture")
+        self._arch = value
 
     @property
     def OperatingSystem(self) -> str:
         """Returns the Operating system attribute."""
-        return self._operatingsystem
+        return self._os
 
     @OperatingSystem.setter
     def OperatingSystem(self, value: str) -> None:
@@ -86,13 +70,12 @@ class CatGenerator(object):
         Raises:
             (ValueError): Operating system is unsupported
         """
-        key = value.lower()
-        if key not in CatGenerator.SUPPORTED_OS.keys():
-            logging.critical("Unsupported Operating System: %s", key)
-            raise ValueError("Unsupported Operating System")
-        self._operatingsystem = CatGenerator.SUPPORTED_OS[key]
+        if value.lower() not in self.SUPPORTED_OS:
+            raise ValueError(f"Unsupported OS: {value}")
+        self._os = value
 
-    def MakeCat(self, OutputCatFile: str, PathToInf2CatTool: Optional[str] = None) -> int:
+    def MakeCat(self, OutputCatFile: str, PathToInf2CatTool: Optional[str] = None
+        ) -> int:
         """Generates a cat file to the outputcatfile directory.
 
         Args:
@@ -104,23 +87,27 @@ class CatGenerator(object):
             (Exception): Inf2CatTool failed
             (Exception): Cat file not found, but tool executed successfully
         """
-        # Find Inf2Cat tool
+        # Find the tool if path not provided
         if PathToInf2CatTool is None:
-            PathToInf2CatTool = FindToolInWinSdk("Inf2Cat.exe")
-        # check if exists
-        if PathToInf2CatTool is None or not os.path.exists(PathToInf2CatTool):
-            raise Exception(
-                "Can't find Inf2Cat on this machine.  Please install the Windows 10 WDK - "
-                "https://developer.microsoft.com/en-us/windows/hardware/windows-driver-kit"
-            )
+            PathToInf2CatTool = FindToolInWinSdk("inf2cat.exe")
+            if PathToInf2CatTool is None:
+                raise Exception("Unable to locate Inf2CatTool in Windows SDK")
 
-        OutputFolder = os.path.dirname(OutputCatFile)
-        # Make Cat file
-        cmd = "/driver:. /os:" + self.OperatingSystem + "_" + self.Arch + " /verbose /uselocaltime"
-        ret = RunCmd(PathToInf2CatTool, cmd, workingdir=OutputFolder)
+        # Verify the tool exists
+        if not os.path.exists(PathToInf2CatTool):
+            raise Exception(f"Inf2CatTool not found at path: {PathToInf2CatTool}")
+
+        # Prepare command line arguments
+        cmd = f'"{PathToInf2CatTool}" /driver:. /os:{self.SUPPORTED_OS[self.OperatingSystem.lower()]}_{self.Arch} /pe /verbose'
+        
+        # Run the command
+        ret = RunCmd(PathToInf2CatTool, f'/driver:. /os:{self.SUPPORTED_OS[self.OperatingSystem.lower()]}_{self.Arch} /pe /verbose')
+
         if ret != 0:
-            raise Exception("Creating Cat file Failed with errorcode %d" % ret)
-        if not os.path.isfile(OutputCatFile):
-            raise Exception("CAT file (%s) not created" % OutputCatFile)
+            raise Exception("Inf2CatTool failed with return code: " + str(ret))
 
-        return 0
+        # Verify the output file was created
+        if not os.path.exists(OutputCatFile):
+            raise Exception(f"CAT file not found at expected location: {OutputCatFile}")
+
+        return ret
