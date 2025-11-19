@@ -27,17 +27,6 @@ class FdfParser(HashFileParser):
     Note: Dict Key Value pairs come from lines that contain a single =.
     """
 
-    def __init__(self) -> "HashFileParser":
-        """Inits an empty FDF parser."""
-        HashFileParser.__init__(self, "ModuleFdfParser")
-        self.Lines = []
-        self.Parsed = False
-        self.Dict = {}  # defines dictionary
-        self.FVs = {}
-        self.FDs = {}
-        self.CurrentSection = []
-        self.Path = ""
-
     def GetNextLine(self) -> str:
         """Returns the next line to parse.
 
