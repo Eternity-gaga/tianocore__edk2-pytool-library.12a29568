@@ -517,29 +517,23 @@ class DMARTable(object):
 
             return retstring
 
-        def __str__(self) -> str:
+        def __str__(self) ->str:
             """String representation."""
-            retstring = """\n\t\t  %s
-    \t\t--------------------------------------------------
-    \t\t  Type                  : 0x%02X
-    \t\t  Length                : 0x%02X
-    \t\t  Reserved              : 0x%04X
-    \t\t  Enumeration ID        : 0x%02x
-    \t\t  Start Bus Number      : 0x%02x
-    \t\t  Path                  : """ % (
+            retstring = """\n    Device Scope (%s)
+              ------------------------------------------------------------------
+                Type               : 0x%02X
+                Length             : 0x%02X
+                Reserved           : 0x%04X
+                Enumeration ID     : 0x%02X
+                Start Bus Number   : 0x%02X
+                Path               : %s
+            """ % (
                 self.TypeString,
                 self.Type,
                 self.Length,
                 self.Reserved,
                 self.EnumerationID,
                 self.StartBusNumber,
+                self.getPath(),
             )
-
-            retstring += "%02d" % self.StartBusNumber + ":"
-            for index, item in enumerate(self.Path):
-                retstring += "%02d" % item[0] + "." + "%01d" % item[1]
-                if index != len(self.Path) - 1:
-                    retstring += ":"
-            retstring += "\n"
-
             return retstring
