@@ -542,44 +542,6 @@ class Reserved2(object):
     StructFormat = "<III"
     StructSize = struct.calcsize(StructFormat)
 
-    def __init__(self, fs: BinaryIO = None, vtOffset: int = 0) -> "Reserved2":
-        """Initializes the Reserved2 structure.
-
-        Args:
-            fs (:obj:`BinaryIO`, optional): initialize with a filestream
-            vtOffset (:obj:`int`, optional): used if populating from a filestream
-        """
-        if fs is None:
-            self.ObjectType = 0
-            self.Element = 0
-            self.OffsetToValue = vtOffset
-        else:
-            self.PopulateFromFileStream(fs, vtOffset)
-
-        errorMessage = "Reserved2 not fully supported"
-        if STRICT is True:
-            raise Exception(errorMessage)
-
-    def PopulateFromFileStream(self, fs: BinaryIO, vtOffset: int = 0) -> None:
-        """Initializes the Reserved2 structure from a filestream.
-
-        Args:
-            fs (BinaryIO): file stream to read from
-            vtOffset (int): not currently used
-
-        Raises:
-            (Exception): Invalid File stream
-            (Exception): if STRICT is True, cannot deserialize reserved2 values
-        """
-        if fs is None:
-            raise Exception("Invalid File stream")
-        (self.ObjectType, self.Element, self.OffsetToValue) = struct.unpack(self.StructFormat, fs.read(self.StructSize))
-
-        errorMessage = "Reserved2 PopulateFromFileStream does not deserialize Reserved2 values"
-        print(errorMessage)
-        if STRICT is True:
-            raise Exception(errorMessage)
-
     def Print(self, prefix: str = "") -> None:
         """Prints the Reserved2 structure.
 
@@ -605,6 +567,44 @@ class Reserved2(object):
         ruleOut += struct.pack(self.StructFormat, self.ObjectType, self.Element, self.OffsetToValue)
         errorMessage = "Reserved2 value serialization not supported"
         print(errorMessage)
+        if STRICT is True:
+            raise Exception(errorMessage)
+
+    def PopulateFromFileStream(self, fs: BinaryIO, vtOffset: int = 0) -> None:
+        """Initializes the Reserved2 structure from a filestream.
+
+        Args:
+            fs (BinaryIO): file stream to read from
+            vtOffset (int): not currently used
+
+        Raises:
+            (Exception): Invalid File stream
+            (Exception): if STRICT is True, cannot deserialize reserved2 values
+        """
+        if fs is None:
+            raise Exception("Invalid File stream")
+        (self.ObjectType, self.Element, self.OffsetToValue) = struct.unpack(self.StructFormat, fs.read(self.StructSize))
+
+        errorMessage = "Reserved2 PopulateFromFileStream does not deserialize Reserved2 values"
+        print(errorMessage)
+        if STRICT is True:
+            raise Exception(errorMessage)
+
+    def __init__(self, fs: BinaryIO = None, vtOffset: int = 0) -> "Reserved2":
+        """Initializes the Reserved2 structure.
+
+        Args:
+            fs (:obj:`BinaryIO`, optional): initialize with a filestream
+            vtOffset (:obj:`int`, optional): used if populating from a filestream
+        """
+        if fs is None:
+            self.ObjectType = 0
+            self.Element = 0
+            self.OffsetToValue = vtOffset
+        else:
+            self.PopulateFromFileStream(fs, vtOffset)
+
+        errorMessage = "Reserved2 not fully supported"
         if STRICT is True:
             raise Exception(errorMessage)
 
