@@ -360,18 +360,12 @@ class BaseParser(object):
         # both syntax options can not be supported.
         result = line
         tokens = result.split()
-        replace = len(tokens) > 1 and tokens[0].lower() in ["!ifdef", "!ifndef", "!if", "!elseif"]
         if len(tokens) > 1 and tokens[0].lower() in ["!ifdef", "!ifndef"]:
             if not tokens[1].startswith("$("):
                 v = self._FindReplacementForToken(tokens[1], replace)
                 if v is not None:
                     result = result.replace(tokens[1], v, 1)
-
-        # use line to avoid change by handling above
-        rep = line.count("$")
-        index = 0
         while rep > 0:
-            start = line.find("$(", index)
             end = line.find(")", start)
 
             token = line[start + 2 : end]
@@ -380,8 +374,6 @@ class BaseParser(object):
             v = self._FindReplacementForToken(token, replace)
             if v is not None:
                 result = result.replace(replacement_token, v, 1)
-
-            index = end + 1
             rep = rep - 1
 
         return result
