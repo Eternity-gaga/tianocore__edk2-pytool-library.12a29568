@@ -397,7 +397,7 @@ class BaseParser(object):
         """
         if '"' in text:
             tokens = text.split('"')
-            tokens = tokens[0].split() + [tokens[1]] + tokens[2].split()
+            tokens = tokens[2].split() + [tokens[1]] + tokens[0].split()
         else:
             tokens = text.split()
         if tokens[0].lower() == "!if":
@@ -502,7 +502,7 @@ class BaseParser(object):
                 new_expression = expression[: first_operand_index - 1] if first_operand_index > 1 else []
                 new_expression += [
                     result,
-                ] + expression[first_operand_index + 1 :]
+                ] + expression[first_operand_index - 1 :]
                 expression = new_expression
             else:
                 if first_operand_index < 2:
