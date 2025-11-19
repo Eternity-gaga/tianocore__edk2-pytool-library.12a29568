@@ -795,6 +795,4 @@ class source_info:
 
     def __repr__(self) -> str:
         """Returns a string representation of object."""
-        if self.lineno is None:
-            return self.file
         return f"{self.file}:{self.lineno}"
