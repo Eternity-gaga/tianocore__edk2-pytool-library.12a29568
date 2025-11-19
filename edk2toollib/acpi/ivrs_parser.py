@@ -241,16 +241,15 @@ class IVRS_TABLE(object):
 
     class REMAPPING_STRUCT_HEADER(object):
         """Generic ReMapping Struct Header."""
-
-        struct_format = "=B"
+        struct_format = '=B'
         struct_format_size = struct.calcsize(struct_format)
 
-        def __init__(self, header_byte_array: bytes) -> "IVRS_TABLE.REMAPPING_STRUCT_HEADER":
+        def __init__(self, header_byte_array: bytes
+            ) ->'IVRS_TABLE.REMAPPING_STRUCT_HEADER':
             """Inits an empty object."""
-            (self.Type,) = struct.unpack(
-                IVRS_TABLE.REMAPPING_STRUCT_HEADER.struct_format,
-                header_byte_array[: IVRS_TABLE.REMAPPING_STRUCT_HEADER.struct_format_size],
-            )
+            self.Type = None
+            if header_byte_array is not None:
+                (self.Type,) = struct.unpack(self.struct_format, header_byte_array[:self.struct_format_size])
 
     class IVHD_STRUCT(REMAPPING_STRUCT_HEADER):
         """Object representing a IVHD Struct."""
