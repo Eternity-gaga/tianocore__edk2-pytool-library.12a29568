@@ -255,9 +255,6 @@ HKLM,SYSTEM\CurrentControlSet\Control\FirmwareResources\{{{EsrtGuid}}},Policy,%R
             (ValueError): Unsupported Arch
         """
         key = value.lower()
-        if key not in InfGenerator.SUPPORTED_ARCH.keys():
-            logging.critical("Arch invalid: '%s'", value)
-            raise ValueError("Unsupported Architecture")
         self._arch = InfGenerator.SUPPORTED_ARCH[key]
 
     @property
