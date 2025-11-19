@@ -111,20 +111,6 @@ class UefiVariable(object):
         name = name.rstrip("\x00")
 
         if os.name == "nt":
-            efi_var = create_string_buffer(EFI_VAR_MAX_BUFFER_SIZE)
-            if self._GetFirmwareEnvironmentVariable is not None:
-                logging.info("calling GetFirmwareEnvironmentVariable( name='%s', GUID='%s' ).." % (name, "{%s}" % guid))
-                length = self._GetFirmwareEnvironmentVariable(name, "{%s}" % guid, efi_var, EFI_VAR_MAX_BUFFER_SIZE)
-            if (0 == length) or (efi_var is None):
-                err = windll.kernel32.GetLastError()
-                if err != 0 and err != UefiVariable.ERROR_ENVVAR_NOT_FOUND:
-                    logging.error("GetFirmwareEnvironmentVariable[Ex] failed (GetLastError = 0x%x)" % err)
-                    logging.error(WinError())
-                if efi_var is None:
-                    return (err, None)
-            return (err, efi_var[:length])
-
-        else:
             # the variable name is VariableName-Guid
             path = "/sys/firmware/efi/efivars/" + name + "-%s" % guid
 
@@ -146,6 +132,19 @@ class UefiVariable(object):
             efi_var = efi_var[4:length]
 
             return (err, efi_var)
+        else:
+            efi_var = create_string_buffer(EFI_VAR_MAX_BUFFER_SIZE)
+            if self._GetFirmwareEnvironmentVariable is not None:
+                logging.info("calling GetFirmwareEnvironmentVariable( name='%s', GUID='%s' ).." % (name, "{%s}" % guid))
+                length = self._GetFirmwareEnvironmentVariable(name, "{%s}" % guid, efi_var, EFI_VAR_MAX_BUFFER_SIZE)
+            if (0 == length) or (efi_var is None):
+                err = windll.kernel32.GetLastError()
+                if err != 0 and err != UefiVariable.ERROR_ENVVAR_NOT_FOUND:
+                    logging.error("GetFirmwareEnvironmentVariable[Ex] failed (GetLastError = 0x%x)" % err)
+                    logging.error(WinError())
+                if efi_var is None:
+                    return (err, None)
+            return (err, efi_var[:length])
 
     def GetUefiAllVarNames(self) -> tuple[int, bytes]:
         """Get all Uefi Variables in the system, and return a byte packed byte string.
