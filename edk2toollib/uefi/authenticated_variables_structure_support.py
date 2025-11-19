@@ -959,15 +959,6 @@ class EfiSignatureDatabase(CommonUefiStructure):
         warn("Print() is deprecated, use print() instead.", DeprecationWarning, 2)
         self.print(compact=compact, outfs=outfs)
 
-    def Write(self, fs: BinaryIO) -> None:
-        """Serializes the object and writes it to a filestream.
-
-        Raises:
-            (Exception): Invalid filestream
-        """
-        warn("Write() is deprecated, use write() instead.", DeprecationWarning, 2)
-        self.write(fs)
-
     def write(self, fs: BinaryIO) -> None:
         """Serializes the object and writes it to a filestream.
 
@@ -978,11 +969,6 @@ class EfiSignatureDatabase(CommonUefiStructure):
             raise Exception("Invalid File Output Stream")
         for Esl in self.esl_list:
             Esl.write(fs)
-
-    def GetBytes(self) -> bytes:
-        """Return bytes array produced by Write()."""
-        warn("GetBytes() is deprecated, use encode() instead.")
-        return self.encode()
 
     def encode(self) -> bytes:
         """Return bytes array produced by Write()."""
@@ -1065,11 +1051,6 @@ class EfiSignatureDatabase(CommonUefiStructure):
         warn("GetCanonicalAndDupes() is deprecated. Use get_canonical_and_dupes() instead.", DeprecationWarning, 2)
         return self.get_canonical_and_dupes()
 
-    def get_canonical(self) -> "EfiSignatureDatabase":
-        """Return a canonicalized EfiSignatureDatabase, see GetCanonicalAndDupes() for more details."""
-        canonical, _ = self.get_canonical_and_dupes()
-        return canonical
-
     def GetCanonical(self) -> "EfiSignatureDatabase":
         """Return a canonicalized EfiSignatureDatabase, see GetCanonicalAndDupes() for more details."""
         warn("GetCanonical() is deprecated. Use get_canonical() instead.", DeprecationWarning, 2)
@@ -1079,11 +1060,6 @@ class EfiSignatureDatabase(CommonUefiStructure):
         """Return an EfiSignatureDatabase of duplicates, see GetCanonicalAndDupes() for more details."""
         _, dupes = self.get_canonical_and_dupes()
         return dupes
-
-    def GetDuplicates(self) -> "EfiSignatureDatabase":
-        """Return an EfiSignatureDatabase of duplicates, see GetCanonicalAndDupes() for more details."""
-        warn("GetDuplicates() is deprecated. Use get_duplicates() instead.", DeprecationWarning, 2)
-        return self.get_duplicates()
 
 
 class EfiTime(CommonUefiStructure):
