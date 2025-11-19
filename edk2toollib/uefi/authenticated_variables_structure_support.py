@@ -334,10 +334,10 @@ class EfiSignatureDataEfiCertSha256(CommonUefiStructure):
         self.signature_owner = value
 
     @property
-    def SignatureData(self) -> bytes:
+    def SignatureData(self) ->bytes:
         """Returns the Signature Data."""
-        warn("SignatureData is deprecated. Use signature_data instead.", DeprecationWarning, 2)
-        return self.signature_data
+        """TODO: Implement this function"""
+        pass
 
     @SignatureData.setter
     def SignatureData(self, value: bytes) -> None:
