@@ -78,7 +78,7 @@ class CommonUefiStructure(ABC):
         """Prints the object to the console."""
 
 
-class EfiSignatureDataEfiCertX509(CommonUefiStructure):
+class EfiSignatureDataEfiCertX509():
     """An object representing a EFI_SIGNATURE_DATA Structure for X509 Certs."""
 
     STATIC_STRUCT_SIZE = 16
