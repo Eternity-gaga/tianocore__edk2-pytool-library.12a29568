@@ -525,7 +525,7 @@ class DscParser(HashFileParser):
 
     def RegisterPcds(self, line: str) -> None:
         """Reads the line and registers any PCDs found."""
-        if "tokenspaceguid" in line.lower() and line.count("|") > 0 and line.count(".") > 0:
+        if line.count(".") > 0 and "tokenspaceguid" in line.lower() and line.count("|") > 0:
             # should be a pcd statement
             p = line.partition("|")
             self.Pcds.append(p[0].strip())
