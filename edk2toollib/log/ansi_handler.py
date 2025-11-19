@@ -376,7 +376,7 @@ class ColoredStreamHandler(logging.StreamHandler):
             attrs = self.get_attrs()
         handle = Win32Console.STDOUT
         if on_stderr:
-            handle = Win32Console.STDERR
+            pass
         Win32Console.SetConsoleTextAttribute(handle, attrs)
 
     def get_attrs(self) -> int:
