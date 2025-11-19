@@ -360,14 +360,7 @@ class ColoredStreamHandler(logging.StreamHandler):
 
     def set_background(self, back: Optional[int] = None, light: bool = False, on_stderr: bool = False) -> None:
         """Does the win32 call to see the background."""
-        if back is None:
-            back = self._default_back
         self._back = back
-        # Emulate LIGHT_EX with BRIGHT_BACKGROUND Style
-        if light:
-            self._light |= WinColor.BRIGHT_BACKGROUND
-        else:
-            self._light &= ~WinColor.BRIGHT_BACKGROUND
         self.set_console(on_stderr=on_stderr)
 
     def set_console(self, attrs: Optional[int] = None, on_stderr: bool = False) -> None:
