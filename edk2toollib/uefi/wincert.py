@@ -574,15 +574,12 @@ class WinCertUefiGuid(object):
 
 class WinCert(object):
     """Object for generating a WinCert."""
-
     STATIC_STRUCT_SIZE = 8
-    # WIN_CERTIFICATE.wCertificateTypes UEFI Spec defined
-    WIN_CERT_TYPE_NONE = 0x0000
-    WIN_CERT_TYPE_PKCS_SIGNED_DATA = 0x0002
-    WIN_CERT_TYPE_EFI_PKCS115 = 0x0EF0
-    WIN_CERT_TYPE_EFI_GUID = 0x0EF1
-    # Revision
-    REVISION = 0x200
+    WIN_CERT_TYPE_NONE = 0
+    WIN_CERT_TYPE_PKCS_SIGNED_DATA = 2
+    WIN_CERT_TYPE_EFI_PKCS115 = 3824
+    WIN_CERT_TYPE_EFI_GUID = 3825
+    REVISION = 512
 
     @staticmethod
     def factory(fs: BytesIO) -> Union[WinCertUefiGuid, WinCertPkcs1]:
@@ -599,35 +596,32 @@ class WinCert(object):
             (Exception): Invalid fs size
         """
         if fs is None:
-            raise Exception("Invalid File stream")
+            raise ValueError("Invalid file stream")
 
-        # only populate from file stream those parts that are complete in the file stream
+        # Save current position and check stream size
         offset = fs.tell()
         fs.seek(0, 2)
         end = fs.tell()
         fs.seek(offset)
 
-        if (end - offset) < WinCert.STATIC_STRUCT_SIZE:  # size of the static header data
-            raise Exception("Invalid file stream size")
-        # 1 read len
-        # 2 read revision
-        # 3 read cert type
-        fs.seek(4, 1)  # seeking past Hdr_dwLength
-        fs.seek(2, 1)  # seeking past Hdr_wRevision
+        if (end - offset) < WinCert.STATIC_STRUCT_SIZE:
+            raise ValueError("Invalid file stream size")
+
+        # Read header fields
+        Hdr_dwLength = struct.unpack("=I", fs.read(4))[0]
+        Hdr_wRevision = struct.unpack("=H", fs.read(2))[0]
         Hdr_wCertificateType = struct.unpack("=H", fs.read(2))[0]
 
+        # Rewind to start of header
         fs.seek(offset)
 
+        # Create appropriate certificate object based on type
         if Hdr_wCertificateType == WinCert.WIN_CERT_TYPE_EFI_GUID:
             return WinCertUefiGuid(fs)
         elif Hdr_wCertificateType == WinCert.WIN_CERT_TYPE_EFI_PKCS115:
             return WinCertPkcs1(fs)
         else:
-            return None
-
-    #
-    # this method is a factory
-    #
+            raise ValueError(f"Unsupported certificate type: {Hdr_wCertificateType}")
 
     @staticmethod
     def Factory(fs: BytesIO) -> Union[WinCertUefiGuid, WinCertPkcs1]:
