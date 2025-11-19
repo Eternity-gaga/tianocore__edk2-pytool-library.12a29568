@@ -29,12 +29,6 @@ class VariableLockOnVarStatePolicy(object):
     _HdrStructFormat = "<16sBB"
     _HdrStructSize = struct.calcsize(_HdrStructFormat)
 
-    def __init__(self) -> "VariableLockOnVarStatePolicy":
-        """Initializes the Variable Lock On Var State Policy."""
-        self.Namespace = uuid.UUID(bytes=b"\x00" * 16)
-        self.Value = 0
-        self.Name = None
-
     def __str__(self) -> str:
         """String representation of the object."""
         return "VARIABLE_LOCK_ON_VAR_STATE_POLICY(%s, %d, %s)" % (self.Namespace, self.Value, self.Name)
@@ -66,6 +60,12 @@ class VariableLockOnVarStatePolicy(object):
         self.Name = buffer[:string_end].decode("utf-16").strip("\x00")
 
         return buffer[string_end:]
+
+    def __init__(self) -> "VariableLockOnVarStatePolicy":
+        """Initializes the Variable Lock On Var State Policy."""
+        self.Namespace = uuid.UUID(bytes=b"\x00" * 16)
+        self.Value = 0
+        self.Name = None
 
 
 class VariablePolicyEntry(object):
