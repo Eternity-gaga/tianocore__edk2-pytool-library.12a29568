@@ -301,13 +301,27 @@ class PolicyValueType:
         valueType = struct.unpack_from(cls.StructFormat, b, bOffset)[0]
         return cls(valueType)
 
-    def Print(self, prefix: str = "") -> None:
+    def Print(self, prefix: str='') ->None:
         """Prints the contents of the Policy String Type.
 
         Args:
             prefix (:obj:`str`, optional): Prefix to put in front of print statement.
         """
-        print("%s%s%s" % (prefix, "ValueType: ", self.vt))
+        type_names = {
+            self.POLICY_VALUE_TYPE_STRING: "STRING",
+            self.POLICY_VALUE_TYPE_BOOL: "BOOL",
+            self.POLICY_VALUE_TYPE_DWORD: "DWORD",
+            self.POLICY_VALUE_TYPE_DWORD_RANGE: "DWORD_RANGE",
+            self.POLICY_VALUE_TYPE_DWORD_CHOICE: "DWORD_CHOICE",
+            self.POLICY_VALUE_TYPE_QWORD: "QWORD",
+            self.POLICY_VALUE_TYPE_QWORD_RANGE: "QWORD_RANGE",
+            self.POLICY_VALUE_TYPE_QWORD_CHOICE: "QWORD_CHOICE",
+            self.POLICY_VALUE_TYPE_OPTION: "OPTION",
+            self.POLICY_VALUE_TYPE_MULTI_STRING: "MULTI_STRING",
+            self.POLICY_VALUE_TYPE_BINARY: "BINARY"
+        }
+        type_name = type_names.get(self.vt, "UNKNOWN")
+        print("%s%s0x%x (%s)" % (prefix, "ValueType:  ", self.vt, type_name))
 
     def Serialize(self, valueOut: bytearray) -> None:
         """Serialize the Policy String Type.
