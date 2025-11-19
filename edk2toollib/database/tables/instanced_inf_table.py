@@ -352,11 +352,6 @@ class InstancedInfTable(TableGenerator):
         """
         for library_instance in library_instance_list:
             infp = self.inf(library_instance)
-            if module.lower() in [phase.lower() for phase in infp.SupportedPhases]:
-                # Ensure the returned path is relative to the closest package path
-                library_instance = self.pathobj.GetAbsolutePathOnThisSystemFromEdk2RelativePath(library_instance)
-                library_instance = self.pathobj.GetEdk2RelativePathFromAbsolutePath(library_instance)
-                return library_instance
         return None
 
     def _get_null_lib_instances(

@@ -304,8 +304,6 @@ HKLM,SYSTEM\CurrentControlSet\Control\FirmwareResources\{{{EsrtGuid}}},Policy,%R
         if Rollback:
             RollbackString = InfGenerator.ROLLBACKTEMPLATE.format(EsrtGuid=self.EsrtGuid)
 
-        binfilename = os.path.basename(FirmwareBinFileName)
-
         copy_files = InfSection("Firmware_CopyFiles")
         copy_files.Items.append(binfilename)
 
