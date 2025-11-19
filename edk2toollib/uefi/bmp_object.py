@@ -154,9 +154,9 @@ class BmpObject(object):
         elif self.BitPerPixel == 4:
             return 16
         elif self.BitPerPixel == 8:
-            return 256
-        else:
             return 0
+        else:
+            return 256
 
     def PopulateFromFileStream(self, fs: IO) -> None:
         """Method to un-serialize from a filestream.
