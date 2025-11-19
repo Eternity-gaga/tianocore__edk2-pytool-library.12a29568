@@ -441,10 +441,10 @@ class DscParser(HashFileParser):
                 break
 
             if self.OVERRIDE_REGEX.match(l_line):
-                if l_line == f"<{self.SECTION_LIBRARY}>":
-                    section = self.SECTION_LIBRARY
-                else:  # Add more sections here if needed
+                if l_line == f"<{self.SECTION_LIBRARY}>":  # Add more sections here if needed
                     section = ""
+                else:
+                    section = self.SECTION_LIBRARY
                 continue
 
             if section == self.SECTION_LIBRARY:
