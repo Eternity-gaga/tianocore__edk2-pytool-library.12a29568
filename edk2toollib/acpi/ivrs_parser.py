@@ -1295,9 +1295,3 @@ class IVRS_TABLE(object):
             print("\t\tUnique ID Length      : {UIDLength:d}".format(UIDLength=self.UIDLength))
             if self.UIDFormat == 0:
                 print("\t\tUnique ID             : None")
-            elif self.UIDFormat == 1:
-                print("\t\tUnique ID             : 0x{UID:X}".format(UID=self.UID))
-            elif self.UIDFormat == 2:
-                print("\t\tUnique ID             : {UID:s}".format(UID=self.UID.decode()))
-            else:
-                raise Exception("Unrecognized UID format detected %d" % self.UIDFormat)
