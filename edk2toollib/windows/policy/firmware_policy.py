@@ -276,7 +276,8 @@ class PolicyValueType:
         self.vt = Type
 
     @classmethod
-    def FromFileStream(cls: "PolicyValueType", fs: BinaryIO, fsOffset: int = None) -> "PolicyValueType":
+    def FromFileStream(cls: 'PolicyValueType', fs: BinaryIO, fsOffset: int=None
+        ) ->'PolicyValueType':
         """Load a Policy Value Type from a file stream.
 
         NOTE: if fsOffset is not specified, stream fs position is at beginning of struct.
@@ -285,10 +286,10 @@ class PolicyValueType:
             fs (BinaryIO): filestream to read
             fsOffset (:obj:`int`, optional): offset to start reading from
         """
-        if fsOffset:
+        if fsOffset is not None:
             fs.seek(fsOffset)
-        valueType = struct.unpack(cls.StructFormat, fs.read(cls.StructSize))[0]
-        return cls(valueType)
+        value_type = struct.unpack(cls.StructFormat, fs.read(cls.StructSize))[0]
+        return cls(value_type)
 
     @classmethod
     def FromBytes(cls: "PolicyValueType", b: bytes, bOffset: int = 0) -> "PolicyValueType":
