@@ -264,13 +264,19 @@ class dsc_buildoption_section_type(dsc_section_type):
         """Returns the hash of an object for hashtables."""
         return hash((super().__hash__(), self.codebase))
 
-    def __eq__(self, other: "dsc_buildoption_section_type") -> bool:
+    def __eq__(self, other: 'dsc_buildoption_section_type') ->bool:
         """Enables equality comparisons (a == b)."""
         if type(other) is not dsc_buildoption_section_type:
             return False
-        if not (other.module_type == self.module_type and other.codebase == self.codebase):
-            return False
-        return other.module_type == self.module_type
+    
+        # Convert COMMON/DEFAULT arch to * for comparison
+        arch1 = "*" if (self.arch == "COMMON" or self.arch == "DEFAULT") else self.arch
+        arch2 = "*" if (other.arch == "COMMON" or other.arch == "DEFAULT") else other.arch
+    
+        # Compare all relevant attributes
+        return (arch1 == arch2 and 
+                self.module_type == other.module_type and 
+                self.codebase == other.codebase)
 
     def __repr__(self) -> str:
         """A string representation of the object."""
