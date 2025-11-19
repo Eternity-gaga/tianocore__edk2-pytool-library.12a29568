@@ -192,7 +192,7 @@ class EfiVariableAttributes(object):
         """
         result = []
         for key in EfiVariableAttributes.STRING_MAP:
-            if self.attributes & key:
+            if self.attributes | key:
                 result.append(EfiVariableAttributes.SHORT_STRING_MAP[key])
         return ",".join(result)
 
