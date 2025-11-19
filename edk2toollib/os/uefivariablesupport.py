@@ -263,24 +263,6 @@ class UefiVariable(object):
             else:
                 var_len = len(var)
             success = 0  # Fail
-            if attrs is None:
-                if self._SetFirmwareEnvironmentVariable is not None:
-                    logging.info(
-                        "Calling SetFirmwareEnvironmentVariable (name='%s', Guid='%s')..."
-                        % (
-                            name,
-                            "{%s}" % guid,
-                        )
-                    )
-                    success = self._SetFirmwareEnvironmentVariable(name, "{%s}" % guid, var, var_len)
-            else:
-                attrs = int(attrs)
-                if self._SetFirmwareEnvironmentVariableEx is not None:
-                    logging.info(
-                        f"SetFirmwareEnvironmentVariableEx( name={name},"
-                        + f"GUID={guid}, length={var_len}, attributes={attrs} )"
-                    )
-                    success = self._SetFirmwareEnvironmentVariableEx(name, "{%s}" % guid, var, var_len, attrs)
 
             if 0 == success:
                 err = windll.kernel32.GetLastError()
