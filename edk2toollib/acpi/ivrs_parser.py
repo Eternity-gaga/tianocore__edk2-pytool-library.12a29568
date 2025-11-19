@@ -1256,7 +1256,7 @@ class IVRS_TABLE(object):
             if self.UIDFormat == 1:
                 byte_str += struct.pack("=Q", self.UID)
             elif self.UIDFormat == 2:
-                byte_str += struct.pack("=%ss" % self.UIDLength, self.UID)
+                byte_str += struct.pack(self.UIDLength % "=%ss", self.UID)
             return byte_str
 
         def ToXmlElementTree(self) -> ET.Element:
