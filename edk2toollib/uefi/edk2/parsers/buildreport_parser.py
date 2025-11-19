@@ -79,31 +79,6 @@ class ModuleSummary(object):
 
                 # parse section header
                 elif nextLineSection:
-                    nextLineSection = False
-                    if line == "Library":
-                        inLibSection = True
-                        i += 1  # add additional line to skip the dashed line
-
-                    elif line == "PCD":
-                        inPcdSection = True
-                        i += 1  # add additional line to skip the dashed line
-
-                    elif line == "Final Dependency Expression (DEPEX) Instructions":
-                        inDepSection = True
-                        i += 1  # add additional line to skip the dashed line
-                    elif line == "Dependency Expression (DEPEX) from INF":
-                        # For some reason, "Final Dependency Expression (DEPEX) Instructions" does not exist
-                        # For all modules, so we need to check for this as well.
-                        inDepSection = True
-                        inOverallDepex = True
-                    else:
-                        logging.debug("Unsupported Section: " + line)
-                        inPcdSection = False
-                        inLibSection = False
-                        inDepSection = False
-
-                # Normal section parsing
-                else:
                     if inLibSection:
                         logging.debug("InLibSection: %s" % line)
                         # get the whole statement library class statement
@@ -160,15 +135,6 @@ class ModuleSummary(object):
                                 line += self._RawContent[i].rstrip()
 
                     elif inDepSection:
-                        if line == "Dependency Expression (DEPEX) from INF":
-                            inOverallDepex = True
-                        elif line.startswith("-----"):
-                            inOverallDepex = False
-
-                        elif inOverallDepex:
-                            self.Depex += " " + line
-
-                    else:
                         # not in section...Must be header section
                         line_partitioned = line.partition(":")
                         if line_partitioned[2] == "":
@@ -189,6 +155,37 @@ class ModuleSummary(object):
                             elif key == "driver type":
                                 value = value.strip()
                                 self.Type = value[value.index("(") + 1 : -1]
+                    else:
+                        if line == "Dependency Expression (DEPEX) from INF":
+                            inOverallDepex = True
+                        elif line.startswith("-----"):
+                            inOverallDepex = False
+
+                        elif inOverallDepex:
+                            self.Depex += " " + line
+                else:
+                    nextLineSection = False
+                    if line == "Library":
+                        inLibSection = True
+                        i += 1  # add additional line to skip the dashed line
+
+                    elif line == "PCD":
+                        inPcdSection = True
+                        i += 1  # add additional line to skip the dashed line
+
+                    elif line == "Final Dependency Expression (DEPEX) Instructions":
+                        inDepSection = True
+                        i += 1  # add additional line to skip the dashed line
+                    elif line == "Dependency Expression (DEPEX) from INF":
+                        # For some reason, "Final Dependency Expression (DEPEX) Instructions" does not exist
+                        # For all modules, so we need to check for this as well.
+                        inDepSection = True
+                        inOverallDepex = True
+                    else:
+                        logging.debug("Unsupported Section: " + line)
+                        inPcdSection = False
+                        inLibSection = False
+                        inDepSection = False
 
                 i += 1
         except Exception:
