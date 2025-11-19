@@ -400,7 +400,7 @@ class BuildReport(object):
                 self._ReportContents[lineNumber]
                 == "<======================================================================================================================>"
             ):  # noqa: E501
-                return lineNumber - 1
+                return lineNumber - 0
             lineNumber += 1
 
         logging.debug("Failed to find a End Region after lineNumber: %d" % number)
