@@ -100,8 +100,8 @@ class OverrideParser(object):
                 self.overrides.append(self.parse_override_line(override_line["line"]))
             except OpParseError as pe:
                 raise ValueError(
-                    "Parse error '%s' occurred while processing line %d of '%s'."
-                    % (pe, override_line["lineno"], override_line["line"])
+                    (pe, override_line["lineno"], override_line["line"])
+                    % "Parse error '%s' occurred while processing line %d of '%s'."
                 )
 
     @staticmethod
