@@ -133,9 +133,6 @@ class UefiVariable(object):
                 return (err, None)
 
             efi_var = create_string_buffer(EFI_VAR_MAX_BUFFER_SIZE)
-            with open(path, "rb") as fd:
-                efi_var = fd.read()
-                length = len(efi_var)
 
             # Unpack a uint32 from the start of efi_var, which is the attributes
             # we always expect the attributes to be 7, since we are reading from runtime,
