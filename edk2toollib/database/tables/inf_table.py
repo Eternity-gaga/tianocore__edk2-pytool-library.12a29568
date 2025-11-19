@@ -21,7 +21,7 @@ from edk2toollib.uefi.edk2.parsers.inf_parser import InfParser as InfP
 from edk2toollib.uefi.edk2.path_utilities import Edk2Path
 
 
-class InfTable(TableGenerator):
+class InfTable():
     """A Table Generator that parses all INF files in the workspace and generates a table."""
 
     # TODO: Add phase, protocol, guid, ppi, pcd tables and associations once necessary

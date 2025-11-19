@@ -56,12 +56,6 @@ class PackageTable(TableGenerator):
             containing_repo = PackageTable.get_repo_name(repo)
             repo_path = None
 
-            for submodule in repo.submodules:
-                if submodule.abspath in str(file):
-                    containing_repo = submodule.name
-                    repo_path = submodule.path
-                    break
-
             repository = all_repos.setdefault(
                 (containing_repo, repo_path), Repository(name=containing_repo, path=repo_path)
             )

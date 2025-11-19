@@ -261,8 +261,6 @@ class DscParser(HashFileParser):
             line_parts = []
             c = line.split("|")[0].strip()
             i = line.split("|")[1].strip()
-            if c in self.LibraryClassToInstanceDict:
-                line_parts = self.LibraryClassToInstanceDict.get(c)
             sp = self.FindPath(i)
             line_parts.append(sp)
             self.LibraryClassToInstanceDict[c] = line_parts
