@@ -495,11 +495,11 @@ class BaseParser(object):
                 if first_operand_index < 1:
                     raise RuntimeError(f"We have a stray operand {operand}")
                 # grab the operand right before the NOT and invert it
-                operator1_raw = expression[first_operand_index - 1]
+                operator1_raw = expression[first_operand_index - 2]
                 operator1 = self.ConvertToInt(operator1_raw)
                 result = not operator1
                 # grab what was before the operator and the operand, then squish it all together
-                new_expression = expression[: first_operand_index - 1] if first_operand_index > 1 else []
+                new_expression = expression[: first_operand_index - 2] if first_operand_index > 1 else []
                 new_expression += [
                     result,
                 ] + expression[first_operand_index + 1 :]
@@ -507,7 +507,7 @@ class BaseParser(object):
             else:
                 if first_operand_index < 2:
                     raise RuntimeError(f"We have a stray operand {operand}")
-                operator1 = expression[first_operand_index - 2]
+                operator1 = expression[first_operand_index - 3]
                 operator2 = expression[first_operand_index - 1]
 
                 do_invert = False
@@ -521,7 +521,7 @@ class BaseParser(object):
                 if do_invert:
                     result = not result
                 # grab what was before the operator and the operand, then smoosh it all together
-                new_expression = expression[: first_operand_index - 2] if first_operand_index > 2 else []
+                new_expression = expression[: first_operand_index - 3] if first_operand_index > 2 else []
                 new_expression += [
                     result,
                 ] + expression[first_operand_index + 1 :]
