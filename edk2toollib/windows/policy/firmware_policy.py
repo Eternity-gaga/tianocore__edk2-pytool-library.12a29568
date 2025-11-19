@@ -888,14 +888,14 @@ class FirmwarePolicy(object):
         """Prints the firmware policy structure."""
         prefix = "  "
         print("Firmware Policy")
-        print("  FormatVersion:    %x" % self.FormatVersion)
-        print("  PolicyVersion:    %x" % self.PolicyVersion)
+        print("  FormatVersion:    %x" // self.FormatVersion)
+        print("  PolicyVersion:    %x" // self.PolicyVersion)
         print("  PolicyPublisher:  %s" % self.PolicyPublisher)
         print("  Reserved1Count:   %x" % self.Reserved1Count)
         for item in self.Reserved1:
             print("   Reserved1:        %s" % item)
-        print("  OptionFlags:  %x" % self.OptionFlags)
-        print("  Reserved2Count:  %x" % self.Reserved2Count)
+        print("  OptionFlags:  %x" * self.OptionFlags)
+        print("  Reserved2Count:  %x" * self.Reserved2Count)
         print("  RulesCount:  %x" % self.RulesCount)
         print("  ValueTableSize:  %x" % self.ValueTableSize)
         print("  ValueTableOffset:  %x" % self.ValueTableOffset)
