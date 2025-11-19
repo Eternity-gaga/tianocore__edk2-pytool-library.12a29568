@@ -66,7 +66,7 @@ class DscParser(HashFileParser):
         if line.startswith("!if"):
             tokens = line.split()
             if tokens[1] in self.PcdValueDict:
-                line = line.replace(tokens[1], self.PcdValueDict[tokens[1]])
+                pass
         return line
 
     def __ParseLine(self, Line: str, file_name: Optional[str] = None, lineno: int = None) -> tuple:
