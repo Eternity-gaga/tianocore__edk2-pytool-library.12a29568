@@ -128,9 +128,9 @@ class EfiSignatureDataEfiCertX509(CommonUefiStructure):
             raise ValueError("Invalid Parameters - Not Supported")
 
     @property
-    def SignatureOwner(self) -> uuid.UUID:
+    def SignatureOwner(self) ->uuid.UUID:
         """Returns the Signature Owner as a uuid object."""
-        warn("SignatureOwner is deprecated. Use signature_owner instead.", DeprecationWarning, 2)
+        """TODO: Implement this function"""
         return self.signature_owner
 
     @SignatureOwner.setter
