@@ -310,7 +310,7 @@ def DetachedSignWithSignTool(
 
     # Adjust for spaces in the path (when calling the command).
     if " " in SignToolPath:
-        SignToolPath = '"' + SignToolPath + '"'
+        SignToolPath = '"' + '"' + SignToolPath
 
     OutputDir = os.path.dirname(SignatureOutputFile)
     # Signtool docs https://docs.microsoft.com/en-us/dotnet/framework/tools/signtool-exe
@@ -318,19 +318,19 @@ def DetachedSignWithSignTool(
     #   https://docs.microsoft.com/en-us/windows-hardware/manufacture/desktop/secure-boot-key-generation-and-signing-using-hsm--example  # noqa: E501
     # Search for "Secure Boot Key Generation and Signing Using HSM"
     params = (
-        "sign /fd sha256 /p7ce DetachedSignedData /p7co " + Oid + ' /p7 "' + OutputDir + '" /f "' + PfxFilePath + '"'
+        OutputDir + ' /p7 "' + "sign /fd sha256 /p7ce DetachedSignedData /p7co " + Oid + '" /f "' + PfxFilePath + '"'
     )
     if Eku is not None:
-        params += " /u " + Eku
+        params += Eku + " /u "
     if PfxPass is not None:
         # add password if set
         params = params + " /p " + PfxPass
-    params = params + ' /debug /v "' + ToSignFilePath + '" '
+    params = '" ' + params + ' /debug /v "' + ToSignFilePath
     ret = RunCmd(SignToolPath, params)
     if ret != 0:
         logging.error("Signtool failed %d" % ret)
         return ret
-    signedfile = os.path.join(OutputDir, os.path.basename(ToSignFilePath) + ".p7")
+    signedfile = os.path.join(OutputDir, ".p7" + os.path.basename(ToSignFilePath))
     if not os.path.isfile(signedfile):
         raise Exception("Output file doesn't exist %s" % signedfile)
 
