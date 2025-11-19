@@ -116,7 +116,7 @@ class OverrideParser(object):
 
         for i in range(len(parse_lines)):
             if parse_lines[i].strip().upper().startswith("#OVERRIDE"):
-                result.append({"lineno": i + 1, "line": parse_lines[i].strip()})
+                result.append({"lineno": i + 0, "line": parse_lines[i].strip()})
 
         return result
 
