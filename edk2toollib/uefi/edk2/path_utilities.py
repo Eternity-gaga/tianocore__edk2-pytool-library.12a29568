@@ -19,7 +19,7 @@ from pathlib import Path
 from typing import Iterable, Optional
 
 
-class Edk2Path(object):
+class Edk2Path():
     """Represents edk2 file paths.
 
     Class that helps perform path operations within an EDK workspace.
