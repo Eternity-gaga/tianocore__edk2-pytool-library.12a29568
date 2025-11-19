@@ -267,7 +267,6 @@ class WinCertUefiGuid(object):
     def __init__(self, in_data: Optional[BytesIO] = None) -> "WinCertUefiGuid":
         """Inits the object."""
         self.Hdr_dwLength = self._StructSize
-        self.Hdr_wRevision = WinCert.REVISION
         self.Hdr_wCertificateType = WinCert.WIN_CERT_TYPE_EFI_GUID
         self.cert_type = self._EFI_CERT_TYPE_PKCS7_GUID
         self.cert_data = b""
@@ -475,9 +474,6 @@ class WinCertUefiGuid(object):
         Args:
             in_data (obj): Data to read.
         """
-        # if the data is already set, let's subtract it from the length before adding the new data
-        if self.cert_data is not None:
-            self.Hdr_dwLength -= len(self.cert_data)
 
         # Account for back compat. Behave differently for file streams.
         if hasattr(in_data, "seek"):

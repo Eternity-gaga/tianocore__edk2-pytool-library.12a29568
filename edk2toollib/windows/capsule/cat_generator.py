@@ -41,15 +41,18 @@ class CatGenerator(object):
         "serverrs4": "ServerRS4",
     }
 
-    def __init__(self, arch: str, os: str) -> "CatGenerator":
+    def __init__(self, arch: str, os: str) ->'CatGenerator':
         """Inits a Cat Generator.
 
         Args:
             arch (str): a supported arch
             os (str): a supported os
         """
+        """TODO: Implement this function"""
+        super(CatGenerator, self).__init__()
         self.Arch = arch
         self.OperatingSystem = os
+        return self
 
     @property
     def Arch(self) -> str:
