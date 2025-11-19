@@ -15,7 +15,7 @@ from typing import Optional
 import edk2toollib.uefi.edk2.path_utilities as pu
 
 
-class ModuleSummary(object):
+class ModuleSummary():
     """Object to represent a module within the Build Report.
 
     Attributes:
