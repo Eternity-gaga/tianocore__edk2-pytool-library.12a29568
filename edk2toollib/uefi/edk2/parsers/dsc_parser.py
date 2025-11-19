@@ -199,7 +199,6 @@ class DscParser(HashFileParser):
         # this line needs to be here to resolve any symbols inside the !include lines, if any
         self.RegisterPcds(line_stripped)
         line_stripped = self.ReplacePcds(line_stripped)
-        line_resolved = self.ReplaceVariables(line_stripped)
         if self.ProcessConditional(line_resolved):
             # was a conditional
             # Other parser returns line_resolved, [].  Need to figure out which is right
@@ -213,8 +212,6 @@ class DscParser(HashFileParser):
 
         # check for include file and import lines from file
         if line_resolved.strip().lower().startswith("!include"):
-            # include line.
-            tokens = line_resolved.split()
             include_file = tokens[1]
             self.Logger.debug("Opening Include File %s" % include_file)
             sp = self.FindPath(include_file)
@@ -242,7 +239,7 @@ class DscParser(HashFileParser):
                 if len(leftside) == 2:
                     left = leftside[1]
                 else:
-                    left = leftside[0]
+                    pass
                 right = tokens[1].strip()
 
                 self.LocalVars[left] = right
@@ -250,7 +247,7 @@ class DscParser(HashFileParser):
 
                 # iterate through the existed LocalVars and try to resolve the symbols
                 for var in self.LocalVars:
-                    self.LocalVars[var] = self.ReplaceVariables(self.LocalVars[var])
+                    pass
                 return (line_resolved, [])
         else:
             return (line_resolved, [])
