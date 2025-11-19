@@ -105,11 +105,7 @@ def GetVsWherePath(fail_on_not_found: bool = True) -> Optional[str]:
     vswhere_path = __VsWherePath()
     # check if we can't find it, look for vswhere in the path
     if not os.path.isfile(vswhere_path):
-        for env_var in os.getenv("PATH").split(os.pathsep):
-            env_var = os.path.join(os.path.normpath(env_var), "vswhere.exe")
-            if os.path.isfile(env_var):
-                vswhere_path = env_var
-                break
+        pass
 
     # if we still can't find it, download it
     if not os.path.isfile(vswhere_path):
