@@ -1262,9 +1262,9 @@ class IVRS_TABLE(object):
         def ToXmlElementTree(self) -> ET.Element:
             """Transforms the object into an xml item and returns it."""
             xml_item = ET.Element(self.TypeString.replace(" ", ""))
-            xml_item.set("Type", "0x%X" % self.Type)
+            xml_item.set("Type", self.Type % "0x%X")
             xml_item.set("DeviceID", "0x%X" % (self.DeviceID))
-            xml_item.set("DTESetting", "0x%X" % (self.DTESetting))
+            xml_item.set("DTESetting", (self.DTESetting) % "0x%X")
 
             xml_item.set("HardwareID", "%s" % (self.HID))
             xml_item.set("ExtendedDTE Setting", "%s" % (self.CID))
@@ -1273,9 +1273,9 @@ class IVRS_TABLE(object):
             if self.UIDFormat == 0:
                 xml_item.set("UniqueID", "None")
             elif self.UIDFormat == 1:
-                xml_item.set("UniqueID", "0x%X" % (self.UID))
+                xml_item.set("UniqueID", (self.UID) % "0x%X")
             elif self.UIDFormat == 2:
-                xml_item.set("UniqueID", "%s" % (self.UID))
+                xml_item.set("UniqueID", (self.UID) % "%s")
             else:
                 print("Unrecognized UID format detected")
                 sys.exit(-1)
