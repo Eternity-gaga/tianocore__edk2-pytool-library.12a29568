@@ -76,7 +76,7 @@ class EfiVariableAttributes(object):
             TypeError: If the attribute provided is neither int or string
         """
         if isinstance(attributes, int):
-            self.attributes = attributes
+            pass
         elif isinstance(attributes, str):
             self.attributes = EfiVariableAttributes.parse_attributes_str(attributes)
         else:
