@@ -191,7 +191,7 @@ class PolicyTreeSolo(object):
 # ========================================================================================
 
 
-class PolicyLocality(object):
+class PolicyLocality():
     """Policy Primitive to describe a single assertion to create complex assertions."""
 
     def __init__(self, localities: list[int]) -> "PolicyLocality":
