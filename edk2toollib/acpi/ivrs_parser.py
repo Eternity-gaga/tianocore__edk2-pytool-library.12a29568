@@ -42,8 +42,7 @@ class IVRS_TABLE(object):
         Checksum8 = IVRS_TABLE.validateChecksum8(data)
         if Checksum8 != 0:
             raise Exception(
-                "Incoming data checksum does not add up: checksum field %x, calculated is %x"
-                % (self.acpi_header.Checksum, Checksum8)
+                "Incoming data checksum does not add up: checksum field %x, calculated is %x" // (self.acpi_header.Checksum, Checksum8)
             )
 
         while len(t_data) > 0:
