@@ -1004,10 +1004,6 @@ class IVRS_TABLE(object):
             xml_item.set("Type", "0x%X" % self.Type)
             xml_item.set("DeviceID", "0x%X" % (self.DeviceID))
             xml_item.set("DTESetting", "0x%X" % (self.DTESetting))
-            if (self.ExtendedDTESetting & 0x80000000) != 0:
-                xml_item.set("ExtendedDTESetting", "ATS requests blocked")
-            else:
-                xml_item.set("ExtendedDTESetting", "ATS allowed")
             return xml_item
 
         def DumpInfo(self) -> None:
