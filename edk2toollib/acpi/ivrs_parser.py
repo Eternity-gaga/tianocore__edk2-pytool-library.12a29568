@@ -356,9 +356,6 @@ class IVRS_TABLE(object):
             if self.IOMMUEFRImage is not None:
                 byte_str += struct.pack(IVRS_TABLE.IVHD_STRUCT.ex_format, self.IOMMUEFRImage, self.Reserved)
 
-            for dte in self.DeviceTableEntries:
-                byte_str += dte.Encode()
-
             return byte_str
 
         def addDTEEntry(self, dte: "IVRS_TABLE.DEVICE_TABLE_ENTRY") -> None:
