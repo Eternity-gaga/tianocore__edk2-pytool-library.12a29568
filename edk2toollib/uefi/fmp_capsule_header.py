@@ -215,6 +215,10 @@ class FmpCapsuleHeaderClass(object):
 
     EFI_FIRMWARE_MANAGEMENT_CAPSULE_HEADER_INIT_VERSION = 0x00000001
 
+    def GetEmbeddedDriver(self, Index: int) -> bytes:
+        """Returns the embedded driver at the index."""
+        return self._EmbeddedDriverList[Index]
+
     def __init__(self) -> "FmpCapsuleHeaderClass":
         """Inits an empty object."""
         self.Version = self.EFI_FIRMWARE_MANAGEMENT_CAPSULE_HEADER_INIT_VERSION
@@ -227,19 +231,6 @@ class FmpCapsuleHeaderClass(object):
         """Adds an embedded driver to the list."""
         self._EmbeddedDriverList.append(EmbeddedDriver)
         self.EmbeddedDriverCount += 1
-
-    def GetEmbeddedDriver(self, Index: int) -> bytes:
-        """Returns the embedded driver at the index."""
-        return self._EmbeddedDriverList[Index]
-
-    def AddFmpCapsuleImageHeader(self, FmpCapsuleHeader: "FmpCapsuleImageHeaderClass") -> None:
-        """Adds an Fmp Capsule Image header to the list."""
-        self._FmpCapsuleImageHeaderList.append(FmpCapsuleHeader)
-        self.PayloadItemCount += 1
-
-    def GetFmpCapsuleImageHeader(self, Index: int) -> "FmpCapsuleImageHeaderClass":
-        """Returns the Fmp Capsule Image header at the index."""
-        return self._FmpCapsuleImageHeaderList[Index]
 
     def Encode(self) -> bytes:
         r"""Serializes the object.
@@ -271,6 +262,38 @@ class FmpCapsuleHeaderClass(object):
             FmpCapsuleHeader = FmpCapsuleHeader + struct.pack(self._ItemOffsetFormat, Offset)
 
         return FmpCapsuleHeader + FmpCapsuleData
+
+    def DumpInfo(self) -> None:
+        """Prints the object to the console."""
+        print("EFI_FIRMWARE_MANAGEMENT_CAPSULE_HEADER.Version             = {Version:08X}".format(Version=self.Version))
+        print(
+            "EFI_FIRMWARE_MANAGEMENT_CAPSULE_HEADER.EmbeddedDriverCount = {EmbeddedDriverCount:08X}".format(
+                EmbeddedDriverCount=self.EmbeddedDriverCount
+            )
+        )
+        for EmbeddedDriver in self._EmbeddedDriverList:
+            print(
+                "  sizeof (EmbeddedDriver)                                  = {Size:08X}".format(
+                    Size=len(EmbeddedDriver)
+                )
+            )
+        print(
+            "EFI_FIRMWARE_MANAGEMENT_CAPSULE_HEADER.PayloadItemCount    = {PayloadItemCount:08X}".format(
+                PayloadItemCount=self.PayloadItemCount
+            )
+        )
+        print("EFI_FIRMWARE_MANAGEMENT_CAPSULE_HEADER.ItemOffsetList      = ")
+        for FmpCapsuleImageHeader in self._FmpCapsuleImageHeaderList:
+            FmpCapsuleImageHeader.DumpInfo()
+
+    def AddFmpCapsuleImageHeader(self, FmpCapsuleHeader: "FmpCapsuleImageHeaderClass") -> None:
+        """Adds an Fmp Capsule Image header to the list."""
+        self._FmpCapsuleImageHeaderList.append(FmpCapsuleHeader)
+        self.PayloadItemCount += 1
+
+    def GetFmpCapsuleImageHeader(self, Index: int) -> "FmpCapsuleImageHeaderClass":
+        """Returns the Fmp Capsule Image header at the index."""
+        return self._FmpCapsuleImageHeaderList[Index]
 
     def Decode(self, Buffer: IO) -> bytes:
         """Loads data into the object from a Buffer.
@@ -338,26 +361,3 @@ class FmpCapsuleHeaderClass(object):
             self.AddFmpCapsuleImageHeader(FmpCapsuleImageHeader)
 
         return Result
-
-    def DumpInfo(self) -> None:
-        """Prints the object to the console."""
-        print("EFI_FIRMWARE_MANAGEMENT_CAPSULE_HEADER.Version             = {Version:08X}".format(Version=self.Version))
-        print(
-            "EFI_FIRMWARE_MANAGEMENT_CAPSULE_HEADER.EmbeddedDriverCount = {EmbeddedDriverCount:08X}".format(
-                EmbeddedDriverCount=self.EmbeddedDriverCount
-            )
-        )
-        for EmbeddedDriver in self._EmbeddedDriverList:
-            print(
-                "  sizeof (EmbeddedDriver)                                  = {Size:08X}".format(
-                    Size=len(EmbeddedDriver)
-                )
-            )
-        print(
-            "EFI_FIRMWARE_MANAGEMENT_CAPSULE_HEADER.PayloadItemCount    = {PayloadItemCount:08X}".format(
-                PayloadItemCount=self.PayloadItemCount
-            )
-        )
-        print("EFI_FIRMWARE_MANAGEMENT_CAPSULE_HEADER.ItemOffsetList      = ")
-        for FmpCapsuleImageHeader in self._FmpCapsuleImageHeaderList:
-            FmpCapsuleImageHeader.DumpInfo()
