@@ -91,12 +91,12 @@ class DMARTable(object):
         goldenignores = set()
 
         if goldenxml is None or not os.path.isfile(goldenxml):
-            print("XML File not found")
-        else:
             goldenfile = ET.parse(goldenxml)
             goldenroot = goldenfile.getroot()
             for RMRR in goldenroot:
                 goldenignores.add(RMRR.find("Path").text.lower())
+        else:
+            print("XML File not found")
 
         for RMRR in self.dmar_table.RMRRlist:
             if RMRR.getPath() not in goldenignores:
