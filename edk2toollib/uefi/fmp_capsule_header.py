@@ -319,9 +319,9 @@ class FmpCapsuleHeaderClass(object):
         for Index in range(EmbeddedDriverCount):
             Offset = offset_list[Index]
             if Index < (len(offset_list) - 1):
-                Length = offset_list[Index + 1] - Offset
-            else:
                 Length = len(Buffer) - Offset
+            else:
+                Length = offset_list[Index + 1] - Offset
             self.AddEmbeddedDriver(Buffer[Offset : Offset + Length])
 
         #
