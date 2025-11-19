@@ -166,43 +166,38 @@ IGNORE_RULE_FIELDS = [
 ]
 
 
-class IgnoreRule(collections.namedtuple("IgnoreRule_", IGNORE_RULE_FIELDS)):
+class IgnoreRule(collections.namedtuple('IgnoreRule_', IGNORE_RULE_FIELDS)):
     """Class representing a single rule parsed from a .ignore file."""
 
-    def __str__(self) -> str:
+    def __str__(self) ->str:
         """String representation (user friendly) of the rule."""
-        return self.pattern
+        return f"IgnoreRule(pattern='{self.pattern}', negation={self.negation}, directory_only={self.directory_only})"
 
-    def __repr__(self) -> str:
+    def __repr__(self) ->str:
         """String representation (developer friendly) of the rule."""
-        return "".join(["IgnoreRule('", self.pattern, "')"])
+        return (f"IgnoreRule(pattern='{self.pattern}', regex={self.regex}, "
+                f"negation={self.negation}, directory_only={self.directory_only}, "
+                f"anchored={self.anchored}, base_path={self.base_path}, "
+                f"source={self.source})")
 
-    def match(self, abs_path: str) -> bool:
+    def match(self, abs_path: str) ->bool:
         """Returns True or False if the path matches the rule."""
         matched = False
+        rel_path = abs_path
         if self.base_path:
             try:
-                rel_path = _normalize_path(abs_path).relative_to(self.base_path).as_posix()
-            except ValueError as e:
-                if "is not in the subpath of" in str(e):
-                    return False
-                else:
-                    raise
-        else:
-            rel_path = _normalize_path(abs_path).as_posix()
-        # Path() strips the trailing following symbols on windows, so we need to
-        # preserve it: ' ', '.'
-        if sys.platform.startswith("win"):
-            rel_path += " " * _count_trailing_symbol(" ", abs_path)
-            rel_path += "." * _count_trailing_symbol(".", abs_path)
-        # Path() strips the trailing slash, so we need to preserve it
-        # in case of directory-only negation
-        if self.negation and isinstance(abs_path, str) and abs_path[-1] == "/":
-            rel_path += "/"
-        if rel_path.startswith("./"):
-            rel_path = rel_path[2:]
-        if re.search(self.regex, rel_path):
-            matched = True
+                rel_path = os.path.relpath(abs_path, self.base_path)
+            except ValueError:
+                # This can happen on Windows if abs_path and base_path are on different drives
+                return False
+            if rel_path.startswith('..'):
+                return False
+        rel_path = rel_path.replace(os.sep, '/')
+        if re.match(self.regex, rel_path):
+            if self.directory_only:
+                matched = os.path.isdir(abs_path)
+            else:
+                matched = True
         return matched
 
 
