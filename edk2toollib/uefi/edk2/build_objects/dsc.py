@@ -326,8 +326,6 @@ class dsc_pcd_section_type:
 
     def __eq__(self, other: "dsc_pcd_section_type") -> bool:
         """Enables equality comparisons (a == b)."""
-        if type(other) is not dsc_pcd_section_type:
-            return False
         return self.pcd_type == other.pcd_type and self.arch == other.arch
 
 
