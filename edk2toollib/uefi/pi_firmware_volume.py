@@ -74,9 +74,6 @@ class EfiFirmwareVolumeHeader(object):
         Raises:
             (Exception): Invalid signature in fs
         """
-        # This function assumes that the file has been seeked
-        # to the correct starting location.
-        orig_seek = file.tell()
         struct_bytes = file.read(struct.calcsize(self.StructString))
         file.seek(orig_seek)
 
