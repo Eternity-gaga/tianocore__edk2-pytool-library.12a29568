@@ -649,6 +649,36 @@ class FirmwarePolicy(object):
 
     FW_POLICY_VALUE_STATE_STRINGS = {FW_POLICY_VALUE_STATE_TBD: "To Be Defined Placeholder"}
 
+    def Print(self) -> None:
+        """Prints the firmware policy structure."""
+        prefix = "  "
+        print("Firmware Policy")
+        print("  FormatVersion:    %x" % self.FormatVersion)
+        print("  PolicyVersion:    %x" % self.PolicyVersion)
+        print("  PolicyPublisher:  %s" % self.PolicyPublisher)
+        print("  Reserved1Count:   %x" % self.Reserved1Count)
+        for item in self.Reserved1:
+            print("   Reserved1:        %s" % item)
+        print("  OptionFlags:  %x" % self.OptionFlags)
+        print("  Reserved2Count:  %x" % self.Reserved2Count)
+        print("  RulesCount:  %x" % self.RulesCount)
+        print("  ValueTableSize:  %x" % self.ValueTableSize)
+        print("  ValueTableOffset:  %x" % self.ValueTableOffset)
+        for rule in self.Reserved2:
+            rule.Print(prefix=prefix)
+        for rule in self.Rules:
+            rule.Print(prefix=prefix)
+            if (
+                rule.RootKey == self.FW_POLICY_ROOT_KEY
+                and rule.SubKeyName.String == self.FW_POLICY_SUB_KEY_NAME
+                and rule.ValueName.String == self.FW_POLICY_VALUE_NAME
+            ):
+                print(prefix + "  Device Policy:")
+                self.PrintDevicePolicy(devicePolicy=rule.Value.value, prefix=prefix)
+        print("  Valuetable")
+        print(self.ValueTable)
+        return
+
     def __init__(self, fs: BinaryIO = None) -> "FirmwarePolicy":
         """Initializes a Firmware Policy object.
 
@@ -673,6 +703,16 @@ class FirmwarePolicy(object):
             self.parseValueTableViaBytes = True
         else:
             self.FromFileStream(fs)
+
+    def SerializeToStream(self, stream: BinaryIO) -> None:
+        """Serializes the Firmware Policy to a stream.
+
+        Args:
+            stream (BinaryIO): stream to write to
+        """
+        ba = bytearray()
+        self.Serialize(output=ba)
+        stream.write(ba)
 
     def AddRule(self, regRule: Rule) -> bool:
         """Adds a rule to the Firmware Policy object representation.
@@ -706,38 +746,6 @@ class FirmwarePolicy(object):
         Value = PolicyValue(valueType=policyVT, value=policy)
         rule = Rule(RootKey=self.FW_POLICY_ROOT_KEY, SubKeyName=SubKeyName, ValueName=ValueName, Value=Value)
         self.AddRule(rule)
-
-    def SetDeviceTarget(self, target: dict) -> None:
-        """Sets the device target dictionary.
-
-        Args:
-            target (dict): ValueName/Value pairs
-        """
-        for k, v in target.items():
-            ValueName = PolicyString(String=k)
-            if k == "Nonce":
-                policyVT = PolicyValueType(Type=PolicyValueType.POLICY_VALUE_TYPE_QWORD)
-                Value = PolicyValue(valueType=policyVT, value=v)
-            else:
-                policyVT = PolicyValueType(Type=PolicyValueType.POLICY_VALUE_TYPE_STRING)
-                Value = PolicyValue(valueType=policyVT, value=PolicyString(String=v))
-            rule = Rule(
-                RootKey=self.FW_POLICY_ROOT_KEY,
-                SubKeyName=PolicyString(String=self.FW_POLICY_SUB_KEY_NAME_TARGET),
-                ValueName=ValueName,
-                Value=Value,
-            )
-            self.AddRule(rule)
-
-    def SerializeToStream(self, stream: BinaryIO) -> None:
-        """Serializes the Firmware Policy to a stream.
-
-        Args:
-            stream (BinaryIO): stream to write to
-        """
-        ba = bytearray()
-        self.Serialize(output=ba)
-        stream.write(ba)
 
     def Serialize(self, output: bytearray) -> None:
         """Serializes the Firmware Policy to a bytearray.
@@ -884,32 +892,24 @@ class FirmwarePolicy(object):
             if (devicePolicy & bit) != 0:
                 print(prefix + self.FW_POLICY_VALUE_ACTION_STRINGS[bit])
 
-    def Print(self) -> None:
-        """Prints the firmware policy structure."""
-        prefix = "  "
-        print("Firmware Policy")
-        print("  FormatVersion:    %x" % self.FormatVersion)
-        print("  PolicyVersion:    %x" % self.PolicyVersion)
-        print("  PolicyPublisher:  %s" % self.PolicyPublisher)
-        print("  Reserved1Count:   %x" % self.Reserved1Count)
-        for item in self.Reserved1:
-            print("   Reserved1:        %s" % item)
-        print("  OptionFlags:  %x" % self.OptionFlags)
-        print("  Reserved2Count:  %x" % self.Reserved2Count)
-        print("  RulesCount:  %x" % self.RulesCount)
-        print("  ValueTableSize:  %x" % self.ValueTableSize)
-        print("  ValueTableOffset:  %x" % self.ValueTableOffset)
-        for rule in self.Reserved2:
-            rule.Print(prefix=prefix)
-        for rule in self.Rules:
-            rule.Print(prefix=prefix)
-            if (
-                rule.RootKey == self.FW_POLICY_ROOT_KEY
-                and rule.SubKeyName.String == self.FW_POLICY_SUB_KEY_NAME
-                and rule.ValueName.String == self.FW_POLICY_VALUE_NAME
-            ):
-                print(prefix + "  Device Policy:")
-                self.PrintDevicePolicy(devicePolicy=rule.Value.value, prefix=prefix)
-        print("  Valuetable")
-        print(self.ValueTable)
-        return
+    def SetDeviceTarget(self, target: dict) -> None:
+        """Sets the device target dictionary.
+
+        Args:
+            target (dict): ValueName/Value pairs
+        """
+        for k, v in target.items():
+            ValueName = PolicyString(String=k)
+            if k == "Nonce":
+                policyVT = PolicyValueType(Type=PolicyValueType.POLICY_VALUE_TYPE_QWORD)
+                Value = PolicyValue(valueType=policyVT, value=v)
+            else:
+                policyVT = PolicyValueType(Type=PolicyValueType.POLICY_VALUE_TYPE_STRING)
+                Value = PolicyValue(valueType=policyVT, value=PolicyString(String=v))
+            rule = Rule(
+                RootKey=self.FW_POLICY_ROOT_KEY,
+                SubKeyName=PolicyString(String=self.FW_POLICY_SUB_KEY_NAME_TARGET),
+                ValueName=ValueName,
+                Value=Value,
+            )
+            self.AddRule(rule)
