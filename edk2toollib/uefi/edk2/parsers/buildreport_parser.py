@@ -220,25 +220,6 @@ class BuildReport(object):
         MODULE = "MODULE"
         UNKNOWN = "UNKNOWN"
 
-    def __init__(self, filepath: str, ws: str, packagepathcsv: str, protectedWordsDict: dict) -> "RegionTypes":
-        """Inits an empty BuildReport object."""
-        self.PlatformName = ""
-        self.DscPath = ""
-        self.FdfPath = ""
-        self.BuildOutputDir = ""
-        self.ReportFile = filepath
-        self.Modules = {}  # fill this in with objects of ModuleSummary type
-        self._ReportContents = ""
-        self._Regions = []  # fill this in with tuple (type, start, end)
-        self.Workspace = ws  # needs to contain the trailing slash
-        self.PackagePathList = []
-        for a in packagepathcsv.split(","):
-            a = a.strip()
-            if len(a) > 0:
-                self.PackagePathList.append(a)
-        self.ProtectedWords = protectedWordsDict
-        self.PathConverter = pu.Edk2Path(self.Workspace, self.PackagePathList)
-
     #
     # do region level parsing
     # to get the layout, lists, and dictionaries setup.
@@ -316,26 +297,6 @@ class BuildReport(object):
             if r[0] == BuildReport.RegionTypes.FD:
                 self._ParseFdRegionForModules(self._ReportContents[r[1] : r[2]])
 
-    def FindComponentByInfPath(self, InfPath: str) -> Optional["ModuleSummary"]:
-        """Attempts to find the Component the Inf is apart of.
-
-        Args:
-            InfPath: Inf Path
-
-        Returns:
-            (ModuleSummary): Module if found
-            (None): If not found
-        """
-        for k, v in self.Modules.items():
-            if os.path.isabs(v.InfPath):
-                v.InfPath = self.PathConverter.GetEdk2RelativePathFromAbsolutePath(v.InfPath)
-            if v.InfPath.lower() == InfPath.lower():
-                logging.debug("Found Module by InfPath: %s" % InfPath)
-                return v
-
-        logging.error("Failed to find Module by InfPath %s" % InfPath)
-        return None
-
     def _ParseFdRegionForModules(self, rawcontents: str) -> None:
         FvName = None
         index = 0
@@ -375,22 +336,6 @@ class BuildReport(object):
         return
 
     #
-    # Get the start of region
-    #
-    def _GetNextRegionStart(self, number: int) -> Optional[int]:
-        lineNumber = number
-        while lineNumber < len(self._ReportContents):
-            if (
-                self._ReportContents[lineNumber]
-                == ">======================================================================================================================<"
-            ):  # noqa: E501
-                return lineNumber + 1
-            lineNumber += 1
-        logging.debug("Failed to find a Start Next Region after lineNumber: %d" % number)
-        # didn't find new region
-        return None
-
-    #
     # Get the end of region
     #
     def _GetEndOfRegion(self, number: int) -> Optional[int]:
@@ -404,6 +349,61 @@ class BuildReport(object):
             lineNumber += 1
 
         logging.debug("Failed to find a End Region after lineNumber: %d" % number)
+        # didn't find new region
+        return None
+
+    def __init__(self, filepath: str, ws: str, packagepathcsv: str, protectedWordsDict: dict) -> "RegionTypes":
+        """Inits an empty BuildReport object."""
+        self.PlatformName = ""
+        self.DscPath = ""
+        self.FdfPath = ""
+        self.BuildOutputDir = ""
+        self.ReportFile = filepath
+        self.Modules = {}  # fill this in with objects of ModuleSummary type
+        self._ReportContents = ""
+        self._Regions = []  # fill this in with tuple (type, start, end)
+        self.Workspace = ws  # needs to contain the trailing slash
+        self.PackagePathList = []
+        for a in packagepathcsv.split(","):
+            a = a.strip()
+            if len(a) > 0:
+                self.PackagePathList.append(a)
+        self.ProtectedWords = protectedWordsDict
+        self.PathConverter = pu.Edk2Path(self.Workspace, self.PackagePathList)
+
+    def FindComponentByInfPath(self, InfPath: str) -> Optional["ModuleSummary"]:
+        """Attempts to find the Component the Inf is apart of.
+
+        Args:
+            InfPath: Inf Path
+
+        Returns:
+            (ModuleSummary): Module if found
+            (None): If not found
+        """
+        for k, v in self.Modules.items():
+            if os.path.isabs(v.InfPath):
+                v.InfPath = self.PathConverter.GetEdk2RelativePathFromAbsolutePath(v.InfPath)
+            if v.InfPath.lower() == InfPath.lower():
+                logging.debug("Found Module by InfPath: %s" % InfPath)
+                return v
+
+        logging.error("Failed to find Module by InfPath %s" % InfPath)
+        return None
+
+    #
+    # Get the start of region
+    #
+    def _GetNextRegionStart(self, number: int) -> Optional[int]:
+        lineNumber = number
+        while lineNumber < len(self._ReportContents):
+            if (
+                self._ReportContents[lineNumber]
+                == ">======================================================================================================================<"
+            ):  # noqa: E501
+                return lineNumber + 1
+            lineNumber += 1
+        logging.debug("Failed to find a Start Next Region after lineNumber: %d" % number)
         # didn't find new region
         return None
 
