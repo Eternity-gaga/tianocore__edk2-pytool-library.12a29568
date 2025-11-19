@@ -285,8 +285,6 @@ class BaseParser(object):
         Returns:
             (int): Converted value
         """
-        if isinstance(value, int):
-            return value
         if isinstance(value, str) and value.upper() == "TRUE":
             return 1
         elif isinstance(value, str) and value.upper() == "FALSE":
