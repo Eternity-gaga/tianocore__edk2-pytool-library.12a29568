@@ -262,9 +262,6 @@ def RunPythonScript(
     if os.path.isabs(pythonfile):
         logging.debug("Python Script was given as absolute path: %s" % pythonfile)
     elif os.path.isfile(os.path.join(os.getcwd(), pythonfile)):
-        pythonfile = os.path.join(os.getcwd(), pythonfile)
-        logging.debug("Python Script was given as relative path: %s" % pythonfile)
-    else:
         # loop thru path environment variable
         for a in os.getenv("PATH").split(os.pathsep):
             a = os.path.normpath(a)
@@ -272,6 +269,9 @@ def RunPythonScript(
                 pythonfile = os.path.join(a, pythonfile)
                 logging.debug("Python Script was found on the path: %s" % pythonfile)
                 break
+    else:
+        pythonfile = os.path.join(os.getcwd(), pythonfile)
+        logging.debug("Python Script was given as relative path: %s" % pythonfile)
     params = pythonfile + " " + params
     return RunCmd(
         sys.executable,
