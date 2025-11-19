@@ -37,19 +37,6 @@ def main():
         file_path = file_path.replace(".py", ".md")
 
         filename = f"api{os.sep}{file_path}"
-        with mkdocs_gen_files.open(filename, "w") as f:
-            ff = file_path.replace(os.sep, ".").replace(".md", "")
-            ff = f"edk2toollib.{ff}"
-            print(f"::: {ff}", file=f)
-            print("    handler: python", file=f)
-            print("    options:", file=f)
-            print("        show_bases: False", file=f)
-            print("        show_root_heading: True", file=f)
-            print("        show_root_full_path: False", file=f)
-            print("        show_signature_annotations: True", file=f)
-            print("        separate_signature: True", file=f)
-            print("        members_order: 'source'", file=f)
-            print("        show_source: False", file=f)
 
         # Point the "Edit on Github" button in the docs to point at the source code
         edit_path = os.path.join("..", "edk2toollib", edit_path)
