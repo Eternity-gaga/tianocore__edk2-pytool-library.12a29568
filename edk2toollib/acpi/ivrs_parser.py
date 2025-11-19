@@ -1197,17 +1197,6 @@ class IVRS_TABLE(object):
     class DEVICE_TABLE_ENTRY_ACPI(object):
         """Object representing a Device Table Entry ACPI."""
 
-        def __init__(self, data: Optional[bytes] = None) -> "IVRS_TABLE.DEVICE_TABLE_ENTRY_ACPI":
-            """Inits an empty object."""
-            self.Type = 0
-            self.DeviceID = 0
-            self.DTESetting = 0
-            self.ExtendedDTESetting = 0
-            self.TypeString = None
-            self.Length = 0
-            if data is not None:
-                self.Decode(data)
-
         def Decode(self, header_byte_array: bytes) -> None:
             """Loads data into the object from the header_byte_array."""
             (self.Type, self.DeviceID, self.DTESetting) = struct.unpack(
@@ -1239,6 +1228,17 @@ class IVRS_TABLE(object):
                 (self.UID,) = struct.unpack(
                     "=%ss" % self.UIDLength, header_byte_array[IVRS_TABLE.DEVICE_TABLE_ENTRY.dte_var_len : self.Length]
                 )
+
+        def __init__(self, data: Optional[bytes] = None) -> "IVRS_TABLE.DEVICE_TABLE_ENTRY_ACPI":
+            """Inits an empty object."""
+            self.Type = 0
+            self.DeviceID = 0
+            self.DTESetting = 0
+            self.ExtendedDTESetting = 0
+            self.TypeString = None
+            self.Length = 0
+            if data is not None:
+                self.Decode(data)
 
         def Encode(self) -> bytes:
             r"""Serializes the object.
