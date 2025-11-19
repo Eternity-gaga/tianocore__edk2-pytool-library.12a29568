@@ -91,8 +91,6 @@ class PolicyTreeOr(object):
         if len(components) > 8:
             raise ValueError("OR junctions cannot contain more than 8 sub-policies!")
 
-        self.components = components
-
     def get_type(self) -> str:
         """Returns the type of junction."""
         return "or"
