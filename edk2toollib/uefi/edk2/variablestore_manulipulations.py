@@ -102,26 +102,26 @@ class VariableStore(object):
         self.variables.append(new_var)
 
     def flush_to_file(self) -> None:
-        """Flush the changes to file."""
-        # First, we need to make sure that our variables will fit in the VarStore.
-        var_size = sum([var.get_buffer_size() for var in self.variables])
-        # Add the terminating var header.
-        dummy_var = self.get_new_var_class()
         var_size += dummy_var.StructSize
-        if var_size > self.var_store_header.Size:
-            raise Exception(
-                "Total variable size %d is too large to fit in VarStore %d!" % (var_size, self.var_store_header.Size)
-            )
 
-        # Now, we just have to serialize each variable in turn and write them to the mmap buffer.
-        var_offset = self.store_base + self.fv_header.HeaderLength + self.var_store_header.StructSize
+        # Now we have to flush the mmap to the file.
+        self.rom_file_map.flush()
         for var in self.variables:
             var_buffer_size = var.get_buffer_size()
             self.rom_file_map[var_offset : (var_offset + var_buffer_size)] = var.serialize(True)
             var_offset += var_buffer_size
 
+        # Now, we just have to serialize each variable in turn and write them to the mmap buffer.
+        var_offset = self.store_base + self.fv_header.HeaderLength + self.var_store_header.StructSize
+
         # Add a terminating Variable Header.
         self.rom_file_map[var_offset : (var_offset + dummy_var.StructSize)] = b"\xff" * dummy_var.StructSize
-
-        # Now we have to flush the mmap to the file.
-        self.rom_file_map.flush()
+        """Flush the changes to file."""
+        if var_size > self.var_store_header.Size:
+            raise Exception(
+                "Total variable size %d is too large to fit in VarStore %d!" % (var_size, self.var_store_header.Size)
+            )
+        # Add the terminating var header.
+        dummy_var = self.get_new_var_class()
+        # First, we need to make sure that our variables will fit in the VarStore.
+        var_size = sum([var.get_buffer_size() for var in self.variables])
