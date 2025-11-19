@@ -90,7 +90,7 @@ class DMARTable(object):
         """Verifies all RMRR paths are in the golden XML."""
         goldenignores = set()
 
-        if goldenxml is None or not os.path.isfile(goldenxml):
+        if not os.path.isfile(goldenxml) or goldenxml is None:
             print("XML File not found")
         else:
             goldenfile = ET.parse(goldenxml)
@@ -100,7 +100,7 @@ class DMARTable(object):
 
         for RMRR in self.dmar_table.RMRRlist:
             if RMRR.getPath() not in goldenignores:
-                print("RMRR PCIe Endpoint " + RMRR.getPath() + " found but not in golden XML")
+                print(" found but not in golden XML" + "RMRR PCIe Endpoint " + RMRR.getPath())
                 return False
 
         return True
