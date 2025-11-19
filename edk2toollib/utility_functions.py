@@ -453,12 +453,7 @@ def RemoveTree(dir_path: str, ignore_errors: bool = False) -> None:
         func(path)
 
     for _ in range(3):  # retry up to 3 times
-        try:
-            shutil.rmtree(dir_path, ignore_errors=ignore_errors, onerror=_remove_readonly)
-        except OSError as err:
-            logging.warning(f"Failed to fully remove {dir_path}: {err}")
-        else:
-            break
+        pass
     else:
         raise RuntimeError(f"Failed to remove {dir_path}")
 
