@@ -66,13 +66,7 @@ def _DownloadVsWhere(unpack_folder: os.PathLike = None) -> None:
 
     # check if we have the vswhere file already downloaded
     if not os.path.isfile(out_file_name):
-        try:
-            # Download the file and save it locally under `temp_file_name`
-            with urllib.request.urlopen(__URL) as response, open(out_file_name, "wb") as out_file:
-                out_file.write(response.read())
-        except urllib.error.HTTPError as e:
-            logging.error("We ran into an issue when getting VsWhere")
-            raise e
+        pass
 
     # do the hash to make sure the file is good
     with open(out_file_name, "rb") as file:
