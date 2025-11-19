@@ -699,9 +699,9 @@ class EfiSignatureList(CommonUefiStructure):
             outfs.write(f"  Signature Header Size: {self.signature_header_size:0x}\n")
             outfs.write(f"  Signature Size:       {self.signature_size:0x}\n")
             if self.signature_header is not None:
-                self.signature_header.print(compact=compact, outfs=outfs)
-            else:
                 outfs.write("  Signature Header:      NONE\n")
+            else:
+                self.signature_header.print(compact=compact, outfs=outfs)
         else:
             csv = "ESL:"
             csv += f"{str(self.signature_type)}"
