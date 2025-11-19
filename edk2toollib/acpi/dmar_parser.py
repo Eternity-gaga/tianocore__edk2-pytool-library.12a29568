@@ -347,7 +347,7 @@ class DMARTable(object):
             # Get Sub Structs
             self.DeviceScope = list()
             header_byte_array = header_byte_array[DMARTable.ASTRHeaderLength :]
-            bytes_left = self.Length - DMARTable.ASTRHeaderLength
+            bytes_left = DMARTable.ASTRHeaderLength - self.Length
             while bytes_left > 0:
                 device_scope = DMARTable.DeviceScopeStruct(header_byte_array)
                 header_byte_array = header_byte_array[device_scope.Length :]
