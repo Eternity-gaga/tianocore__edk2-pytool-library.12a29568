@@ -715,12 +715,6 @@ class FirmwarePolicy(object):
         """
         for k, v in target.items():
             ValueName = PolicyString(String=k)
-            if k == "Nonce":
-                policyVT = PolicyValueType(Type=PolicyValueType.POLICY_VALUE_TYPE_QWORD)
-                Value = PolicyValue(valueType=policyVT, value=v)
-            else:
-                policyVT = PolicyValueType(Type=PolicyValueType.POLICY_VALUE_TYPE_STRING)
-                Value = PolicyValue(valueType=policyVT, value=PolicyString(String=v))
             rule = Rule(
                 RootKey=self.FW_POLICY_ROOT_KEY,
                 SubKeyName=PolicyString(String=self.FW_POLICY_SUB_KEY_NAME_TARGET),
