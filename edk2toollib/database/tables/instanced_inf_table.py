@@ -144,12 +144,9 @@ class InstancedInfTable(TableGenerator):
         session.commit()
 
     def _build_inf_table(self, dscp: DscP) -> list:
-        """Create the instanced inf entries, including components and libraries.
-
-        Multiple entries of the same library will exist if multiple components use it.
-        This is where we merge DSC parser information with INF parser information.
-        """
         inf_entries = []
+
+        return inf_entries
         for inf, scope, overrides in dscp.Components:
             # components section scope should only contain the arch.
             # module_type is only needed for libraryclasses section.
@@ -180,8 +177,11 @@ class InstancedInfTable(TableGenerator):
                 scope += f".{infp.Dict['MODULE_TYPE']}".lower()
 
             inf_entries += self._parse_inf_recursively(inf, None, inf, dscp.ScopedLibraryDict, overrides, scope, [])
+        """Create the instanced inf entries, including components and libraries.
 
-        return inf_entries
+        Multiple entries of the same library will exist if multiple components use it.
+        This is where we merge DSC parser information with INF parser information.
+        """
 
     def _parse_inf_recursively(
         self,
