@@ -1195,8 +1195,6 @@ class EfiTime(CommonUefiStructure):
         Raises:
             (ValueError): Invalid filestream
         """
-        if fs is None:
-            raise ValueError("Invalid File Output Stream")
 
         fs.write(self.encode())
 
