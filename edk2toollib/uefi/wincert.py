@@ -166,19 +166,6 @@ class WinCertPkcs1(object):
 
         self.cert_data = memoryview(fs.read(self.Hdr_dwLength - WinCertPkcs1.STATIC_STRUCT_SIZE))
 
-    def PopulateFromFileStream(self, fs: BytesIO) -> None:
-        """Populates the struct from a filestream.
-
-        Args:
-            fs: an open file
-
-        Raises:
-            (ValueError): Invalid stream
-            (ValueError): Invalid stream size
-        """
-        warn("PopulateFromFileStream is deprecated, use decode instead", DeprecationWarning, 2)
-        return self.decode(fs)
-
     def print(self, out_fs: Optional[BytesIO] = sys.stdout) -> None:
         """Prints the struct to the console."""
         out_fs.write("\n-------------------- WinCertPKCS115 ---------------------\n")
