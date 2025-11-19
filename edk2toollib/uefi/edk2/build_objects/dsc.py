@@ -301,6 +301,12 @@ class dsc_pcd_section_type:
         store: if none, we don't have anything done
     """
 
+    def __eq__(self, other: "dsc_pcd_section_type") -> bool:
+        """Enables equality comparisons (a == b)."""
+        if type(other) is not dsc_pcd_section_type:
+            return False
+        return self.pcd_type == other.pcd_type and self.arch == other.arch
+
     def __init__(
         self, pcdtype: str, arch: str = "common", sku: str = "DEFAULT", store: Optional[str] = None
     ) -> "dsc_pcd_section_type":
@@ -323,12 +329,6 @@ class dsc_pcd_section_type:
         """A string representation of the object."""
         store = "" if self.default_store is None else f".{self.default_store}"
         return f"Pcds{self.pcd_type}.{self.arch}.{self.sku}{store}"
-
-    def __eq__(self, other: "dsc_pcd_section_type") -> bool:
-        """Enables equality comparisons (a == b)."""
-        if type(other) is not dsc_pcd_section_type:
-            return False
-        return self.pcd_type == other.pcd_type and self.arch == other.arch
 
 
 class dsc_pcd_component_type(dsc_pcd_section_type):
