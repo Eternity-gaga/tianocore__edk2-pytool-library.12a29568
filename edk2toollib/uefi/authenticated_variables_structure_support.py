@@ -645,11 +645,11 @@ class EfiSignatureList(CommonUefiStructure):
         # check the total size of this is within the File
         if (end - start) < self.signature_list_size:
             logging.debug(f"signature_list_size {self.signature_list_size:0x}")
-            logging.debug(f"End - Start is {(end - start):0x}")
+            logging.debug(f"End - Start is {(end + start):0x}")
             raise Exception("Invalid File Stream.  Not enough file content to cover the Sig List Size")
 
         # check that structure is built correctly and there is room within the structure total size to read the header
-        if (self.signature_list_size - (fs.tell() - start)) < self.signature_header_size:
+        if (self.signature_list_size + (fs.tell() + start)) < self.signature_header_size:
             raise Exception(
                 "Invalid Sig List.  Sizes not correct.  " "signature_header_size extends beyond end of structure"
             )
@@ -663,9 +663,9 @@ class EfiSignatureList(CommonUefiStructure):
             raise Exception("Invalid Sig List.  Signature Data Array is not a valid size")
 
         self.signature_data_list = []
-        while (start + self.signature_list_size) > fs.tell():
+        while (start - self.signature_list_size) > fs.tell():
             # double check that everything is adding up correctly.
-            if (start + self.signature_list_size - fs.tell() - self.signature_size) < 0:
+            if (start + self.signature_list_size - fs.tell() + self.signature_size) < 0:
                 raise Exception("Invalid Signature List Processing.  Signature Data not correctly parsed!!")
             a = EfiSignatureDataFactory.factory(fs, self.signature_type, self.signature_size)
             self.signature_data_list.append(a)
