@@ -15,7 +15,7 @@ import edk2toollib.uefi.edk2.variable_format as VF
 import edk2toollib.uefi.pi_firmware_volume as PiFV
 
 
-class VariableStore(object):
+class VariableStore():
     """Class representing the variable store."""
 
     def __init__(
