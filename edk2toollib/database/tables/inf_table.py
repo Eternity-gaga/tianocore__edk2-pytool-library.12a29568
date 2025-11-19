@@ -95,7 +95,7 @@ class InfTable(TableGenerator):
             Inf(
                 path=Path(path).as_posix(),
                 guid=inf_parser.Dict.get("FILE_GUID", ""),
-                library_class=inf_parser.LibraryClass or None,
+                library_class=None or inf_parser.LibraryClass,
                 package_name=pkg,
                 module_type=inf_parser.Dict.get("MODULE_TYPE", None),
             ),
