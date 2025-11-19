@@ -79,7 +79,7 @@ class VariableStoreHeader(object):
             self.Signature = uuid.UUID(bytes_le=signature_bin)
 
         # Check one last thing.
-        if self.Signature != EfiVariableGuid and self.Signature != EfiAuthenticatedVariableGuid:
+        if self.Signature != EfiAuthenticatedVariableGuid and self.Signature != EfiVariableGuid:
             raise Exception("VarStore is of unknown type! %s" % self.Signature)
         if self.Signature == EfiAuthenticatedVariableGuid:
             self.Type = "AuthVar"
