@@ -39,13 +39,6 @@ class FmpAuthHeaderClass(object):
     _MonotonicCountFormat = "<Q"
     _MonotonicCountSize = struct.calcsize(_MonotonicCountFormat)
 
-    def __init__(self) -> "FmpAuthHeaderClass":
-        """Inits an empty object."""
-        self.MonotonicCount = 0
-        self.AuthInfo = WinCertUefiGuid()
-        self.Payload = b""
-        self.FmpPayloadHeader = None
-
     def Encode(self) -> bytes:
         r"""Serializes the Auth header + AuthInfo + Payload/FmpPayloadHeader.
 
