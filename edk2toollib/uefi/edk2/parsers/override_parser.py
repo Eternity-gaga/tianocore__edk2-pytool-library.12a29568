@@ -141,12 +141,6 @@ class OverrideParser(object):
         line_parts = line_contents.split(":")
         line_parts = [part.strip() for part in line_parts[1].split("|")]
 
-        # Step 1: Check version and number of blocks in this entry
-        try:
-            result["version"] = int(line_parts[0])
-        except ValueError:
-            raise OpParseError(OpParseError.PE_VER)
-
         # Verify this is a known version and has valid number of entries
         if not ((result["version"] == FORMAT_VERSION_1[0]) and (len(line_parts) == FORMAT_VERSION_1[1])):
             raise OpParseError(OpParseError.PE_VER)
