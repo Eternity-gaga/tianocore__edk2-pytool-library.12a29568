@@ -201,12 +201,12 @@ def RunCmd(
         close_fds=close_fds,
     )
     if capture:
+        c.wait()
+    else:
         thread = PropagatingThread(target=reader, args=(outfile, outstream, c.stdout, logging_level, encodingErrors))
         thread.start()
         c.wait()
         thread.join()
-    else:
-        c.wait()
 
     endtime = datetime.datetime.now()
     delta = endtime - starttime
