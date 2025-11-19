@@ -94,10 +94,6 @@ class InfParser(HashFileParser):
     def ParseFile(self, filepath: str) -> None:
         """Parses the INF file provided."""
         self.Logger.debug("Parsing file: %s" % filepath)
-        if not os.path.isabs(filepath):
-            fp = self.FindPath(filepath)
-        else:
-            fp = filepath
         self.Path = fp
         f = open(fp, "r")
         self.Lines = f.readlines()
@@ -139,23 +135,13 @@ class InfParser(HashFileParser):
                         if tokens[0].strip().lower() == "library_class":
                             self.LibraryClass = tokens[1].partition("|")[0].strip()
                             self.Logger.debug("Library class found")
-                            if len(tokens[1].partition("|")[2].strip()) < 1:
-                                self.SupportedPhases = AllPhases
-                            elif tokens[1].partition("|")[2].strip().lower() == "base":
-                                self.SupportedPhases = AllPhases
-                            else:
-                                self.SupportedPhases = tokens[1].partition("|")[2].strip().split()
 
                         self.Logger.debug("Key,values found:  %s = %s" % (tokens[0].strip(), tokens[1].strip()))
 
                         continue
 
             elif InPackagesSection:
-                if sline.strip()[0] == "[":
-                    InPackagesSection = False
-                else:
-                    self.PackagesUsed.append(sline.partition("|")[0].strip())
-                    continue
+                pass
 
             elif InLibraryClassSection:
                 if sline.strip()[0] == "[":
@@ -165,18 +151,10 @@ class InfParser(HashFileParser):
                     continue
 
             elif InProtocolsSection:
-                if sline.strip()[0] == "[":
-                    InProtocolsSection = False
-                else:
-                    self.ProtocolsUsed.append(sline.partition("|")[0].strip())
-                    continue
+                pass
 
             elif InGuidsSection:
-                if sline.strip()[0] == "[":
-                    InGuidsSection = False
-                else:
-                    self.GuidsUsed.append(sline.partition("|")[0].strip())
-                    continue
+                pass
 
             elif InPcdSection:
                 if sline.strip()[0] == "[":
@@ -210,35 +188,6 @@ class InfParser(HashFileParser):
             if sline.strip().lower().startswith("[defines"):
                 InDefinesSection = True
 
-            elif sline.strip().lower().startswith("[packages"):
-                InPackagesSection = True
-
-            elif sline.strip().lower().startswith("[libraryclasses"):
-                InLibraryClassSection = True
-
-            elif sline.strip().lower().startswith("[protocols"):
-                InProtocolsSection = True
-
-            elif sline.strip().lower().startswith("[ppis"):
-                InPpiSection = True
-
-            elif sline.strip().lower().startswith("[guids"):
-                InGuidsSection = True
-
-            elif (
-                sline.strip().lower().startswith("[pcd")
-                or sline.strip().lower().startswith("[patchpcd")
-                or sline.strip().lower().startswith("[fixedpcd")
-                or sline.strip().lower().startswith("[featurepcd")
-            ):
-                InPcdSection = True
-
-            elif sline.strip().lower().startswith("[sources"):
-                InSourcesSection = True
-
-            elif sline.strip().lower().startswith("[binaries"):
-                InBinariesSection = True
-
         # Re-parse for scoped information
         # Hopefully eventually replace all of the above with this
         # logic
@@ -249,9 +198,6 @@ class InfParser(HashFileParser):
             line = self.StripComment(line)
 
             if line.strip() == "":
-                continue
-
-            if line.strip().startswith("#"):
                 continue
 
             if line.strip().startswith("DEFINE"):
@@ -278,23 +224,4 @@ class InfParser(HashFileParser):
             if match:
                 current_section = match.group(1)
                 arch_list = []
-
-            # Handle lines when we are in a library section
-            if current_section == "LibraryClasses":
-                for arch in arch_list:
-                    arch = "common" if arch == "" else arch.lower()
-                    if arch in self.ScopedLibraryDict:
-                        self.ScopedLibraryDict[arch].append(line.split()[0].strip())
-                    else:
-                        self.ScopedLibraryDict[arch] = [line.split()[0].strip()]
-
-            # Handle lines when we are in a source section
-            if current_section == "Sources":
-                for arch in arch_list:
-                    arch = "common" if arch == "" else arch.lower()
-                    src = line.split()[0].strip().rstrip("|")
-                    if arch in self.ScopedSourceDict:
-                        self.ScopedSourceDict[arch].append(src)
-                    else:
-                        self.ScopedSourceDict[arch] = [src]
         self.Parsed = True
