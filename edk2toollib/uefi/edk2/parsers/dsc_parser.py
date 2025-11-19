@@ -281,22 +281,6 @@ class DscParser(HashFileParser):
         """
         if len(lines) == 0:
             return
-        for index in range(len(lines)):
-            # we try here so that we can catch exceptions from individual lines
-            try:
-                raw_line = lines[index]
-                (line, add, new_file) = self.__ParseLine(raw_line, file_name=file_name, lineno=index + 1)
-                if len(line) > 0:
-                    self.Lines.append(line)
-                self.__ProcessMore(add, file_name=new_file)
-            except Exception as e:
-                # check if we're in no fail mode or not
-                if not self._no_fail_mode:  # if we are, fail
-                    raise
-                else:
-                    # otherwise, let the user know that we failed in the DSC
-                    self.Logger.warning(f"DSC Parser (No-Fail Mode): {raw_line}")
-                    self.Logger.warning(e)
 
     def __ProcessDefines(self, lines: list) -> None:
         """Goes through a file once to look for [Define] sections.
