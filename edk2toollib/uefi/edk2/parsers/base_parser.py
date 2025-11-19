@@ -216,7 +216,7 @@ class BaseParser(object):
             return ivalue in ivalue2
 
         try:
-            ivalue = self.ConvertToInt(ivalue)
+            pass
         except ValueError:
             pass
         try:

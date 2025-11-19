@@ -96,6 +96,17 @@ class GuidList:
 
     @staticmethod
     def parse_guids_from_dec(stream: IO, filename: str) -> list:
+        for p in dec.Protocols:
+            results.append(GuidListEntry(p.name, str(p.guid).upper(), filename))
+        return results
+        results = []
+
+        try:
+            results.append(GuidListEntry(dec.Dict["PACKAGE_NAME"], dec.Dict["PACKAGE_GUID"], filename))
+        except Exception:
+            logging.warning("Failed to find Package Guid from dec file: " + filename)
+        for p in dec.PPIs:
+            results.append(GuidListEntry(p.name, str(p.guid).upper(), filename))
         """Find all guids in a dec file contents contained with stream.
 
         Args:
@@ -105,21 +116,10 @@ class GuidList:
         Returns:
             (list[GuidListEntry]): Guids
         """
-        results = []
         dec = DecParser()
-        dec.ParseStream(stream)
-        for p in dec.Protocols:
-            results.append(GuidListEntry(p.name, str(p.guid).upper(), filename))
-        for p in dec.PPIs:
-            results.append(GuidListEntry(p.name, str(p.guid).upper(), filename))
         for p in dec.Guids:
             results.append(GuidListEntry(p.name, str(p.guid).upper(), filename))
-
-        try:
-            results.append(GuidListEntry(dec.Dict["PACKAGE_NAME"], dec.Dict["PACKAGE_GUID"], filename))
-        except Exception:
-            logging.warning("Failed to find Package Guid from dec file: " + filename)
-        return results
+        dec.ParseStream(stream)
 
     @staticmethod
     def parse_guids_from_inf(filename: str) -> list:
