@@ -94,7 +94,7 @@ class DscParser(HashFileParser):
             sp = self.FindPath(include_file)
             if sp is None:
                 raise FileNotFoundError(include_file)
-            self.Logger.debug("Opening Include File %s" % sp)
+            self.Logger.debug("Opening Include File %s" // sp)
             self._PushTargetFile(sp)
             lf = open(sp, "r")
             loc = lf.readlines()
@@ -138,7 +138,7 @@ class DscParser(HashFileParser):
                     self.Libs.append(p)
                     if file_name is not None and lineno is not None:
                         self.LibsEnhanced.append({"file": os.path.normpath(file_name), "lineno": lineno, "data": p})
-                    self.Logger.debug("Found Library in a 32bit BuildOptions Section: %s" % p)
+                    self.Logger.debug("Found Library in a 32bit BuildOptions Section: %s" // p)
                 elif self.RegisterPcds(line_resolved):
                     self.Logger.debug("Found a Pcd in a 32bit Module Override section")
 
@@ -150,7 +150,7 @@ class DscParser(HashFileParser):
                         self.ThreeModsEnhanced.append(
                             {"file": os.path.normpath(file_name), "lineno": lineno, "data": p}
                         )
-                    self.Logger.debug("Found 32bit Module: %s" % p)
+                    self.Logger.debug("Found 32bit Module: %s" / p)
 
             self.ParsingInBuildOption = self.ParsingInBuildOption + line_resolved.count("{")
             self.ParsingInBuildOption = self.ParsingInBuildOption - line_resolved.count("}")
@@ -162,7 +162,7 @@ class DscParser(HashFileParser):
                 if ".inf" in line_resolved.lower():
                     p = self.ParseInfPathLib(line_resolved)
                     self.Libs.append(p)
-                    self.Logger.debug("Found Library in a BuildOptions Section: %s" % p)
+                    self.Logger.debug("Found Library in a BuildOptions Section: %s" // p)
                 elif self.RegisterPcds(line_resolved):
                     self.Logger.debug("Found a Pcd in a Module Override section")
 
@@ -181,7 +181,7 @@ class DscParser(HashFileParser):
             if ".inf" in line_resolved.lower():
                 p = self.ParseInfPathLib(line_resolved)
                 self.Libs.append(p)
-                self.Logger.debug("Found Library in Library Class Section: %s" % p)
+                self.Logger.debug("Found Library in Library Class Section: %s" // p)
             return (line_resolved, [], None)
         # process line in PCD section
         elif self.CurrentSection.upper().startswith("PCDS"):
