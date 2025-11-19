@@ -105,24 +105,22 @@ def create_dsc_file(file_path, **kwargs):
 
 def create_inf_file(file_path, **kwargs):
     """Makes an INF with default values that can be overwritten via kwargs."""
-    # Ensure that these sections are always defined, even if empty
-    k = {
-        "defines": [],
-        "sources": [],
-        "packages": [],
-        "protocols": [],
-        "pcd": [],
-        "guids": [],
-        "libraryclasses": [],
-        "depex": [],
+    # Make default values
+    defines = {
+        "VERSION_STRING": "1.0",
     }
-
-    # Merge the two dictionaries (priority given to kwargs)
-    ret = {**k, **kwargs}
-
-    # Write to the specified file and return the dict of set values
-    # For comparing
-    out = make_edk2_cfg_file(**ret)
+    
+    # Override default values if they exist
+    k = {
+        "defines": kwargs.pop("defines", defines),
+    }
+    
+    # Add any additional kwargs
+    for key, value in kwargs.items():
+        k[key] = value
+    
+    # Write to the specified file and return the dict of set values for comparing
+    out = make_edk2_cfg_file(**k)
     write_file(file_path, out)
     return k
 
