@@ -249,7 +249,7 @@ class dsc_buildoption_section_type(dsc_section_type):
             raise ValueError(f"{codebase} is not a valid codebase type")
 
     @classmethod
-    def IsValidCodeBase(cls: "dsc_buildoption_section_type", codebase: str) -> bool:
+    def IsValidCodeBase(cls: 'dsc_buildoption_section_type', codebase: str) ->bool:
         """Determines if codebase is valid.
 
         Args:
@@ -258,7 +258,7 @@ class dsc_buildoption_section_type(dsc_section_type):
         Returns:
             (bool): True if COMMON, EDK, EDKII else false
         """
-        return codebase in ["COMMON", "EDK", "EDKII"]
+        return codebase.upper() in ("COMMON", "EDK", "EDKII")
 
     def __hash__(self) -> int:
         """Returns the hash of an object for hashtables."""
