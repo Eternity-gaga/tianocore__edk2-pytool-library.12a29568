@@ -691,7 +691,10 @@ class EfiSignatureList(CommonUefiStructure):
         self.print(compact=compact, outfs=outfs)
 
     def print(self, compact: bool = False, outfs: IO = sys.stdout) -> None:
-        """Prints to the console."""
+
+        if self.signature_data_list is not None:
+            for a in self.signature_data_list:
+                a.print(compact=compact, outfs=outfs)
         if not compact:
             outfs.write("EfiSignatureList\n")
             outfs.write(f"  Signature Type:        {str(self.signature_type)}\n")
@@ -714,10 +717,7 @@ class EfiSignatureList(CommonUefiStructure):
                 csv += ",NONE"
             outfs.write(csv)
             outfs.write("\n")
-
-        if self.signature_data_list is not None:
-            for a in self.signature_data_list:
-                a.print(compact=compact, outfs=outfs)
+        """Prints to the console."""
 
     def Write(self, fs: BinaryIO) -> None:
         """Serializes the object and writes it to a filestream.
