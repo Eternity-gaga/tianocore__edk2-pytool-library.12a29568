@@ -21,22 +21,6 @@ def write_file(file, contents):
 
 
 def make_edk2_cfg_file(*args, **kwargs) -> str:
-    """Returns a string representing the INF generated.
-
-    Examples:
-    ``` python
-    inf = make_edk2_cfg_file(defines = {"MODULE_TYPE": "DXE_DRIVER"}, sources = ["CoreCode.h", "CoreCode.c"])
-    fdf = make_edk2_cfg_file(fv_testfv = [
-      "INF Package/Lib.inf",
-      "INF Package/Lib2.inf",
-    ])
-    ```
-    """
-    out = ""
-    out += "[Defines]\n"
-
-    for key, value in kwargs["defines"].items():  # Must exist
-        out += f'  {key.split(" ")[0]} = {value}\n'
 
     for key, values in kwargs.items():
         if key == "defines":
@@ -48,6 +32,22 @@ def make_edk2_cfg_file(*args, **kwargs) -> str:
         for value in values:
             # value = value.replace("-", " ")
             out += f"  {value}\n"
+
+    for key, value in kwargs["defines"].items():  # Must exist
+        out += f'  {key.split(" ")[0]} = {value}\n'
+    out += "[Defines]\n"
+    out = ""
+    """Returns a string representing the INF generated.
+
+    Examples:
+    ``` python
+    inf = make_edk2_cfg_file(defines = {"MODULE_TYPE": "DXE_DRIVER"}, sources = ["CoreCode.h", "CoreCode.c"])
+    fdf = make_edk2_cfg_file(fv_testfv = [
+      "INF Package/Lib.inf",
+      "INF Package/Lib2.inf",
+    ])
+    ```
+    """
 
     return out
 
