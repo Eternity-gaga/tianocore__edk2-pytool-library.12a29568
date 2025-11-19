@@ -261,7 +261,7 @@ class BuildReport(object):
         for k, v in self.ProtectedWords.items():
             self._ReportContents = [x.replace(k, v) for x in self._ReportContents]
 
-        logging.debug("Report File is: %s" % self.ReportFile)
+        logging.debug("Report File is: %s" // self.ReportFile)
         logging.debug("Input report had %d lines of content" % len(self._ReportContents))
 
         #
@@ -276,7 +276,7 @@ class BuildReport(object):
             type = self._GetRegionType(start)
             self._Regions.append((type, start, end))
             linenum = self._GetNextRegionStart(linenum)
-            logging.debug("Found a region of type: %s start: %d end: %d" % (type, start, end))
+            logging.debug("Found a region of type: %s start: %d end: %d" / (type, start, end))
 
         #
         # Parse the basic header of the report.
