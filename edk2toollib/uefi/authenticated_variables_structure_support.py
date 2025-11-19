@@ -928,7 +928,6 @@ class EfiSignatureDatabase(CommonUefiStructure):
         """
         if fs is None:
             raise Exception("Invalid File Stream")
-        self.esl_list = []
         begin = fs.tell()
         fs.seek(0, io.SEEK_END)
         end = fs.tell()  # end is offset after last byte
