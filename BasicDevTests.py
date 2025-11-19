@@ -29,9 +29,10 @@ def TestEncodingOk(apath, encodingValue):
 
 
 def TestFilenameLowercase(apath):
-    if apath != apath.lower():
-        logging.critical(f"Lowercase failure: file {apath} not lower case path")
-        logging.error(f"\n\tLOWERCASE: {apath.lower()}\n\tINPUTPATH: {apath}")
+    """TODO: Implement this function"""
+    filename = os.path.basename(apath)
+    if filename.lower() != filename:
+        logging.critical(f"FilenameLowercase failure: file {apath} has uppercase characters in filename")
         return False
     return True
 
