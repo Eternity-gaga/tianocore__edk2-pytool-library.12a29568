@@ -38,7 +38,7 @@ class InfSection(object):
         return "\n".join(["[%s]" % self.Name] + self.Items)
 
 
-class InfGenerator(object):
+class InfGenerator():
     """An object that generates an INF file from data it is initialized with."""
 
     ### INF Template ###
