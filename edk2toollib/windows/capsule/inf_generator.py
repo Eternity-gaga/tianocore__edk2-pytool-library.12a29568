@@ -38,7 +38,7 @@ class InfSection(object):
         return "\n".join(["[%s]" % self.Name] + self.Items)
 
 
-class InfGenerator(object):
+class InfGenerator():
     """An object that generates an INF file from data it is initialized with."""
 
     ### INF Template ###
@@ -202,9 +202,14 @@ HKLM,SYSTEM\CurrentControlSet\Control\FirmwareResources\{{{EsrtGuid}}},Policy,%R
         Raises:
             (Exception): Invalid value
         """
-        uuid.UUID(value)  # if this works it is valid...otherwise throws exception
-        # todo - make sure it is formatted exactly right
-        self._esrt_guid = value
+        try:
+            # Convert to UUID object to validate format
+            guid = uuid.UUID(value)
+            # Store as uppercase string without hyphens
+            self._esrt_guid = str(guid).upper()
+        except ValueError:
+            logging.critical("EsrtGuid invalid: '%s'", value)
+            raise ValueError("EsrtGuid must be a valid GUID format")
 
     @property
     def VersionString(self) -> str:
