@@ -58,59 +58,18 @@ class WinCertPkcs1(object):
     STATIC_STRUCT_SIZE = 4 + 2 + 2 + 16
     EFI_HASH_SHA256 = uuid.UUID("{51AA59DE-FDF2-4EA3-BC63-875FB7842EE9}")  # EFI_HASH_SHA256 guid defined by UEFI spec
 
-    def __init__(self, filestream: Optional[BytesIO] = None) -> "WinCertPkcs1":
-        """Inits the object."""
-        if filestream is None:
-            self.Hdr_dwLength = WinCertPkcs1.STATIC_STRUCT_SIZE
-            self.Hdr_wRevision = WinCert.REVISION
-            self.Hdr_wCertificateType = WinCert.WIN_CERT_TYPE_EFI_PKCS115
-            self.hash_algorithm = None
-            self.cert_data = None
-        else:
-            self.decode(filestream)
-
-    @property
-    def HashAlgorithm(self) -> uuid.UUID:
-        """Returns the HashAlgorithm."""
-        warn("HashAlgorithm is deprecated. Use hash_algorithm instead.", DeprecationWarning, 2)
-        return self.hash_algorithm
-
-    @HashAlgorithm.setter
-    def HashAlgorithm(self, value: uuid.UUID) -> None:
-        """Sets the HashAlgorithm."""
-        warn("HashAlgorithm is deprecated. Use hash_algorithm instead.", DeprecationWarning, 2)
-        self.hash_algorithm = value
-
-    @property
-    def CertData(self) -> bytes:
-        """Returns the CertData."""
-        warn("CertData is deprecated. Use cert_data instead.", DeprecationWarning, 2)
-        return self.cert_data
-
-    @CertData.setter
-    def CertData(self, value: bytes) -> None:
-        """Sets the CertData."""
-        warn("CertData is deprecated. Use cert_data instead.", DeprecationWarning, 2)
-        self.cert_data = value
-
-    def add_cert_data(self, fs: BytesIO) -> None:
-        """Adds the Cert Data to the struct.
+    def PopulateFromFileStream(self, fs: BytesIO) -> None:
+        """Populates the struct from a filestream.
 
         Args:
-            fs (io.BytesIO): filestream representing bytes
+            fs: an open file
 
         Raises:
-            (ValueError): Invalid Cert Data
-            (ValueError): Missing Hash Algorithm
+            (ValueError): Invalid stream
+            (ValueError): Invalid stream size
         """
-        if self.cert_data is not None:
-            raise ValueError("Certificate data already set")
-
-        if self.hash_algorithm is None:
-            raise ValueError("You must set the Hash Algorithm first")
-
-        self.cert_data = memoryview(fs.read())
-        self.Hdr_dwLength = self.Hdr_dwLength + len(self.cert_data)
+        warn("PopulateFromFileStream is deprecated, use decode instead", DeprecationWarning, 2)
+        return self.decode(fs)
 
     def AddCertData(self, fs: BytesIO) -> None:
         """Adds the Cert Data to the struct.
@@ -121,14 +80,6 @@ class WinCertPkcs1(object):
         """
         warn("AddCertData is deprecated, use add_cert_data instead", DeprecationWarning, 2)
         self.add_cert_data(fs)
-
-    def set_hash_algorithm(self, hash_algorithm: uuid.UUID) -> None:
-        """Sets the hash algorithm for the wincert.
-
-        Args:
-            hash_algorithm (uuid.UUID): The Guid representing the hash algorithm for the Cert.
-        """
-        self.hash_algorithm = hash_algorithm
 
     def decode(self, fs: BytesIO) -> None:
         """Populates the struct from a filestream.
@@ -166,18 +117,24 @@ class WinCertPkcs1(object):
 
         self.cert_data = memoryview(fs.read(self.Hdr_dwLength - WinCertPkcs1.STATIC_STRUCT_SIZE))
 
-    def PopulateFromFileStream(self, fs: BytesIO) -> None:
-        """Populates the struct from a filestream.
+    @property
+    def CertData(self) -> bytes:
+        """Returns the CertData."""
+        warn("CertData is deprecated. Use cert_data instead.", DeprecationWarning, 2)
+        return self.cert_data
+
+    def set_hash_algorithm(self, hash_algorithm: uuid.UUID) -> None:
+        """Sets the hash algorithm for the wincert.
 
         Args:
-            fs: an open file
-
-        Raises:
-            (ValueError): Invalid stream
-            (ValueError): Invalid stream size
+            hash_algorithm (uuid.UUID): The Guid representing the hash algorithm for the Cert.
         """
-        warn("PopulateFromFileStream is deprecated, use decode instead", DeprecationWarning, 2)
-        return self.decode(fs)
+        self.hash_algorithm = hash_algorithm
+
+    def Print(self, out_fs: Optional[BytesIO] = sys.stdout) -> None:
+        """Prints the struct to the console."""
+        warn("Print is deprecated, use print instead", DeprecationWarning, 2)
+        self.print(out_fs)
 
     def print(self, out_fs: Optional[BytesIO] = sys.stdout) -> None:
         """Prints the struct to the console."""
@@ -190,10 +147,22 @@ class WinCertPkcs1(object):
         cdl = self.cert_data.tolist()
         hexdump(cdl, out_fs=out_fs)
 
-    def Print(self, out_fs: Optional[BytesIO] = sys.stdout) -> None:
-        """Prints the struct to the console."""
-        warn("Print is deprecated, use print instead", DeprecationWarning, 2)
-        self.print(out_fs)
+    def __init__(self, filestream: Optional[BytesIO] = None) -> "WinCertPkcs1":
+        """Inits the object."""
+        if filestream is None:
+            self.Hdr_dwLength = WinCertPkcs1.STATIC_STRUCT_SIZE
+            self.Hdr_wRevision = WinCert.REVISION
+            self.Hdr_wCertificateType = WinCert.WIN_CERT_TYPE_EFI_PKCS115
+            self.hash_algorithm = None
+            self.cert_data = None
+        else:
+            self.decode(filestream)
+
+    @property
+    def HashAlgorithm(self) -> uuid.UUID:
+        """Returns the HashAlgorithm."""
+        warn("HashAlgorithm is deprecated. Use hash_algorithm instead.", DeprecationWarning, 2)
+        return self.hash_algorithm
 
     def encode(self) -> bytes:
         r"""Serializes the object.
@@ -210,6 +179,12 @@ class WinCertPkcs1(object):
 
         return output
 
+    @HashAlgorithm.setter
+    def HashAlgorithm(self, value: uuid.UUID) -> None:
+        """Sets the HashAlgorithm."""
+        warn("HashAlgorithm is deprecated. Use hash_algorithm instead.", DeprecationWarning, 2)
+        self.hash_algorithm = value
+
     def write(self, fs: BytesIO) -> None:
         r"""Writes an serialized object to a filestream.
 
@@ -219,6 +194,25 @@ class WinCertPkcs1(object):
         """
         fs.write(self.encode())
 
+    def add_cert_data(self, fs: BytesIO) -> None:
+        """Adds the Cert Data to the struct.
+
+        Args:
+            fs (io.BytesIO): filestream representing bytes
+
+        Raises:
+            (ValueError): Invalid Cert Data
+            (ValueError): Missing Hash Algorithm
+        """
+        if self.cert_data is not None:
+            raise ValueError("Certificate data already set")
+
+        if self.hash_algorithm is None:
+            raise ValueError("You must set the Hash Algorithm first")
+
+        self.cert_data = memoryview(fs.read())
+        self.Hdr_dwLength = self.Hdr_dwLength + len(self.cert_data)
+
     def Write(self, fs: BytesIO) -> None:
         r"""Serializes the object.
 
@@ -227,6 +221,12 @@ class WinCertPkcs1(object):
         """
         warn("Write is deprecated, use encode instead", DeprecationWarning, 2)
         self.write(fs)
+
+    @CertData.setter
+    def CertData(self, value: bytes) -> None:
+        """Sets the CertData."""
+        warn("CertData is deprecated. Use cert_data instead.", DeprecationWarning, 2)
+        self.cert_data = value
 
 
 class WinCertUefiGuid(object):
