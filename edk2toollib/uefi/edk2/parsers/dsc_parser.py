@@ -336,10 +336,6 @@ class DscParser(HashFileParser):
         for line in self.Lines:
             current_scopes = self._get_current_scope(current_scopes, line.lower(), self.SECTION_LIBRARY.lower())
 
-            # The current section is not SECTION_LIBRARY, so we have no valid scopes. continue to next line.
-            if not current_scopes:
-                continue
-
             # This line is starting a new section with a new scope. Start reading the new line
             if self.SECTION_REGEX.match(line):
                 continue
