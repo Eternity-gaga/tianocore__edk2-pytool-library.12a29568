@@ -375,6 +375,4 @@ class Edk2Path(object):
                         modules.extend(current_dir_inf_files)
                         break
 
-                current_dir = current_dir.parent
-
         return modules
