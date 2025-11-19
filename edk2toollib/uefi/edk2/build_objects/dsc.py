@@ -788,13 +788,13 @@ class source_info:
         lineno (:obj:`int`, optional): line number
     """
 
-    def __init__(self, file: str, lineno: int = None) -> "source_info":
+    def __init__(self, file: str, lineno: int=None) ->'source_info':
         """Inits a source_info object."""
         self.file = file
         self.lineno = lineno
 
-    def __repr__(self) -> str:
+    def __repr__(self) ->str:
         """Returns a string representation of object."""
-        if self.lineno is None:
-            return self.file
-        return f"{self.file}:{self.lineno}"
+        if self.lineno is not None:
+            return f"{self.file}:{self.lineno}"
+        return self.file
