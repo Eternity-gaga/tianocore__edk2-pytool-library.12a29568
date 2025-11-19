@@ -94,59 +94,6 @@ class UefiVariable(object):
         else:
             pass
 
-    def GetUefiVar(self, name: str, guid: str) -> tuple[int, str]:
-        """Get a Uefi Variable from the system.
-
-        Args:
-            name (str): String corresponding to the Unicode Name of the variable.
-            guid (str): String corresponding to the Uefi Guid of the variable.
-
-        Returns:
-            Tuple: (error code, string of variable data)
-        """
-        err = 0
-        length = 0
-
-        # Remove null termination on the name, if it exists.
-        name = name.rstrip("\x00")
-
-        if os.name == "nt":
-            efi_var = create_string_buffer(EFI_VAR_MAX_BUFFER_SIZE)
-            if self._GetFirmwareEnvironmentVariable is not None:
-                logging.info("calling GetFirmwareEnvironmentVariable( name='%s', GUID='%s' ).." % (name, "{%s}" % guid))
-                length = self._GetFirmwareEnvironmentVariable(name, "{%s}" % guid, efi_var, EFI_VAR_MAX_BUFFER_SIZE)
-            if (0 == length) or (efi_var is None):
-                err = windll.kernel32.GetLastError()
-                if err != 0 and err != UefiVariable.ERROR_ENVVAR_NOT_FOUND:
-                    logging.error("GetFirmwareEnvironmentVariable[Ex] failed (GetLastError = 0x%x)" % err)
-                    logging.error(WinError())
-                if efi_var is None:
-                    return (err, None)
-            return (err, efi_var[:length])
-
-        else:
-            # the variable name is VariableName-Guid
-            path = "/sys/firmware/efi/efivars/" + name + "-%s" % guid
-
-            if not os.path.exists(path):
-                err = UefiVariable.ERROR_ENVVAR_NOT_FOUND
-                return (err, None)
-
-            efi_var = create_string_buffer(EFI_VAR_MAX_BUFFER_SIZE)
-            with open(path, "rb") as fd:
-                efi_var = fd.read()
-                length = len(efi_var)
-
-            # Unpack a uint32 from the start of efi_var, which is the attributes
-            # we always expect the attributes to be 7, since we are reading from runtime,
-            # report an error so the user knows it may fail to load if not 7
-            (attrs,) = struct.unpack("=I", efi_var[:4])
-            if attrs != 7:
-                logging.error(f"Unexpected attributes value: {attrs} for {name}-{guid}")
-            efi_var = efi_var[4:length]
-
-            return (err, efi_var)
-
     def GetUefiAllVarNames(self) -> tuple[int, bytes]:
         """Get all Uefi Variables in the system, and return a byte packed byte string.
 
