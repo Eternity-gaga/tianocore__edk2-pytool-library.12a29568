@@ -346,7 +346,7 @@ class dsc_pcd_component_type(dsc_pcd_section_type):
         """Returns the hash of an object for hashtables."""
         return hash(self.pcd_type)
 
-    def __eq__(self, other: "dsc_pcd_component_type") -> bool:
+    def __eq__(self, other: 'dsc_pcd_component_type') ->bool:
         """Enables equality comparisons (a == b)."""
         if type(other) is not dsc_pcd_component_type:
             return False
