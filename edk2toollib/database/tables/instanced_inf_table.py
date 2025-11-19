@@ -60,8 +60,6 @@ class InstancedInfTable(TableGenerator):
 
         # General Debugging
         logging.debug(f"All DSCs included in {self.dsc}:")
-        for dsc in dscp.GetAllDscPaths():
-            logging.debug(f"  {dsc}")
 
         logging.debug("Fully expanded DSC:")
         for line in dscp.Lines:
