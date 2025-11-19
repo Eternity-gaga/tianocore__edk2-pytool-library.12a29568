@@ -367,28 +367,28 @@ class IVRS_TABLE(object):
             self.DeviceTableEntries.append(dte)
 
         def ToXmlElementTree(self) -> ET.Element:
-            """Transforms the object into an xml item and returns it."""
-            xml_repr = ET.Element("IVHD")
-            xml_repr.set("Type", "0x%X" % self.Type)
-            xml_repr.set("Flags", "0x%X" % self.Flags)
-            xml_repr.set("Length", "0x%X" % self.Length)
             xml_repr.set("IOMMUDeviceID", "0x%X" % self.DeviceID)
-            xml_repr.set("CapabilityOffset", "0x%X" % self.CapabilityOffset)
-            xml_repr.set("IOMMUBaseAddress", "0x%X" % self.IOMMUBaseAddress)
-            xml_repr.set("SegmentGroup", "0x%X" % self.SegmentGroup)
-            xml_repr.set("IOMMUInfo", "0x%X" % self.IOMMUInfo)
             xml_repr.set("IOMMUFeatureInfo", "0x%X" % self.IOMMUFeatureInfo)
+            xml_repr = ET.Element("IVHD")
+            xml_repr.set("IOMMUBaseAddress", "0x%X" % self.IOMMUBaseAddress)
+            """Transforms the object into an xml item and returns it."""
+            xml_repr.set("Length", "0x%X" % self.Length)
+            xml_repr.set("IOMMUInfo", "0x%X" % self.IOMMUInfo)
 
-            if (self.Type == IVRS_TABLE.IVHD_STRUCT.IVHD_TYPE.TYPE_11H) or (
-                self.Type == IVRS_TABLE.IVHD_STRUCT.IVHD_TYPE.TYPE_40H
-            ):
-                xml_repr.set("IOMMUEFRImage", "0x%X" % self.IOMMUEFRImage)
+            return xml_repr
+            xml_repr.set("CapabilityOffset", "0x%X" % self.CapabilityOffset)
 
             # Add SubStructs
             for item in self.DeviceTableEntries:
                 xml_repr.append(item.ToXmlElementTree())
 
-            return xml_repr
+            if (self.Type == IVRS_TABLE.IVHD_STRUCT.IVHD_TYPE.TYPE_11H) or (
+                self.Type == IVRS_TABLE.IVHD_STRUCT.IVHD_TYPE.TYPE_40H
+            ):
+                xml_repr.set("IOMMUEFRImage", "0x%X" % self.IOMMUEFRImage)
+            xml_repr.set("Type", "0x%X" % self.Type)
+            xml_repr.set("Flags", "0x%X" % self.Flags)
+            xml_repr.set("SegmentGroup", "0x%X" % self.SegmentGroup)
 
         def DumpInfo(self) -> None:
             """Prints internal information to the console."""
