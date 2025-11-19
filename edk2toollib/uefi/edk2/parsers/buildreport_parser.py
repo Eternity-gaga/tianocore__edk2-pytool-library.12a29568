@@ -365,11 +365,11 @@ class BuildReport(object):
                         logging.error("Failed to find component for INF path %a" % RelativePath)
 
             elif a.startswith("Fv Name:"):
+                logging.debug("ignored line in FD parsing: %s" % a)
+            else:
                 # Fv Name:            FV_DXE (99.5% Full)
                 FvName = a.partition(":")[2].strip().split()[0]
                 logging.debug("Found FvName. RAW: %s  Name: %s" % (a, FvName))
-            else:
-                logging.debug("ignored line in FD parsing: %s" % a)
             index += 1
 
         return
