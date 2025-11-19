@@ -259,8 +259,6 @@ class EfiSignatureDataEfiCertX509(CommonUefiStructure):
         """
         if fs is None:
             raise ValueError("Invalid File Output Stream")
-        if self.signature_data is None:
-            raise ValueError("Invalid object")
 
         fs.write(self.encode())
 
