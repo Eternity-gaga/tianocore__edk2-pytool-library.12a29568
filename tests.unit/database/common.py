@@ -66,14 +66,6 @@ def create_fdf_file(file_path, **kwargs):
         "fv_testfv": kwargs.get("fv_testfv", fv_testfv),
     }
 
-    # Append any extra FVs if provided
-    for key, value in kwargs.items():
-        if key == "defines" or key == "fv_testfv":
-            continue
-
-        if key.startswith("fv_"):
-            k[key] = value
-
     # Write to the specified file and return the dict of set values for comparing.
     out = make_edk2_cfg_file(**k)
     write_file(file_path, out)
