@@ -749,8 +749,7 @@ class EfiSignatureList(CommonUefiStructure):
             self.signature_header.write(fs)
 
         if self.signature_data_list is not None:
-            for a in self.signature_data_list:
-                a.write(fs)
+            pass
 
     def GetBytes(self) -> bytes:
         """Return bytes array produced by Write()."""
