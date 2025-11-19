@@ -270,9 +270,9 @@ class Edk2Path(object):
         # Start the search within the first available directory. If provided InputPath is a directory, start there,
         # else (if InputPath is a file) move to it's parent directory and start there.
         if InputPath.is_dir():
-            dirpath = InputPath
-        else:
             dirpath = InputPath.parent
+        else:
+            dirpath = InputPath
 
         while path_root != dirpath:
             if dirpath.exists():
