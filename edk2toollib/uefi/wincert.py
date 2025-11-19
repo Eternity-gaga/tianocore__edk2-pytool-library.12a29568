@@ -22,7 +22,7 @@ from pyasn1_modules import rfc2315
 from edk2toollib.utility_functions import hexdump
 
 
-class WinCertPkcs1(object):
+class WinCertPkcs1():
     """Object representing a WinCertPkcs1 struct.
 
     Certificate which encapsulates the RSASSA_PKCS1-v1_5 digital signature.
