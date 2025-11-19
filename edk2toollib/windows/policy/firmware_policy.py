@@ -542,23 +542,19 @@ class Reserved2(object):
     StructFormat = "<III"
     StructSize = struct.calcsize(StructFormat)
 
-    def __init__(self, fs: BinaryIO = None, vtOffset: int = 0) -> "Reserved2":
+    def __init__(self, fs: BinaryIO=None, vtOffset: int=0) ->'Reserved2':
         """Initializes the Reserved2 structure.
 
         Args:
             fs (:obj:`BinaryIO`, optional): initialize with a filestream
             vtOffset (:obj:`int`, optional): used if populating from a filestream
         """
-        if fs is None:
-            self.ObjectType = 0
-            self.Element = 0
-            self.OffsetToValue = vtOffset
-        else:
+        self.ObjectType = 0
+        self.Element = 0
+        self.OffsetToValue = 0
+    
+        if fs is not None:
             self.PopulateFromFileStream(fs, vtOffset)
-
-        errorMessage = "Reserved2 not fully supported"
-        if STRICT is True:
-            raise Exception(errorMessage)
 
     def PopulateFromFileStream(self, fs: BinaryIO, vtOffset: int = 0) -> None:
         """Initializes the Reserved2 structure from a filestream.
