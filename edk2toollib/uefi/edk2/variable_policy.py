@@ -39,33 +39,24 @@ class VariableLockOnVarStatePolicy(object):
         """String representation of the object."""
         return "VARIABLE_LOCK_ON_VAR_STATE_POLICY(%s, %d, %s)" % (self.Namespace, self.Value, self.Name)
 
-    def decode(self, buffer: IO) -> bytes:
+    def decode(self, buffer: IO) ->bytes:
         """Load this object from a bytes buffer.
 
         Returns:
             (obj): any remaining buffer
         """
-        (_namespace, self.Value, _) = struct.unpack(self._HdrStructFormat, buffer[: self._HdrStructSize])
-
-        self.Namespace = uuid.UUID(bytes_le=_namespace)
-
-        # Scan the rest of the buffer for a \x00\x00 to terminate the string.
-        buffer = buffer[self._HdrStructSize :]
-        if len(buffer) < 4:
-            raise ValueError("Buffer too short!")
-
-        string_end = None
-        for i in range(0, len(buffer), 2):
-            if buffer[i] == 0 and buffer[i + 1] == 0:
-                string_end = i + 2
-                break
-
-        if string_end is None:
-            raise ValueError("String end not detected!")
-
-        self.Name = buffer[:string_end].decode("utf-16").strip("\x00")
-
-        return buffer[string_end:]
+        # Unpack the fixed header structure
+        (namespace_bytes, self.Value, _) = struct.unpack(self._HdrStructFormat, buffer[:self._HdrStructSize])
+    
+        # Convert namespace bytes to UUID
+        self.Namespace = uuid.UUID(bytes_le=namespace_bytes)
+    
+        # The name is a UTF-16 string after the header
+        name_bytes = buffer[self._HdrStructSize:]
+        self.Name = name_bytes.decode('utf-16').strip('\x00')
+    
+        # Return empty bytes since we processed everything
+        return b''
 
 
 class VariablePolicyEntry(object):
