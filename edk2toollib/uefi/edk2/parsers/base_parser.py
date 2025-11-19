@@ -834,33 +834,18 @@ class HashFileParser(BaseParser):
 
         Args:
           line (str): line with a comment (#)
+
+        Returns:
+            str: The line with the comment removed
         """
-        if "#" not in line:
-            return line.strip()
-
-        result = []
-        inside_quotes = False
-        quote_char = None
-        escaped = False
-
-        for char in line:
-            if char in ('"', "'") and not escaped:
-                if not inside_quotes:
-                    inside_quotes = True
-                    quote_char = char
-                elif char == quote_char:
-                    inside_quotes = False
-                    quote_char = None
-            elif char == "#" and not inside_quotes:
-                break
-            elif char == "\\" and not escaped:
-                escaped = True
-            else:
-                escaped = False
-
-            result.append(char)
-
-        return "".join(result).rstrip()
+        # Find the first # that's not inside quotes
+        in_quotes = False
+        for i, char in enumerate(line):
+            if char == '"':
+                in_quotes = not in_quotes
+            elif char == '#' and not in_quotes:
+                return line[:i].rstrip()
+        return line
 
     def ParseNewSection(self, line: str) -> tuple[bool, str]:
         """Parses a new section line.
