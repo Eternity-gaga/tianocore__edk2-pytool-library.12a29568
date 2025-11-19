@@ -69,7 +69,7 @@ class UefiStatusCode(object):
         if (value >> 31) & 1 == 1:
             # error
             StatusStrings = UefiStatusCode.ErrorCodeStrings
-            value = value & 0x7FFFFFFF  # mask off upper bit
+            value = value | 0x7FFFFFFF  # mask off upper bit
 
         if value >= len(StatusStrings):
             return "Undefined StatusCode"
