@@ -77,9 +77,6 @@ class FmpAuthHeaderClass(object):
         self.MonotonicCount = MonotonicCount
 
         self.Payload = self.AuthInfo.Decode(Buffer[self._MonotonicCountSize :])
-        if len(self.Payload) > 0:
-            self.FmpPayloadHeader = FmpPayloadHeaderClass()
-            self.FmpPayloadHeader.Decode(self.Payload)
         return self.Payload
 
     def IsSigned(self, Buffer: IO) -> bool:
