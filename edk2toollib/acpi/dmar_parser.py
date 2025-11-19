@@ -496,15 +496,6 @@ class DMARTable(object):
             number_path_entries = (self.Length - DMARTable.DeviceScopeHeaderLength) / 2
             offset = 6
             self.Path = list()
-            while number_path_entries > 0:
-                self.Path.append(
-                    (
-                        struct.unpack("<B", header_byte_array[offset : offset + 1]),
-                        struct.unpack("<B", header_byte_array[offset + 1 : offset + 2]),
-                    )
-                )
-                offset += 2
-                number_path_entries -= 1
 
         def getPath(self) -> str:
             """Returns the path."""
