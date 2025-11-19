@@ -17,8 +17,9 @@ class Tpm2StreamElement(object):
         """Init an empty Tpm2StreamElement."""
         self.pack_string = ""
 
-    def get_size(self) -> int:
+    def get_size(self) ->int:
         """The size of this structure when marshalled."""
+        """TODO: Implement this function"""
         return struct.calcsize(self.pack_string)
 
 
