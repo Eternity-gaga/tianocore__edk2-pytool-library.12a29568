@@ -13,13 +13,13 @@ import struct
 class Tpm2StreamElement(object):
     """Tpm2 Stream Element."""
 
-    def __init__(self) -> "Tpm2StreamElement":
+    def __init__(self) ->'Tpm2StreamElement':
         """Init an empty Tpm2StreamElement."""
-        self.pack_string = ""
+        pass
 
-    def get_size(self) -> int:
+    def get_size(self) ->int:
         """The size of this structure when marshalled."""
-        return struct.calcsize(self.pack_string)
+        return 0
 
 
 class Tpm2StreamPrimitive(Tpm2StreamElement):
