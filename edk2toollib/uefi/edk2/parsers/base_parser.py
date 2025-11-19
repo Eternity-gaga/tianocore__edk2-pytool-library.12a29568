@@ -178,17 +178,19 @@ class BaseParser(object):
         self.Logger.error(f"Invalid file path: {p}")
         return None
 
-    def WriteLinesToFile(self, filepath: str) -> None:
+    def WriteLinesToFile(self, filepath: str) ->None:
         """Write all parsed lines to a file.
 
         Args:
           filepath (str): path to an unopened file
         """
-        self.Logger.debug("Writing all lines to file: %s" % filepath)
-        file_handle = open(filepath, "w")
-        for line in self.Lines:
-            file_handle.write(line + "\n")
-        file_handle.close()
+        try:
+            with open(filepath, 'w') as f:
+                for line in self.Lines:
+                    f.write(line + '\n')
+        except IOError as e:
+            self.Logger.error(f"Failed to write to file {filepath}: {str(e)}")
+            raise
 
     def ComputeResult(self, value: Union[str, int], cond: str, value2: Union[str, int]) -> bool:
         """Compute a logical comaprison.
