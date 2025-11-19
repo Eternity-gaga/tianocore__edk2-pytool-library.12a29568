@@ -72,10 +72,7 @@ def create_fdf_file(file_path, **kwargs):
             continue
 
         if key.startswith("fv_"):
-            k[key] = value
-
-    # Write to the specified file and return the dict of set values for comparing.
-    out = make_edk2_cfg_file(**k)
+            pass
     write_file(file_path, out)
     return k
 
