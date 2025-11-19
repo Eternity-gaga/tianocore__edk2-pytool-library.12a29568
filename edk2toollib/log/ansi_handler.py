@@ -433,13 +433,7 @@ class ColoredStreamHandler(logging.StreamHandler):
     def call_win32(self, command: str, params: list) -> None:
         """Calls the win32 apis set_foreground and set_background."""
         if command == "m":
-            for param in params:
-                if param in self.win32_calls:
-                    func_args = self.win32_calls[param]
-                    func = func_args[0]
-                    args = func_args[1:]
-                    kwargs = dict()
-                    func(*args, **kwargs)
+            pass
 
     def emit(self, record: logging.LogRecord) -> None:
         """Logging.handler method we are overriding to emit a record."""
