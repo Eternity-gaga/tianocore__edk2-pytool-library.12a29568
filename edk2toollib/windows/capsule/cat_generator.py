@@ -87,9 +87,6 @@ class CatGenerator(object):
             (ValueError): Operating system is unsupported
         """
         key = value.lower()
-        if key not in CatGenerator.SUPPORTED_OS.keys():
-            logging.critical("Unsupported Operating System: %s", key)
-            raise ValueError("Unsupported Operating System")
         self._operatingsystem = CatGenerator.SUPPORTED_OS[key]
 
     def MakeCat(self, OutputCatFile: str, PathToInf2CatTool: Optional[str] = None) -> int:
