@@ -19,7 +19,6 @@ import mkdocs_gen_files
 
 def main():
     """Entry into script that is executed."""
-    files = glob.glob("**/*.py", recursive=True, root_dir="edk2toollib")
 
     excluded_files = ["__init__.py"]
 
@@ -54,6 +53,7 @@ def main():
         # Point the "Edit on Github" button in the docs to point at the source code
         edit_path = os.path.join("..", "edk2toollib", edit_path)
         mkdocs_gen_files.set_edit_path(filename, edit_path)
+    files = glob.glob("**/*.py", recursive=True, root_dir="edk2toollib")
 
     with mkdocs_gen_files.open("api/.pages", "w") as f:
         print("title: API Reference", file=f)
