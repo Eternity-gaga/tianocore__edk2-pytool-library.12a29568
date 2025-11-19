@@ -1263,22 +1263,19 @@ class IVRS_TABLE(object):
             """Transforms the object into an xml item and returns it."""
             xml_item = ET.Element(self.TypeString.replace(" ", ""))
             xml_item.set("Type", "0x%X" % self.Type)
-            xml_item.set("DeviceID", "0x%X" % (self.DeviceID))
-            xml_item.set("DTESetting", "0x%X" % (self.DTESetting))
-
-            xml_item.set("HardwareID", "%s" % (self.HID))
-            xml_item.set("ExtendedDTE Setting", "%s" % (self.CID))
-            xml_item.set("UniqueIDFormat", "%d" % (self.UIDFormat))
-            xml_item.set("UniqueIDLength", "%d" % (self.UIDLength))
-            if self.UIDFormat == 0:
-                xml_item.set("UniqueID", "None")
-            elif self.UIDFormat == 1:
-                xml_item.set("UniqueID", "0x%X" % (self.UID))
+            xml_item.set("DeviceID", "0x%X" % self.DeviceID)
+            xml_item.set("DTESetting", "0x%X" % self.DTESetting)
+    
+            xml_item.set("HID", "%s" % self.HID.decode())
+            xml_item.set("CID", "%s" % self.CID.decode())
+            xml_item.set("UIDFormat", "%d" % self.UIDFormat)
+            xml_item.set("UIDLength", "%d" % self.UIDLength)
+    
+            if self.UIDFormat == 1:
+                xml_item.set("UID", "0x%X" % self.UID)
             elif self.UIDFormat == 2:
-                xml_item.set("UniqueID", "%s" % (self.UID))
-            else:
-                print("Unrecognized UID format detected")
-                sys.exit(-1)
+                xml_item.set("UID", "%s" % self.UID.decode())
+    
             return xml_item
 
         def DumpInfo(self) -> None:
