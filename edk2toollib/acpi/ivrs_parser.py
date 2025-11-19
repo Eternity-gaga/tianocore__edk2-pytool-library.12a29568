@@ -1194,7 +1194,7 @@ class IVRS_TABLE(object):
             print("\t\tHandle                : 0x{Handle:02X}".format(Handle=self.Handle))
             print("\t\tVariety               : {Variety:s}".format(Variety=var_str))
 
-    class DEVICE_TABLE_ENTRY_ACPI(object):
+    class DEVICE_TABLE_ENTRY_ACPI():
         """Object representing a Device Table Entry ACPI."""
 
         def __init__(self, data: Optional[bytes] = None) -> "IVRS_TABLE.DEVICE_TABLE_ENTRY_ACPI":
