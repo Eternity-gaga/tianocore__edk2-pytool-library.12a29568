@@ -418,18 +418,6 @@ def locate_class_in_module(Module: Any, DesiredClass: Any) -> Any:  # noqa: ANN4
     module_contents = dir(Module)
     # Filter through the Module, we're only looking for classes.
     classList = [getattr(Module, obj) for obj in module_contents if inspect.isclass(getattr(Module, obj))]
-
-    for _class in classList:
-        # Classes that the module import show up in this list too so we need
-        # to make sure it's an INSTANCE of DesiredClass, not DesiredClass itself!
-        # if multiple instances are found in the same class hierarchy, pick the
-        # most specific one. If multiple instances are found belonging to different
-        # class hierarchies, raise an error.
-        if _class is not DesiredClass and issubclass(_class, DesiredClass):
-            if (DesiredClassInstance is None) or issubclass(_class, DesiredClassInstance):
-                DesiredClassInstance = _class
-            elif not issubclass(DesiredClassInstance, _class):
-                raise RuntimeError(f"Multiple instances were found:\n\t{DesiredClassInstance}\n\t{_class}")
     return DesiredClassInstance
 
 
