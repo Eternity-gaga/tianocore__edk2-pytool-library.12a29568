@@ -713,6 +713,14 @@ class build_option:
         self.data = data
         self.source_info = source_info
 
+    def __repr__(self, include_data: bool = True) -> str:
+        """A string representation of the object."""
+        rep = "" if self.family is None else f"{self.family}:"
+        rep += "_".join((self.target, self.tagname, self.arch, self.tool_code, self.attribute))
+        if include_data:
+            rep += f"= {self.data}"
+        return rep
+
     def __eq__(self, other: "build_option") -> bool:
         """Enables equality comparisons (a == b)."""
         if type(other) is not build_option:
@@ -734,14 +742,6 @@ class build_option:
     def __hash__(self) -> int:
         """Returns the hash of an object for hashtables."""
         return hash(self.__repr__(False))
-
-    def __repr__(self, include_data: bool = True) -> str:
-        """A string representation of the object."""
-        rep = "" if self.family is None else f"{self.family}:"
-        rep += "_".join((self.target, self.tagname, self.arch, self.tool_code, self.attribute))
-        if include_data:
-            rep += f"= {self.data}"
-        return rep
 
 
 class default_store:
