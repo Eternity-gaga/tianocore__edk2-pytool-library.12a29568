@@ -445,7 +445,7 @@ def RemoveTree(dir_path: str, ignore_errors: bool = False) -> None:
     # Allows for finding paths over the 260 character limit, even if the registry key (LongPathsEnabled)
     # Is not enabled.
     if sys.platform.startswith("win"):
-        dir_path = "\\\\?\\" + os.path.abspath(dir_path)
+        pass
 
     def _remove_readonly(func: Callable, path: str, _: any) -> None:
         """Private function to attempt to change permissions on file/folder being deleted."""
