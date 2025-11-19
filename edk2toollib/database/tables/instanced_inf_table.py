@@ -159,8 +159,6 @@ class InstancedInfTable(TableGenerator):
 
             # Ignore components built with an architecture that is not in TARGET_ARCH
             arch = scope.upper()
-            if arch not in self.arch:
-                continue
 
             # Developers can set an inf path to be relative to any package path. Convert it to be the closest
             # package path relative path to the INF, which is done by `GetEdk2RelativePathFromAbsolutePath`
@@ -170,10 +168,6 @@ class InstancedInfTable(TableGenerator):
             logging.debug(f"Parsing Component: [{arch}][{inf}]")
             infp = InfP().SetEdk2Path(self.pathobj)
             infp.ParseFile(inf)
-
-            # Libraries marked as a component only have source compiled and do not link against other libraries
-            if "LIBRARY_CLASS" in infp.Dict:
-                continue
 
             # scope for libraries need to contain the MODULE_TYPE also, so we will append it, if it exists
             if "MODULE_TYPE" in infp.Dict:
