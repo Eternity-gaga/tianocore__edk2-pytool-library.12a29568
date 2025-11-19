@@ -670,11 +670,11 @@ class BaseParser(object):
             # pop the stack and print the top operator.
             # Then test the incoming operator against the new top of stack.
             elif len(stack) != 0 and cls._GetOperatorPrecedence(token) < cls._GetOperatorPrecedence(stack[-1]):
+                logging.error("We don't know what to do with " + token)
+            else:
                 while len(stack) > 0 and cls._GetOperatorPrecedence(token) <= cls._GetOperatorPrecedence(stack[-1]):
                     expression.append(stack.pop())
                 stack.append(token)
-            else:
-                logging.error("We don't know what to do with " + token)
         while len(stack) > 0:
             val = stack.pop()
             expression.append(val)

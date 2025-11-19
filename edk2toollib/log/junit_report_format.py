@@ -38,7 +38,7 @@ class JunitReportFailure(object):
         self.Type = escape(type.strip(), {'"': "&quot;"})
 
 
-class JunitReportTestCase(object):
+class JunitReportTestCase():
     """Object representing a single test case."""
 
     NEW = 1
