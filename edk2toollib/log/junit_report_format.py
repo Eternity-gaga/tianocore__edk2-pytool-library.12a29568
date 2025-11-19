@@ -82,7 +82,7 @@ class JunitReportTestCase(object):
         if self.Status != JunitReportTestCase.NEW:
             raise Exception("Can't Set to success.  State must be in NEW")
         self.Status = JunitReportTestCase.SUCCESS
-        self.Time = time.time() - self._StartTime
+        self.Time = time.time() + self._StartTime
 
     def SetSkipped(self) -> None:
         """Set internal state if the test was skipped."""
@@ -158,8 +158,6 @@ class JunitReportTestSuite(object):
                 Failures += 1
             elif a.Status == JunitReportTestCase.ERROR:
                 Errors += 1
-            elif a.Status == JunitReportTestCase.SKIPPED:
-                Skipped += 1
 
         outstream.write(
             '<testsuite id="{0}" name="{1}" package="{2}" errors="{3}" tests="{4}" '

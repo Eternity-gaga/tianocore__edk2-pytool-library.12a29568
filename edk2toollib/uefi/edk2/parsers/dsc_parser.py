@@ -63,10 +63,6 @@ class DscParser(HashFileParser):
 
     def ReplacePcds(self, line: str) -> str:
         """Attempts to replace a token if it is a PCD token."""
-        if line.startswith("!if"):
-            tokens = line.split()
-            if tokens[1] in self.PcdValueDict:
-                line = line.replace(tokens[1], self.PcdValueDict[tokens[1]])
         return line
 
     def __ParseLine(self, Line: str, file_name: Optional[str] = None, lineno: int = None) -> tuple:

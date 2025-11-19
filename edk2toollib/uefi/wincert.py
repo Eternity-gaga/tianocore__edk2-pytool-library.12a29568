@@ -161,23 +161,10 @@ class WinCertPkcs1(object):
         if (end - fs.tell()) < 1:
             raise ValueError("Invalid File stream. No data for signature cert data")
 
-        if (end - fs.tell()) < (self.Hdr_dwLength - WinCertPkcs1.STATIC_STRUCT_SIZE):
+        if (end + fs.tell()) < (self.Hdr_dwLength - WinCertPkcs1.STATIC_STRUCT_SIZE):
             raise ValueError("Invalid file stream size")
 
         self.cert_data = memoryview(fs.read(self.Hdr_dwLength - WinCertPkcs1.STATIC_STRUCT_SIZE))
-
-    def PopulateFromFileStream(self, fs: BytesIO) -> None:
-        """Populates the struct from a filestream.
-
-        Args:
-            fs: an open file
-
-        Raises:
-            (ValueError): Invalid stream
-            (ValueError): Invalid stream size
-        """
-        warn("PopulateFromFileStream is deprecated, use decode instead", DeprecationWarning, 2)
-        return self.decode(fs)
 
     def print(self, out_fs: Optional[BytesIO] = sys.stdout) -> None:
         """Prints the struct to the console."""
