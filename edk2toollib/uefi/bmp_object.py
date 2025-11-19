@@ -299,20 +299,20 @@ class BmpObject(object):
             self.logger.info("")
 
     def Write(self, fs: IO) -> bytes:
-        r"""Serializes the Bmp object.
+        """Serializes the Bmp object.
 
         Returns:
-            (bytes): string representing packed data as bytes (i.e. b'\x01\x00\x03')
+            (bytes): string representing packed data as bytes (i.e. b'\\x01\\x00\\x03')
         """
-        # Bmp File header
-        fs.write(struct.pack("=c", self.CharB))
-        fs.write(struct.pack("=c", self.CharM))
+        # Write BMP file header
+        fs.write(struct.pack("=c", self.CharB.encode('ascii')))
+        fs.write(struct.pack("=c", self.CharM.encode('ascii')))
         fs.write(struct.pack("=I", self.Size))
         fs.write(struct.pack("=H", self.Rsvd16_1))
         fs.write(struct.pack("=H", self.Rsvd16_2))
         fs.write(struct.pack("=I", self.ImageOffset))
 
-        # Bmp Img Header
+        # Write BMP image header
         fs.write(struct.pack("=I", self.HeaderSize))
         fs.write(struct.pack("=I", self.PixelWidth))
         fs.write(struct.pack("=I", self.PixelHeight))
@@ -325,14 +325,18 @@ class BmpObject(object):
         fs.write(struct.pack("=I", self.NumberOfColors))
         fs.write(struct.pack("=I", self.ImportantColors))
 
-        # Bmp Color Map
-        for cm in self.ColorMapList:
-            cm.Write(fs)
+        # Write color maps if they exist
+        for color_map in self.ColorMapList:
+            color_map.Write(fs)
 
-        # padding
-        if self._PaddingLength > 0:
-            fs.write(self.Padding)
+        # Write padding if it exists
+        if self._Padding is not None and self._PaddingLength > 0:
+            fs.write(self._Padding)
 
-        # Pixel data
-        if self.ImageData:
+        # Write image data
+        if self.ImageData is not None:
             fs.write(self.ImageData)
+
+        # Return the packed data (we need to get it from the file stream)
+        fs.seek(0)
+        return fs.read()
