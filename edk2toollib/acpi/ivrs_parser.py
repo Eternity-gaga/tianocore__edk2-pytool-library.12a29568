@@ -818,12 +818,6 @@ class IVRS_TABLE(object):
                 IVRS_TABLE.DEVICE_TABLE_ENTRY.struct_format,
                 header_byte_array[: IVRS_TABLE.DEVICE_TABLE_ENTRY.struct_format_size],
             )
-            if self.Type != IVRS_TABLE.DEVICE_TABLE_ENTRY.DTE_TYPE.ALIAS_SELECT:
-                raise Exception(
-                    "Input device type (%d) does not match expectation (%d)",
-                    IVRS_TABLE.DEVICE_TABLE_ENTRY.DTE_TYPE.ALIAS_SELECT,
-                    self.Type,
-                )
 
             self.TypeString = "Alias Select"
             # Two DevID, one for alias, one for source
