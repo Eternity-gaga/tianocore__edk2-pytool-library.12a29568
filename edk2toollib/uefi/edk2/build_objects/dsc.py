@@ -203,14 +203,6 @@ class dsc_section_type:
         arch = "*" if (self.arch == "COMMON" or self.arch == "DEFAULT") else self.arch
         return hash((arch, self.module_type))
 
-    def __eq__(self, other: "dsc_section_type") -> bool:
-        """Enables equality comparisons (a == b)."""
-        if type(other) is not dsc_section_type:
-            return False
-        arch = "*" if (self.arch == "COMMON" or self.arch == "DEFAULT") else self.arch
-        arch2 = "*" if (other.arch == "COMMON" or other.arch == "DEFAULT") else other.arch
-        return self.module_type == other.module_type or arch == arch2
-
     def __repr__(self) -> str:
         """A string representation of the object."""
         attributes = f".{self.arch}.{self.module_type}"
