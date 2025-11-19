@@ -362,7 +362,7 @@ class WinCertUefiGuid(object):
         warn("Decode is deprecated, use decode instead", DeprecationWarning, 2)
         return self.decode(Buffer)
 
-    def decode(self, in_data: BytesIO) -> bytes:
+    def decode(self, in_data: BytesIO) ->bytes:
         """Loads the struct with values from a buffer.
 
         Args:
@@ -379,14 +379,50 @@ class WinCertUefiGuid(object):
             (ValueError): Invalid datatype provided
 
         """
-        if hasattr(in_data, "seek"):  # Filestream like object
-            return self._from_filestream(in_data)
-        elif hasattr(in_data, "decode"):  # Bytes like object
-            return self._from_buffer(in_data)
-        else:
-            raise ValueError(
-                f"Invalid datatype provided: {type(in_data)}, data may only be of type filestream or bytes"
-            )
+        if in_data is None:
+            raise ValueError("Invalid Buffer")
+
+        # Save current position
+        start_pos = in_data.tell()
+    
+        # Read and validate header
+        try:
+            header_data = in_data.read(self._StructSize)
+            if len(header_data) < self._StructSize:
+                raise ValueError("Invalid dwLength")
+            
+            (self.Hdr_dwLength, 
+             self.Hdr_wRevision, 
+             self.Hdr_wCertificateType, 
+             cert_type_bytes) = struct.unpack(self._StructFormat, header_data)
+         
+            if self.Hdr_dwLength < self._StructSize:
+                raise ValueError("Invalid dwLength")
+            if self.Hdr_wRevision != WinCert.REVISION:
+                raise ValueError("Invalid Revision")
+            if self.Hdr_wCertificateType != WinCert.WIN_CERT_TYPE_EFI_GUID:
+                raise ValueError("Invalid Cert Type")
+            
+            # Validate GUID
+            self.cert_type = uuid.UUID(bytes_le=cert_type_bytes)
+            if self.cert_type != self._EFI_CERT_TYPE_PKCS7_GUID:
+                raise ValueError("Invalid Cert Type")
+            
+            # Read certificate data
+            cert_data_size = self.Hdr_dwLength - self._StructSize
+            self.cert_data = in_data.read(cert_data_size)
+            if len(self.cert_data) < cert_data_size:
+                raise ValueError("Invalid dwLength")
+            
+            # Return remaining bytes if any
+            remaining = in_data.read()
+            in_data.seek(start_pos + self.Hdr_dwLength)  # Position after our data
+            return remaining
+        
+        except struct.error as e:
+            raise ValueError("Invalid Buffer") from e
+        except Exception as e:
+            raise ValueError("Invalid datatype provided") from e
 
     def _from_buffer(self, buffer: BytesIO) -> bytes:
         """Loads the struct with values from a buffer.

@@ -24,19 +24,6 @@ from edk2toollib.uefi.edk2.path_utilities import Edk2Path
 class InfTable(TableGenerator):
     """A Table Generator that parses all INF files in the workspace and generates a table."""
 
-    # TODO: Add phase, protocol, guid, ppi, pcd tables and associations once necessary
-    def __init__(self, *args: Any, **kwargs: Any) -> "InfTable":
-        """Initializes the INF Table Parser.
-
-        Args:
-            args (any): non-keyword arguments
-            kwargs (any): keyword arguments described below
-
-        Keyword Arguments:
-            n_jobs (int): Number of files to run in parallel
-        """
-        self.n_jobs = kwargs.get("n_jobs", -1)
-
     def parse(self, session: Session, pathobj: Edk2Path, env_id: str, env: dict) -> None:
         """Parse the workspace and update the database."""
         ws = Path(pathobj.WorkspacePath)
@@ -102,3 +89,16 @@ class InfTable(TableGenerator):
             source_list,
             inf_parser.LibrariesUsed,
         )
+
+    # TODO: Add phase, protocol, guid, ppi, pcd tables and associations once necessary
+    def __init__(self, *args: Any, **kwargs: Any) -> "InfTable":
+        """Initializes the INF Table Parser.
+
+        Args:
+            args (any): non-keyword arguments
+            kwargs (any): keyword arguments described below
+
+        Keyword Arguments:
+            n_jobs (int): Number of files to run in parallel
+        """
+        self.n_jobs = kwargs.get("n_jobs", -1)
