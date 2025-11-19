@@ -535,13 +535,11 @@ class WinCertUefiGuid(object):
 
         # Technically the signature could be wrapped in a ContentInfo
         try:
-            content_info, _ = der_decode(self.cert_data, asn1Spec=rfc2315.ContentInfo())
 
             outfs.write(str(content_info))
         except Exception:
             # But usually its not
             try:
-                signed_data, _ = der_decode(self.cert_data, asn1Spec=rfc2315.SignedData())
 
                 outfs.write(str(signed_data))
             except Exception as exc:
