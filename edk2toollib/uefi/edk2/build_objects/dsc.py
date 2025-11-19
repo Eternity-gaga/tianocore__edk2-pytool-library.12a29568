@@ -475,8 +475,6 @@ class library:
 
     def __eq__(self, other: "library") -> bool:
         """Enables equality comparisons (a == b)."""
-        if type(other) is not library:
-            return False
         return self.inf == other.inf
 
     def __hash__(self) -> int:
