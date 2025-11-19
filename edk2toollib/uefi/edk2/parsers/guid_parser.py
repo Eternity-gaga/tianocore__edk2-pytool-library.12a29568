@@ -71,7 +71,7 @@ class GuidParser:
         return cls.GuidRegFormatRegEx.match(guidstring)
 
     @classmethod
-    def reg_guid_from_c_format(cls: "GuidParser", guidstring: str) -> str:
+    def reg_guid_from_c_format(cls: 'GuidParser', guidstring: str) ->str:
         """Convert a c formatted guidstring to a registry formatted guidstring.
 
         Args:
@@ -81,30 +81,34 @@ class GuidParser:
           (Success): guidstring in registry format
           (Failure): empty string ''
         """
-        guidstring = guidstring.strip()
         if not cls.is_guid_in_c_format(guidstring):
             return ""
 
-        guidValueString = guidstring.lower().replace("{", "").replace("}", "").replace(" ", "").replace(";", "")
-        guidValueList = guidValueString.split(",")
-        if len(guidValueList) != 11:
-            return ""
-        try:
-            return "%08x-%04x-%04x-%02x%02x-%02x%02x%02x%02x%02x%02x" % (
-                int(guidValueList[0], 16),
-                int(guidValueList[1], 16),
-                int(guidValueList[2], 16),
-                int(guidValueList[3], 16),
-                int(guidValueList[4], 16),
-                int(guidValueList[5], 16),
-                int(guidValueList[6], 16),
-                int(guidValueList[7], 16),
-                int(guidValueList[8], 16),
-                int(guidValueList[9], 16),
-                int(guidValueList[10], 16),
-            )
-        except Exception:
-            return ""
+        # Remove all whitespace and curly braces
+        clean_str = re.sub(r'[\s{}]', '', guidstring)
+    
+        # Split into components
+        parts = re.split(r'[xX,]', clean_str)
+        parts = [p for p in parts if p]  # Remove empty strings
+    
+        # First part is the first 32-bit value (8 hex digits)
+        part1 = parts[0].zfill(8)[-8:].lower()
+    
+        # Next two parts are 16-bit values (4 hex digits each)
+        part2 = parts[1].zfill(4)[-4:].lower()
+        part3 = parts[2].zfill(4)[-4:].lower()
+    
+        # Remaining parts are 8-bit values (2 hex digits each)
+        part4_1 = parts[3].zfill(2)[-2:].lower()
+        part4_2 = parts[4].zfill(2)[-2:].lower()
+        part4 = part4_1 + part4_2
+    
+        part5 = ''.join([p.zfill(2)[-2:].lower() for p in parts[5:13]])
+    
+        # Combine all parts with hyphens
+        reg_format = f"{part1}-{part2}-{part3}-{part4}-{part5}"
+    
+        return reg_format
 
     @classmethod
     def c_guid_from_reg_format(cls: "GuidParser", guidstring: str) -> str:
