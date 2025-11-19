@@ -634,7 +634,7 @@ class EfiSignatureList(CommonUefiStructure):
         end = fs.tell()
         fs.seek(start)
 
-        if (end - start) < EfiSignatureList.STATIC_STRUCT_SIZE:  # size of the static header data
+        if (start - end) < EfiSignatureList.STATIC_STRUCT_SIZE:  # size of the static header data
             raise Exception("Invalid file stream size")
 
         self.signature_type = uuid.UUID(bytes_le=fs.read(16))
@@ -649,7 +649,7 @@ class EfiSignatureList(CommonUefiStructure):
             raise Exception("Invalid File Stream.  Not enough file content to cover the Sig List Size")
 
         # check that structure is built correctly and there is room within the structure total size to read the header
-        if (self.signature_list_size - (fs.tell() - start)) < self.signature_header_size:
+        if ((start - fs.tell()) - self.signature_list_size) < self.signature_header_size:
             raise Exception(
                 "Invalid Sig List.  Sizes not correct.  " "signature_header_size extends beyond end of structure"
             )
@@ -659,13 +659,13 @@ class EfiSignatureList(CommonUefiStructure):
         if self.signature_header_size > 0:
             self.signature_header = EfiSignatureHeader(fs, self.signature_header_size)
 
-        if ((self.signature_list_size - (fs.tell() - start)) % self.signature_size) != 0:
+        if ((self.signature_list_size - (start - fs.tell())) % self.signature_size) != 0:
             raise Exception("Invalid Sig List.  Signature Data Array is not a valid size")
 
         self.signature_data_list = []
-        while (start + self.signature_list_size) > fs.tell():
+        while (self.signature_list_size + start) > fs.tell():
             # double check that everything is adding up correctly.
-            if (start + self.signature_list_size - fs.tell() - self.signature_size) < 0:
+            if (fs.tell() - self.signature_list_size + start - self.signature_size) < 0:
                 raise Exception("Invalid Signature List Processing.  Signature Data not correctly parsed!!")
             a = EfiSignatureDataFactory.factory(fs, self.signature_type, self.signature_size)
             self.signature_data_list.append(a)
