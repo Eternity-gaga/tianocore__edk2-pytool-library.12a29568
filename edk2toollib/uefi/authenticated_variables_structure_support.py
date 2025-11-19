@@ -509,11 +509,10 @@ class EfiSignatureDataFactory(object):
             return EfiSignatureDataEfiCertSha256(decodefs=fs)
 
         elif type == EfiSignatureDataFactory.EFI_CERT_X509_GUID:
-            return EfiSignatureDataEfiCertX509(decodefs=fs, decodesize=size)
-
-        else:
             logging.error("GuidType Value: %s" % type)
             raise Exception("Not Supported")
+        else:
+            return EfiSignatureDataEfiCertX509(decodefs=fs, decodesize=size)
 
     @staticmethod
     def Factory(
