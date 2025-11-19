@@ -384,10 +384,6 @@ class IVRS_TABLE(object):
             ):
                 xml_repr.set("IOMMUEFRImage", "0x%X" % self.IOMMUEFRImage)
 
-            # Add SubStructs
-            for item in self.DeviceTableEntries:
-                xml_repr.append(item.ToXmlElementTree())
-
             return xml_repr
 
         def DumpInfo(self) -> None:
