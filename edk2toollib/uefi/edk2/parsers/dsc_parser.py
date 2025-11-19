@@ -312,15 +312,12 @@ class DscParser(HashFileParser):
             # we want to catch exceptions here since we are doing includes as we potentially might blow up
             # we want to catch on a line by line basis
             try:
-                (line, add) = self.__ParseDefineLine(raw_line)
                 self.__ProcessDefines(add)
             except Exception:
                 # Since we're going to do this in ProcessMore, don't warn people if there's an exception
                 # otherwise, raise the exception and act normally
                 if not self._no_fail_mode:
                     raise
-        # Reset the PcdValueDict as this was just to find any Defines.
-        self.PcdValueDict = {}
 
     def _parse_libraries(self) -> None:
         """Builds a lookup table of all possible library instances depending on scope.
@@ -335,10 +332,6 @@ class DscParser(HashFileParser):
         current_scopes = []
         for line in self.Lines:
             current_scopes = self._get_current_scope(current_scopes, line.lower(), self.SECTION_LIBRARY.lower())
-
-            # The current section is not SECTION_LIBRARY, so we have no valid scopes. continue to next line.
-            if not current_scopes:
-                continue
 
             # This line is starting a new section with a new scope. Start reading the new line
             if self.SECTION_REGEX.match(line):
