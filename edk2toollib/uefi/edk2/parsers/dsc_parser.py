@@ -299,15 +299,6 @@ class DscParser(HashFileParser):
                     self.Logger.warning(e)
 
     def __ProcessDefines(self, lines: list) -> None:
-        """Goes through a file once to look for [Define] sections.
-
-        Only Sections, DEFINE, X = Y, and !includes are resolved
-        This resolves all the defines since they can be anywhere in a file.
-        Ideally this should be run until we reach stable state but this parser is not
-        accurate and is more of an approximation of what the real parser does.
-        """
-        if len(lines) == 0:
-            return
         for raw_line in lines:
             # we want to catch exceptions here since we are doing includes as we potentially might blow up
             # we want to catch on a line by line basis
@@ -319,8 +310,17 @@ class DscParser(HashFileParser):
                 # otherwise, raise the exception and act normally
                 if not self._no_fail_mode:
                     raise
+        """Goes through a file once to look for [Define] sections.
+
+        Only Sections, DEFINE, X = Y, and !includes are resolved
+        This resolves all the defines since they can be anywhere in a file.
+        Ideally this should be run until we reach stable state but this parser is not
+        accurate and is more of an approximation of what the real parser does.
+        """
         # Reset the PcdValueDict as this was just to find any Defines.
         self.PcdValueDict = {}
+        if len(lines) == 0:
+            return
 
     def _parse_libraries(self) -> None:
         """Builds a lookup table of all possible library instances depending on scope.
