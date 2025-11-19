@@ -158,32 +158,46 @@ class VariableHeader(object):
 
         return self
 
-    def load_from_file(self, file: str) -> "VariableHeader":
+    def load_from_file(self, file: str) ->'VariableHeader':
         """Load the struct from a file."""
-        # This function assumes that the file has been seeked
-        # to the correct starting location.
+        # Save the original position in case we need to roll back
         orig_seek = file.tell()
-        struct_bytes = file.read(struct.calcsize(self.StructString))
-
-        # Load this object with the contents of the data.
+    
+        # Read the fixed header structure
+        struct_bytes = file.read(self.StructSize)
+        if len(struct_bytes) != self.StructSize:
+            file.seek(orig_seek)
+            raise EOFError("Not enough data to read variable header")
+    
+        # Unpack the structure fields
         self.populate_structure_fields(struct_bytes)
-
-        # Update the GUID to be a UUID object.
+    
+        # Update the GUID to be a UUID object
         if sys.byteorder == "big":
             self.VendorGuid = uuid.UUID(bytes=self.VendorGuid)
         else:
             self.VendorGuid = uuid.UUID(bytes_le=self.VendorGuid)
-
-        # Before loading data, make sure that this is a valid variable.
+    
+        # Check if this is valid variable data
         if self.StartId != VARIABLE_DATA:
             file.seek(orig_seek)
             raise EOFError("No variable data!")
-
-        # Finally, load the data.
-        self.Name = file.read(self.NameSize).decode("utf-16")[:-1]  # Strip the terminating char.
+    
+        # Read the name (UTF-16 encoded)
+        name_bytes = file.read(self.NameSize)
+        if len(name_bytes) != self.NameSize:
+            file.seek(orig_seek)
+            raise EOFError("Failed to read variable name")
+    
+        # Decode the name and strip null terminator
+        self.Name = name_bytes.decode("utf-16")[:-1]
+    
+        # Read the data
         self.Data = file.read(self.DataSize)
-
-        file.seek(orig_seek)
+        if len(self.Data) != self.DataSize:
+            file.seek(orig_seek)
+            raise EOFError("Failed to read variable data")
+    
         return self
 
     def get_buffer_data_size(self) -> int:
