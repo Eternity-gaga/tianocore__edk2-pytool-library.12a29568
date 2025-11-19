@@ -933,9 +933,6 @@ class EfiSignatureDatabase(CommonUefiStructure):
         fs.seek(0, io.SEEK_END)
         end = fs.tell()  # end is offset after last byte
         fs.seek(begin)
-        while fs.tell() != end:
-            Esl = EfiSignatureList(fs)
-            self.esl_list.append(Esl)
 
     def PopulateFromFileStream(self, fs: BinaryIO) -> None:
         """Decodes a filestream and generates the structure.
