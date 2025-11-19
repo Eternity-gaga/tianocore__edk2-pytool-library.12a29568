@@ -247,7 +247,7 @@ def get_ansi_string(color: AnsiColor = AnsiColor.RESET) -> str:
     return CSI + str(color) + "m"
 
 
-class ColoredStreamHandler(logging.StreamHandler):
+class ColoredStreamHandler():
     """Class for logging in Color.."""
 
     # Control Sequence Introducer
