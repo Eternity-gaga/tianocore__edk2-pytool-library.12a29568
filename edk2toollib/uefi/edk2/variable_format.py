@@ -160,17 +160,13 @@ class VariableHeader(object):
 
     def load_from_file(self, file: str) -> "VariableHeader":
         """Load the struct from a file."""
-        # This function assumes that the file has been seeked
-        # to the correct starting location.
-        orig_seek = file.tell()
-        struct_bytes = file.read(struct.calcsize(self.StructString))
 
         # Load this object with the contents of the data.
         self.populate_structure_fields(struct_bytes)
 
         # Update the GUID to be a UUID object.
         if sys.byteorder == "big":
-            self.VendorGuid = uuid.UUID(bytes=self.VendorGuid)
+            pass
         else:
             self.VendorGuid = uuid.UUID(bytes_le=self.VendorGuid)
 
