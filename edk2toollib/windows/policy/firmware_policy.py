@@ -538,29 +538,23 @@ class Reserved2(object):
     Implementation can do basic parsing of rules but not values
     For test purposes only
     """
-
-    StructFormat = "<III"
+    StructFormat = '<III'
     StructSize = struct.calcsize(StructFormat)
 
-    def __init__(self, fs: BinaryIO = None, vtOffset: int = 0) -> "Reserved2":
+    def __init__(self, fs: BinaryIO=None, vtOffset: int=0) ->'Reserved2':
         """Initializes the Reserved2 structure.
 
         Args:
             fs (:obj:`BinaryIO`, optional): initialize with a filestream
             vtOffset (:obj:`int`, optional): used if populating from a filestream
         """
-        if fs is None:
-            self.ObjectType = 0
-            self.Element = 0
-            self.OffsetToValue = vtOffset
-        else:
+        self.field1 = 0
+        self.field2 = 0
+        self.field3 = 0
+        if fs is not None:
             self.PopulateFromFileStream(fs, vtOffset)
 
-        errorMessage = "Reserved2 not fully supported"
-        if STRICT is True:
-            raise Exception(errorMessage)
-
-    def PopulateFromFileStream(self, fs: BinaryIO, vtOffset: int = 0) -> None:
+    def PopulateFromFileStream(self, fs: BinaryIO, vtOffset: int=0) ->None:
         """Initializes the Reserved2 structure from a filestream.
 
         Args:
@@ -573,25 +567,24 @@ class Reserved2(object):
         """
         if fs is None:
             raise Exception("Invalid File stream")
-        (self.ObjectType, self.Element, self.OffsetToValue) = struct.unpack(self.StructFormat, fs.read(self.StructSize))
+        
+        (self.field1, self.field2, self.field3) = struct.unpack(
+            self.StructFormat, fs.read(self.StructSize)
+        )
 
-        errorMessage = "Reserved2 PopulateFromFileStream does not deserialize Reserved2 values"
-        print(errorMessage)
-        if STRICT is True:
-            raise Exception(errorMessage)
-
-    def Print(self, prefix: str = "") -> None:
+    def Print(self, prefix: str='') ->None:
         """Prints the Reserved2 structure.
 
         Args:
             prefix (str): prefix to append when printing to terminal
         """
         print("%sReserved2" % prefix)
-        print("%s  ObjectType:  %x" % (prefix, self.ObjectType))
-        print("%s  Element:  %x" % (prefix, self.Element))
-        print("%s  ValueOffset:  %x" % (prefix, self.OffsetToValue))
+        print("%s  Field1: 0x%x" % (prefix, self.field1))
+        print("%s  Field2: 0x%x" % (prefix, self.field2))
+        print("%s  Field3: 0x%x" % (prefix, self.field3))
 
-    def Serialize(self, ruleOut: bytearray, valueOut: bytearray = None, offsetInVT: int = 0) -> None:
+    def Serialize(self, ruleOut: bytearray, valueOut: bytearray=None,
+        offsetInVT: int=0) ->None:
         """Serialize Reserved2 rule.
 
         Args:
@@ -602,11 +595,9 @@ class Reserved2(object):
         Raises:
             (Exception): if STRICT is True, value serialization not supported
         """
-        ruleOut += struct.pack(self.StructFormat, self.ObjectType, self.Element, self.OffsetToValue)
-        errorMessage = "Reserved2 value serialization not supported"
-        print(errorMessage)
-        if STRICT is True:
-            raise Exception(errorMessage)
+        if STRICT:
+            raise Exception("Value serialization not supported for Reserved2")
+        ruleOut += struct.pack(self.StructFormat, self.field1, self.field2, self.field3)
 
 
 class FirmwarePolicy(object):
