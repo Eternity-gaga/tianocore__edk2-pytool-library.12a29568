@@ -572,6 +572,53 @@ class EfiSignatureList(CommonUefiStructure):
 
     STATIC_STRUCT_SIZE = 16 + 4 + 4 + 4
 
+    def AddSignatureData(
+        self, SigDataObject: Tuple["EfiSignatureDataEfiCertX509", "EfiSignatureDataEfiCertSha256"]
+    ) -> None:
+        """Adds the Signature Data.
+
+        Raises:
+            (Exception): Signature size does not match Sig Data Object size
+        """
+        if self.signature_size == 0:
+            raise Exception("Before adding Signature Data you must have set the Signature Size")
+
+        if self.signature_size != SigDataObject.get_total_size():
+            raise Exception("Can't add Signature Data of different size")
+
+        if self.signature_data_list is None:
+            self.signature_data_list = []
+
+        self.signature_data_list.append(SigDataObject)
+        self.signature_list_size += self.signature_size
+
+    def AddSignatureHeader(self, SigHeader: bytes, SigSize: int = 0) -> None:
+        """Adds the Signature Header.
+
+        Raises:
+            (Exception): Signature header already set
+        """
+        if self.signature_header is not None:
+            raise Exception("Signature Header already set")
+
+        if self.signature_header_size != -1:
+            raise Exception("Signature Header already set (size)")
+
+        if self.signature_size != 0:
+            raise Exception("Signature Size already set")
+
+        if self.signature_data_list is not None:
+            raise Exception("Signature Data List is already initialized")
+
+        self.signature_header = SigHeader
+        if SigHeader is None:
+            self.signature_header_size = 0
+            self.signature_size = SigSize
+        else:
+            self.signature_header_size = SigHeader.get_total_size()
+            self.signature_size = SigHeader.GetSizeOfSignatureDataEntry()
+            self.signature_list_size += self.signature_header_size
+
     def __init__(self, filestream: BinaryIO = None, typeguid: uuid.UUID = None) -> "EfiSignatureList":
         """Inits the object.
 
@@ -601,17 +648,168 @@ class EfiSignatureList(CommonUefiStructure):
         else:
             self.decode(filestream)
 
+    def SortBySignatureDataValue(self, deduplicate: bool = True) -> "EfiSignatureList":
+        """Sort self's signature_data_list by signature_data values (ignores SigOwner) & optionally deduplicate.
+
+        When deduplicate is true, remove duplicate signature_data values from self and return them in an
+        EfiSignatureList.  This EfiSignatureList of duplicates is itself not deduplicated.
+
+        When deduplicate is false, returns an empty EfiSignatureList (has 0 Data elements)
+        """
+        # initialize the duplicate list, an EFI_SIGNATURE_LIST with no signature data entries
+        dupes = EfiSignatureList(typeguid=self.signature_type)
+        dupes.signature_list_size = EfiSignatureList.STATIC_STRUCT_SIZE
+        dupes.signature_header_size = self.signature_header_size
+        dupes.signature_header = self.signature_header
+        dupes.signature_size = 0
+        dupes.signature_data_list = []
+
+        # if nothing to sort, return the empty dupe list
+        if self.signature_data_list is None or len(self.signature_data_list) == 1:
+            return dupes
+
+        self.signature_data_list.sort(key=attrgetter("signature_data"))
+
+        if deduplicate is False:
+            return dupes  # return empty dupe list without performing deduplicate
+
+        # perform deduplicate on self
+        last = len(self.signature_data_list) - 1  # index of the last item
+        for i in range(last - 1, -1, -1):
+            if self.signature_data_list[last].signature_data == self.signature_data_list[i].signature_data:
+                dupes.signature_data_list.insert(0, self.signature_data_list[last])
+                dupes.signature_list_size += self.signature_size
+                del self.signature_data_list[last]
+                self.signature_list_size -= self.signature_size
+                last = i
+            else:
+                last = i
+
+        # only initialize dupes.signature_size if duplicate elements are present
+        if len(dupes.signature_data_list) > 0:
+            dupes.signature_size = self.signature_size
+
+        return dupes
+
+    def print(self, compact: bool = False, outfs: IO = sys.stdout) -> None:
+        """Prints to the console."""
+        if not compact:
+            outfs.write("EfiSignatureList\n")
+            outfs.write(f"  Signature Type:        {str(self.signature_type)}\n")
+            outfs.write(f"  Signature List Size:   {self.signature_list_size:0x}\n")
+            outfs.write(f"  Signature Header Size: {self.signature_header_size:0x}\n")
+            outfs.write(f"  Signature Size:       {self.signature_size:0x}\n")
+            if self.signature_header is not None:
+                self.signature_header.print(compact=compact, outfs=outfs)
+            else:
+                outfs.write("  Signature Header:      NONE\n")
+        else:
+            csv = "ESL:"
+            csv += f"{str(self.signature_type)}"
+            csv += f",{self.signature_list_size:0x}"
+            csv += f",{self.signature_header_size:0x}"
+            csv += f",{self.signature_size:0x}"
+            if self.signature_header is not None:
+                csv += self.signature_header.print(compact=compact, outfs=outfs)
+            else:
+                csv += ",NONE"
+            outfs.write(csv)
+            outfs.write("\n")
+
+        if self.signature_data_list is not None:
+            for a in self.signature_data_list:
+                a.print(compact=compact, outfs=outfs)
+
     @property
     def SignatureData_List(self) -> list:
         """Returns the Signature Data List."""
         warn("SignatureData_List is deprecated. Use signature_data_list instead.", DeprecationWarning, 2)
         return self.signature_data_list
 
+    def write(self, fs: BinaryIO) -> None:
+        """Serializes the object and writes it to a filestream.
+
+        Raises:
+            (Exception): Invalid filestream
+            (Exception): Uninitialized Sig header
+        """
+        if fs is None:
+            raise Exception("Invalid File Output Stream")
+        if (self.signature_header is None) and (self.signature_header_size == -1):
+            raise Exception("Invalid object.  Uninitialized Sig Header")
+
+        fs.write(self.signature_type.bytes_le)
+        fs.write(struct.pack("<I", self.signature_list_size))
+        fs.write(struct.pack("<I", self.signature_header_size))
+        fs.write(struct.pack("<I", self.signature_size))
+        if self.signature_header is not None:
+            self.signature_header.write(fs)
+
+        if self.signature_data_list is not None:
+            for a in self.signature_data_list:
+                a.write(fs)
+
+    def PopulateFromFileStream(self, fs: BinaryIO) -> None:
+        """Decodes a filestream and generates the structure.
+
+        Args:
+            fs (BinaryIO): filestream to load from
+
+        Raises:
+            (Exception): Invalid filestream
+            (Exception): Invalid filestream size
+            (Exception): Invalid siglist
+            (Exception): Invalid parsing
+        """
+        warn("PopulateFromFileStream() is deprecated, use decode() instead.", DeprecationWarning, 2)
+        self.decode(fs)
+
+    def MergeSignatureList(self, esl: "EfiSignatureList") -> None:
+        """Add the EfiSignatureData entries within the supplied EfiSignatureList to the current object.
+
+        No sorting or deduplication is performed, the EfiSignatureData elements are simply appended
+        """
+        if not isinstance(esl, EfiSignatureList):
+            raise Exception("Parameter 1 'esl' must be of type EfiSignatureList")
+
+        if self.signature_type != esl.signature_type:
+            raise Exception("Signature Types must match")
+
+        if self.signature_header_size > 0 or esl.signature_header_size > 0:
+            raise Exception("Merge does not support Signature Headers")
+        self.signature_header_size = 0
+
+        if esl.signature_list_size == EfiSignatureList.STATIC_STRUCT_SIZE:
+            # supplied EfiSignatureList is empty, return
+            return
+
+        FixedSizeData = esl.signature_data_list[0].FIXED_SIZE
+        if not FixedSizeData:
+            raise Exception("Can only merge EfiSignatureLists with fixed-size data elements")
+
+        if self.signature_data_list is None:
+            self.signature_data_list = []
+            self.signature_size = esl.signature_size
+
+        self.signature_data_list += esl.signature_data_list
+        self.signature_list_size += esl.signature_list_size - EfiSignatureList.STATIC_STRUCT_SIZE
+
     @SignatureData_List.setter
     def SignatureData_List(self, value: list) -> None:
         """Sets the Signature Data List."""
         warn("SignatureData_List is deprecated. Use signature_data_list instead.", DeprecationWarning, 2)
         self.signature_data_list = value
+
+    def GetBytes(self) -> bytes:
+        """Return bytes array produced by Write()."""
+        warn("GetBytes() is deprecated, use encode() instead.", DeprecationWarning, 2)
+        return self.encode()
+
+    def encode(self) -> bytes:
+        """Return bytes array produced by Write()."""
+        with io.BytesIO() as fs:
+            self.write(fs)
+            return fs.getvalue()
 
     def decode(self, fs: BinaryIO) -> None:
         """Decodes a filestream and generates the structure.
@@ -670,55 +868,6 @@ class EfiSignatureList(CommonUefiStructure):
             a = EfiSignatureDataFactory.factory(fs, self.signature_type, self.signature_size)
             self.signature_data_list.append(a)
 
-    def PopulateFromFileStream(self, fs: BinaryIO) -> None:
-        """Decodes a filestream and generates the structure.
-
-        Args:
-            fs (BinaryIO): filestream to load from
-
-        Raises:
-            (Exception): Invalid filestream
-            (Exception): Invalid filestream size
-            (Exception): Invalid siglist
-            (Exception): Invalid parsing
-        """
-        warn("PopulateFromFileStream() is deprecated, use decode() instead.", DeprecationWarning, 2)
-        self.decode(fs)
-
-    def Print(self, compact: bool = False, outfs: IO = sys.stdout) -> None:
-        """Prints to the console."""
-        warn("Print() is deprecated, use print() instead().", DeprecationWarning, 2)
-        self.print(compact=compact, outfs=outfs)
-
-    def print(self, compact: bool = False, outfs: IO = sys.stdout) -> None:
-        """Prints to the console."""
-        if not compact:
-            outfs.write("EfiSignatureList\n")
-            outfs.write(f"  Signature Type:        {str(self.signature_type)}\n")
-            outfs.write(f"  Signature List Size:   {self.signature_list_size:0x}\n")
-            outfs.write(f"  Signature Header Size: {self.signature_header_size:0x}\n")
-            outfs.write(f"  Signature Size:       {self.signature_size:0x}\n")
-            if self.signature_header is not None:
-                self.signature_header.print(compact=compact, outfs=outfs)
-            else:
-                outfs.write("  Signature Header:      NONE\n")
-        else:
-            csv = "ESL:"
-            csv += f"{str(self.signature_type)}"
-            csv += f",{self.signature_list_size:0x}"
-            csv += f",{self.signature_header_size:0x}"
-            csv += f",{self.signature_size:0x}"
-            if self.signature_header is not None:
-                csv += self.signature_header.print(compact=compact, outfs=outfs)
-            else:
-                csv += ",NONE"
-            outfs.write(csv)
-            outfs.write("\n")
-
-        if self.signature_data_list is not None:
-            for a in self.signature_data_list:
-                a.print(compact=compact, outfs=outfs)
-
     def Write(self, fs: BinaryIO) -> None:
         """Serializes the object and writes it to a filestream.
 
@@ -729,159 +878,10 @@ class EfiSignatureList(CommonUefiStructure):
         warn("Write() is deprecated, use write() instead", DeprecationWarning, 2)
         self.write(fs)
 
-    def write(self, fs: BinaryIO) -> None:
-        """Serializes the object and writes it to a filestream.
-
-        Raises:
-            (Exception): Invalid filestream
-            (Exception): Uninitialized Sig header
-        """
-        if fs is None:
-            raise Exception("Invalid File Output Stream")
-        if (self.signature_header is None) and (self.signature_header_size == -1):
-            raise Exception("Invalid object.  Uninitialized Sig Header")
-
-        fs.write(self.signature_type.bytes_le)
-        fs.write(struct.pack("<I", self.signature_list_size))
-        fs.write(struct.pack("<I", self.signature_header_size))
-        fs.write(struct.pack("<I", self.signature_size))
-        if self.signature_header is not None:
-            self.signature_header.write(fs)
-
-        if self.signature_data_list is not None:
-            for a in self.signature_data_list:
-                a.write(fs)
-
-    def GetBytes(self) -> bytes:
-        """Return bytes array produced by Write()."""
-        warn("GetBytes() is deprecated, use encode() instead.", DeprecationWarning, 2)
-        return self.encode()
-
-    def encode(self) -> bytes:
-        """Return bytes array produced by Write()."""
-        with io.BytesIO() as fs:
-            self.write(fs)
-            return fs.getvalue()
-
-    def AddSignatureHeader(self, SigHeader: bytes, SigSize: int = 0) -> None:
-        """Adds the Signature Header.
-
-        Raises:
-            (Exception): Signature header already set
-        """
-        if self.signature_header is not None:
-            raise Exception("Signature Header already set")
-
-        if self.signature_header_size != -1:
-            raise Exception("Signature Header already set (size)")
-
-        if self.signature_size != 0:
-            raise Exception("Signature Size already set")
-
-        if self.signature_data_list is not None:
-            raise Exception("Signature Data List is already initialized")
-
-        self.signature_header = SigHeader
-        if SigHeader is None:
-            self.signature_header_size = 0
-            self.signature_size = SigSize
-        else:
-            self.signature_header_size = SigHeader.get_total_size()
-            self.signature_size = SigHeader.GetSizeOfSignatureDataEntry()
-            self.signature_list_size += self.signature_header_size
-
-    def AddSignatureData(
-        self, SigDataObject: Tuple["EfiSignatureDataEfiCertX509", "EfiSignatureDataEfiCertSha256"]
-    ) -> None:
-        """Adds the Signature Data.
-
-        Raises:
-            (Exception): Signature size does not match Sig Data Object size
-        """
-        if self.signature_size == 0:
-            raise Exception("Before adding Signature Data you must have set the Signature Size")
-
-        if self.signature_size != SigDataObject.get_total_size():
-            raise Exception("Can't add Signature Data of different size")
-
-        if self.signature_data_list is None:
-            self.signature_data_list = []
-
-        self.signature_data_list.append(SigDataObject)
-        self.signature_list_size += self.signature_size
-
-    def MergeSignatureList(self, esl: "EfiSignatureList") -> None:
-        """Add the EfiSignatureData entries within the supplied EfiSignatureList to the current object.
-
-        No sorting or deduplication is performed, the EfiSignatureData elements are simply appended
-        """
-        if not isinstance(esl, EfiSignatureList):
-            raise Exception("Parameter 1 'esl' must be of type EfiSignatureList")
-
-        if self.signature_type != esl.signature_type:
-            raise Exception("Signature Types must match")
-
-        if self.signature_header_size > 0 or esl.signature_header_size > 0:
-            raise Exception("Merge does not support Signature Headers")
-        self.signature_header_size = 0
-
-        if esl.signature_list_size == EfiSignatureList.STATIC_STRUCT_SIZE:
-            # supplied EfiSignatureList is empty, return
-            return
-
-        FixedSizeData = esl.signature_data_list[0].FIXED_SIZE
-        if not FixedSizeData:
-            raise Exception("Can only merge EfiSignatureLists with fixed-size data elements")
-
-        if self.signature_data_list is None:
-            self.signature_data_list = []
-            self.signature_size = esl.signature_size
-
-        self.signature_data_list += esl.signature_data_list
-        self.signature_list_size += esl.signature_list_size - EfiSignatureList.STATIC_STRUCT_SIZE
-
-    def SortBySignatureDataValue(self, deduplicate: bool = True) -> "EfiSignatureList":
-        """Sort self's signature_data_list by signature_data values (ignores SigOwner) & optionally deduplicate.
-
-        When deduplicate is true, remove duplicate signature_data values from self and return them in an
-        EfiSignatureList.  This EfiSignatureList of duplicates is itself not deduplicated.
-
-        When deduplicate is false, returns an empty EfiSignatureList (has 0 Data elements)
-        """
-        # initialize the duplicate list, an EFI_SIGNATURE_LIST with no signature data entries
-        dupes = EfiSignatureList(typeguid=self.signature_type)
-        dupes.signature_list_size = EfiSignatureList.STATIC_STRUCT_SIZE
-        dupes.signature_header_size = self.signature_header_size
-        dupes.signature_header = self.signature_header
-        dupes.signature_size = 0
-        dupes.signature_data_list = []
-
-        # if nothing to sort, return the empty dupe list
-        if self.signature_data_list is None or len(self.signature_data_list) == 1:
-            return dupes
-
-        self.signature_data_list.sort(key=attrgetter("signature_data"))
-
-        if deduplicate is False:
-            return dupes  # return empty dupe list without performing deduplicate
-
-        # perform deduplicate on self
-        last = len(self.signature_data_list) - 1  # index of the last item
-        for i in range(last - 1, -1, -1):
-            if self.signature_data_list[last].signature_data == self.signature_data_list[i].signature_data:
-                dupes.signature_data_list.insert(0, self.signature_data_list[last])
-                dupes.signature_list_size += self.signature_size
-                del self.signature_data_list[last]
-                self.signature_list_size -= self.signature_size
-                last = i
-            else:
-                last = i
-
-        # only initialize dupes.signature_size if duplicate elements are present
-        if len(dupes.signature_data_list) > 0:
-            dupes.signature_size = self.signature_size
-
-        return dupes
+    def Print(self, compact: bool = False, outfs: IO = sys.stdout) -> None:
+        """Prints to the console."""
+        warn("Print() is deprecated, use print() instead().", DeprecationWarning, 2)
+        self.print(compact=compact, outfs=outfs)
 
 
 class EfiSignatureDatabase(CommonUefiStructure):
