@@ -455,8 +455,6 @@ class definition:
 
     def __eq__(self, other: "definition") -> bool:
         """Enables equality comparisons (a == b)."""
-        if type(other) is not definition:
-            return False
         return other.name == self.name
 
 
