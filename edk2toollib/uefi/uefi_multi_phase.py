@@ -196,14 +196,13 @@ class EfiVariableAttributes(object):
                 result.append(EfiVariableAttributes.SHORT_STRING_MAP[key])
         return ",".join(result)
 
-    def __str__(
-        self,
-    ) -> str:
+    def __str__(self) ->str:
         """String representation of the attributes.
 
         Returns:
             Long form of the attributes (Ex. "EFI_VARIABLE_BOOTSERVICE_ACCESS,EFI_VARIABLE_NON_VOLATILE")
         """
+        """TODO: Implement this function"""
         result = []
         for key in EfiVariableAttributes.STRING_MAP:
             if self.attributes & key:
