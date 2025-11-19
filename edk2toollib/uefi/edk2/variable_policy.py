@@ -25,47 +25,40 @@ class VariableLockOnVarStatePolicy(object):
         // CHAR16   Name[];           // Variable Length Field
     } VARIABLE_LOCK_ON_VAR_STATE_POLICY;
     """
-
-    _HdrStructFormat = "<16sBB"
+    _HdrStructFormat = '<16sBB'
     _HdrStructSize = struct.calcsize(_HdrStructFormat)
 
-    def __init__(self) -> "VariableLockOnVarStatePolicy":
+    def __init__(self) ->'VariableLockOnVarStatePolicy':
         """Initializes the Variable Lock On Var State Policy."""
         self.Namespace = uuid.UUID(bytes=b"\x00" * 16)
         self.Value = 0
+        self.Reserved = 0
         self.Name = None
 
-    def __str__(self) -> str:
+    def __str__(self) ->str:
         """String representation of the object."""
-        return "VARIABLE_LOCK_ON_VAR_STATE_POLICY(%s, %d, %s)" % (self.Namespace, self.Value, self.Name)
+        return "LOCK_ON_VAR_STATE(%s, %s, 0x%02X)" % (self.Namespace, self.Name, self.Value)
 
-    def decode(self, buffer: IO) -> bytes:
+    def decode(self, buffer: IO) ->bytes:
         """Load this object from a bytes buffer.
 
         Returns:
             (obj): any remaining buffer
         """
-        (_namespace, self.Value, _) = struct.unpack(self._HdrStructFormat, buffer[: self._HdrStructSize])
-
+        # Unpack the header portion (Namespace, Value, Reserved)
+        _namespace, self.Value, self.Reserved = struct.unpack(
+            self._HdrStructFormat,
+            buffer[:self._HdrStructSize]
+        )
         self.Namespace = uuid.UUID(bytes_le=_namespace)
-
-        # Scan the rest of the buffer for a \x00\x00 to terminate the string.
-        buffer = buffer[self._HdrStructSize :]
-        if len(buffer) < 4:
-            raise ValueError("Buffer too short!")
-
-        string_end = None
-        for i in range(0, len(buffer), 2):
-            if buffer[i] == 0 and buffer[i + 1] == 0:
-                string_end = i + 2
-                break
-
-        if string_end is None:
-            raise ValueError("String end not detected!")
-
-        self.Name = buffer[:string_end].decode("utf-16").strip("\x00")
-
-        return buffer[string_end:]
+        
+        # The name is a variable-length UTF-16 string after the header
+        name_start = self._HdrStructSize
+        name_end = len(buffer)
+        if name_start < name_end:
+            self.Name = buffer[name_start:name_end].decode("utf-16").strip("\x00")
+        
+        return buffer[name_end:]
 
 
 class VariablePolicyEntry(object):
