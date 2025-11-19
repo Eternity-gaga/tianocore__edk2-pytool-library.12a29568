@@ -232,10 +232,10 @@ class FmpCapsuleHeaderClass(object):
         """Returns the embedded driver at the index."""
         return self._EmbeddedDriverList[Index]
 
-    def AddFmpCapsuleImageHeader(self, FmpCapsuleHeader: "FmpCapsuleImageHeaderClass") -> None:
+    def AddFmpCapsuleImageHeader(self, FmpCapsuleHeader:
+        'FmpCapsuleImageHeaderClass') ->None:
         """Adds an Fmp Capsule Image header to the list."""
         self._FmpCapsuleImageHeaderList.append(FmpCapsuleHeader)
-        self.PayloadItemCount += 1
 
     def GetFmpCapsuleImageHeader(self, Index: int) -> "FmpCapsuleImageHeaderClass":
         """Returns the Fmp Capsule Image header at the index."""
