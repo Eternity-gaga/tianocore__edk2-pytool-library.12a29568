@@ -384,25 +384,6 @@ def FindToolInWinSdk(tool: str, product: str = None, arch: str = None) -> str:
     windows_ver_regex = re.compile(r"\d+\.\d+\.\d+\.\d+")
     top_version_so_far = -1
     top_match = None
-    # Look at in match in the tree
-    for match in glob.iglob(search_pattern, recursive=True):
-        match_file = match[match_offset:]  # strip off the root
-        match_front, match_end = os.path.split(match_file)  # split off the filename
-        versions = windows_ver_regex.findall(match_front)  # look for windows versions
-        top_ver_match = 0
-        if not _CheckArchOfMatch(match_front):  # make sure it's a good arch for us
-            continue
-        if len(versions) == 0:
-            top_ver_match = "0.0.0.0"  # if we have a bad version, we should fall to a bad version
-        for version in versions:  # find the highest version if there are multiple in this?
-            is_current_sdk_version = _CompareWindowVersions(version, sdk_ver) == 0
-            if _CompareWindowVersions(version, top_ver_match) > 0 or is_current_sdk_version:
-                top_ver_match = version
-        # if we have a highest version or one that matches our current from environment variables?
-        is_current_sdk_version = _CompareWindowVersions(top_ver_match, sdk_ver) == 0
-        if _CompareWindowVersions(top_ver_match, top_version_so_far) > 0 or is_current_sdk_version:
-            top_version_so_far = top_ver_match
-            top_match = match
     if top_match is None:
         logging.critical("We weren't able to find {}".format(tool))
     return top_match
