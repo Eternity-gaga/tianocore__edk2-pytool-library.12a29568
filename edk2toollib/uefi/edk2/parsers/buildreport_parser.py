@@ -220,24 +220,25 @@ class BuildReport(object):
         MODULE = "MODULE"
         UNKNOWN = "UNKNOWN"
 
-    def __init__(self, filepath: str, ws: str, packagepathcsv: str, protectedWordsDict: dict) -> "RegionTypes":
+    def __init__(self, filepath: str, ws: str, packagepathcsv: str,
+        protectedWordsDict: dict) ->'RegionTypes':
         """Inits an empty BuildReport object."""
+        self.ReportFile = filepath
+        self.Workspace = ws
+        self.PackagePathList = packagepathcsv.split(os.pathsep) if packagepathcsv else []
+        self.ProtectedWords = protectedWordsDict
+        self.PathConverter = pu.Edk2Path(ws, self.PackagePathList)
+    
+        # Initialize empty attributes
         self.PlatformName = ""
         self.DscPath = ""
         self.FdfPath = ""
         self.BuildOutputDir = ""
-        self.ReportFile = filepath
-        self.Modules = {}  # fill this in with objects of ModuleSummary type
-        self._ReportContents = ""
-        self._Regions = []  # fill this in with tuple (type, start, end)
-        self.Workspace = ws  # needs to contain the trailing slash
-        self.PackagePathList = []
-        for a in packagepathcsv.split(","):
-            a = a.strip()
-            if len(a) > 0:
-                self.PackagePathList.append(a)
-        self.ProtectedWords = protectedWordsDict
-        self.PathConverter = pu.Edk2Path(self.Workspace, self.PackagePathList)
+        self.Modules = {}
+    
+        # Internal parsing variables
+        self._Regions = []
+        self._ReportContents = []
 
     #
     # do region level parsing
