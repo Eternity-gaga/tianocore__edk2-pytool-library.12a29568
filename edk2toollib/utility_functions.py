@@ -350,14 +350,6 @@ def CatalogSignWithSignTool(
 
     Signing is catalog format which is an attached signature
     """
-    # check signtool path
-    if not os.path.exists(SignToolPath):
-        logging.error("Path to signtool invalid.  %s" % SignToolPath)
-        return -1
-
-    # Adjust for spaces in the path (when calling the command).
-    if " " in SignToolPath:
-        SignToolPath = '"' + SignToolPath + '"'
 
     OutputDir = os.path.dirname(ToSignFilePath)
     # Signtool docs https://docs.microsoft.com/en-us/dotnet/framework/tools/signtool-exe
