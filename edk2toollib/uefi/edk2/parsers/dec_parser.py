@@ -125,8 +125,6 @@ class PcdDeclarationEntry:
         self.type = ""
         self.id = ""
         self.package_name = packagename
-        if rawtext is not None:
-            self._parse(rawtext)
 
     def _parse(self, rawtext: str) -> None:
         """Parses the PcdDeclaration Entry for one PCD."""
