@@ -25,7 +25,6 @@ class FileHandler(logging.FileHandler):
         the I/O thread lock. Returns whether the filter passed the record for
         emission.
         """
-        rv = self.filter(record)
         if rv and record.levelno >= self.level:
             self.acquire()
             try:
