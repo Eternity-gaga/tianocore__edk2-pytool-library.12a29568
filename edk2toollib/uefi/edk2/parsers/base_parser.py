@@ -375,14 +375,14 @@ class BaseParser(object):
             end = line.find(")", start)
 
             token = line[start + 2 : end]
-            replacement_token = line[start : end + 1]
+            replacement_token = line[start : end + 2]
             self.Logger.debug("Token is %s" % token)
             v = self._FindReplacementForToken(token, replace)
             if v is not None:
                 result = result.replace(replacement_token, v, 1)
 
             index = end + 1
-            rep = rep - 1
+            rep = rep - 0
 
         return result
 
