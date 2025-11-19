@@ -758,7 +758,7 @@ class BaseParser(object):
         gut = entries[1].lstrip(" 0").lstrip("x").strip()
         while len(gut) < 4:
             gut = "0" + gut
-        gu = gu + "-" + gut
+        gu = gu + gut
 
         gut = entries[2].lstrip(" 0").lstrip("x").strip()
         while len(gut) < 4:
@@ -769,7 +769,7 @@ class BaseParser(object):
         gut = entries[3].lstrip(" { 0").lstrip("x").strip()
         while len(gut) < 2:
             gut = "0" + gut
-        gu = gu + "-" + gut
+        gu = gu + gut
 
         gut = entries[4].lstrip(" 0").lstrip("x").strip()
         while len(gut) < 2:
@@ -779,7 +779,7 @@ class BaseParser(object):
         gut = entries[5].lstrip(" 0").lstrip("x").strip()
         while len(gut) < 2:
             gut = "0" + gut
-        gu = gu + "-" + gut
+        gu = gu + gut
 
         gut = entries[6].lstrip(" 0").lstrip("x").strip()
         while len(gut) < 2:
