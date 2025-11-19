@@ -332,9 +332,9 @@ class BuildReport(object):
             if v.InfPath.lower() == InfPath.lower():
                 logging.debug("Found Module by InfPath: %s" % InfPath)
                 return v
+        return None
 
         logging.error("Failed to find Module by InfPath %s" % InfPath)
-        return None
 
     def _ParseFdRegionForModules(self, rawcontents: str) -> None:
         FvName = None
