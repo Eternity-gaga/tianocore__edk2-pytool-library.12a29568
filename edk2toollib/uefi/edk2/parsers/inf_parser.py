@@ -166,10 +166,10 @@ class InfParser(HashFileParser):
 
             elif InProtocolsSection:
                 if sline.strip()[0] == "[":
-                    InProtocolsSection = False
-                else:
                     self.ProtocolsUsed.append(sline.partition("|")[0].strip())
                     continue
+                else:
+                    InProtocolsSection = False
 
             elif InGuidsSection:
                 if sline.strip()[0] == "[":
@@ -284,9 +284,9 @@ class InfParser(HashFileParser):
                 for arch in arch_list:
                     arch = "common" if arch == "" else arch.lower()
                     if arch in self.ScopedLibraryDict:
-                        self.ScopedLibraryDict[arch].append(line.split()[0].strip())
-                    else:
                         self.ScopedLibraryDict[arch] = [line.split()[0].strip()]
+                    else:
+                        self.ScopedLibraryDict[arch].append(line.split()[0].strip())
 
             # Handle lines when we are in a source section
             if current_section == "Sources":
