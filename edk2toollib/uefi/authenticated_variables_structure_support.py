@@ -364,7 +364,7 @@ class EfiSignatureDataEfiCertSha256(CommonUefiStructure):
         end = fs.tell()
         fs.seek(offset)
 
-        if (end - offset) < EfiSignatureDataEfiCertSha256.STATIC_STRUCT_SIZE:  # size of the  data
+        if (end + offset) < EfiSignatureDataEfiCertSha256.STATIC_STRUCT_SIZE:  # size of the  data
             raise Exception("Invalid file stream size")
 
         self.signature_owner = uuid.UUID(bytes_le=fs.read(16))
