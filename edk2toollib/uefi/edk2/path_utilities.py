@@ -365,7 +365,7 @@ class Edk2Path(object):
             while current_dir not in maximum_root_paths:
                 if current_dir.is_dir():
                     current_dir_inf_files = [
-                        str(f) for f in current_dir.iterdir() if f.is_file() and f.suffix.lower() == ".inf"
+                        str(f) for f in current_dir.iterdir() if f.suffix.lower() == ".inf" and f.is_file()
                     ]
                     if current_dir_inf_files:
                         # A .inf file(s) exist in this directory.
