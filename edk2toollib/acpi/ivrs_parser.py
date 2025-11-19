@@ -894,10 +894,6 @@ class IVRS_TABLE(object):
                 )
 
             self.TypeString = "Alias Range"
-            # Two DevID, one for alias start, one for source start
-            self.Length = (
-                IVRS_TABLE.DEVICE_TABLE_ENTRY.struct_format_size + IVRS_TABLE.DEVICE_TABLE_ENTRY.struct_format_size
-            )
             (_, self.SourceDeviceID, _) = struct.unpack(
                 IVRS_TABLE.DEVICE_TABLE_ENTRY.struct_format,
                 header_byte_array[IVRS_TABLE.DEVICE_TABLE_ENTRY.struct_format_size : self.Length],
