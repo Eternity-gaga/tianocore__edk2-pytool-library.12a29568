@@ -37,46 +37,6 @@ class InfTable(TableGenerator):
         """
         self.n_jobs = kwargs.get("n_jobs", -1)
 
-    def parse(self, session: Session, pathobj: Edk2Path, env_id: str, env: dict) -> None:
-        """Parse the workspace and update the database."""
-        ws = Path(pathobj.WorkspacePath)
-        inf_entries = []
-
-        start = time.time()
-        files = list(ws.glob("**/*.inf"))
-        files = [file for file in files if not file.is_relative_to(ws / "Build")]
-        inf_entries = Parallel(n_jobs=self.n_jobs)(delayed(self._parse_file)(fname, pathobj) for fname in files)
-
-        all_inf = {inf.path: inf for inf in session.query(Inf).all()}
-        all_source = {source.path: source for source in session.query(Source).all()}
-        all_libs = {lib.name: lib for lib in session.query(Library).all()}
-        to_add = []
-        for entry, source_list, lib_list in inf_entries:
-            # Could parse a Windows INF file, which is not a EDKII INF file
-            # and won't have a guid. GUIDS are required for INFs so we can
-            # assume if it does not have a guid, its the wrong type of INF
-            if entry.guid == "":
-                continue
-            if entry.path in all_inf:
-                continue
-            for source in source_list:
-                if source not in all_source:
-                    all_source[source] = Source(path=source)
-                entry.sources.append(all_source[source])
-            for lib in lib_list:
-                if lib not in all_libs:
-                    all_libs[lib] = Library(name=lib)
-                entry.libraries.append(all_libs[lib])
-            to_add.append(entry)
-            all_inf[entry.path] = entry
-
-        session.add_all(to_add)
-
-        logging.debug(
-            f"{self.__class__.__name__}: Parsed {len(inf_entries)} .inf files took; "
-            f"{round(time.time() - start, 2)} seconds."
-        )
-
     def _parse_file(self, filename: str, pathobj: Edk2Path) -> dict:
         inf_parser = InfP().SetEdk2Path(pathobj)
         inf_parser.ParseFile(filename)

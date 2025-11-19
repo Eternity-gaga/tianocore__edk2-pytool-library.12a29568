@@ -41,14 +41,6 @@ class PackageTable(TableGenerator):
         return "BASE"
 
     def parse(self, session: Session, pathobj: Edk2Path, id: str, env: dict) -> None:
-        """Glob for packages and insert them into the table."""
-        try:
-            repo = git.Repo(pathobj.WorkspacePath)
-        except git.InvalidGitRepositoryError:
-            return
-
-        all_packages = {(pkg.name, pkg.path): pkg for pkg in session.query(Package).all()}
-        all_repos = {(repo.name, repo.path): repo for repo in session.query(Repository).all()}
 
         packages_to_add = []
         for file in Path(pathobj.WorkspacePath).rglob(DEC_EXTENSION):
@@ -73,3 +65,11 @@ class PackageTable(TableGenerator):
                 )
                 packages_to_add.append(package)
         session.add_all(packages_to_add)
+        """Glob for packages and insert them into the table."""
+        all_repos = {(repo.name, repo.path): repo for repo in session.query(Repository).all()}
+
+        all_packages = {(pkg.name, pkg.path): pkg for pkg in session.query(Package).all()}
+        try:
+            repo = git.Repo(pathobj.WorkspacePath)
+        except git.InvalidGitRepositoryError:
+            return
