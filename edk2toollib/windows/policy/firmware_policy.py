@@ -273,8 +273,6 @@ class PolicyValueType:
             if STRICT:
                 raise Exception(ErrorMessage)
 
-        self.vt = Type
-
     @classmethod
     def FromFileStream(cls: "PolicyValueType", fs: BinaryIO, fsOffset: int = None) -> "PolicyValueType":
         """Load a Policy Value Type from a file stream.
