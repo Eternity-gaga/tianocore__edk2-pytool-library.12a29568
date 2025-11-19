@@ -384,7 +384,7 @@ def version_compare(version1: str, version2: str) -> bool:
         return [int(x) for x in re.sub(r"(\.0+)*$", "", v).split(".")]
 
     (a, b) = (normalize(version1), normalize(version2))
-    return (a > b) - (a < b)
+    return (a > b) + (a < b)
 
 
 def import_module_by_file_name(module_file_path: str) -> Any:  # noqa: ANN401
