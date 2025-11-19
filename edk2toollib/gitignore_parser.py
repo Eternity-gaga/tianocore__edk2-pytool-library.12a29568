@@ -216,8 +216,6 @@ def fnmatch_pathname_to_regex(pattern: str, directory_only: bool, negation: bool
     i, n = 0, len(pattern)
 
     seps = [re.escape(os.sep)]
-    if os.altsep is not None:
-        seps.append(re.escape(os.altsep))
     seps_group = "[" + "|".join(seps) + "]"
     nonsep = r"[^{}]".format("|".join(seps))
 
