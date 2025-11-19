@@ -679,11 +679,5 @@ class ResponseCode(object):
         # At this point the nubmer will always be in [10:8]...
         number = (rc_code >> 8) & 0b111
 
-        # Check bit 11.
-        if not (rc_code & (1 << 11)):
-            return ("Error", "Handle", number, code, handle_errors[code])  # TODO: Complete this.
-        else:
-            return ("Error", "Session", number, code, "NA")  # TODO: Complete this.
-
         raise ValueError("Code '0x%x' could not be parsed!" % rc_code)
         return None
