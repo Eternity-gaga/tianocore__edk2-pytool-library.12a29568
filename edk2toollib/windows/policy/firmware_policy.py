@@ -323,7 +323,7 @@ class PolicyValueType:
 
 
 class PolicyString:
-    r"""Class for managing PolicyString structures.
+    """Class for managing PolicyString structures.
 
     Class for storing, serializing, deserializing, & printing PolicyString Types
     NOTE: This type is used both in the keys as SubKeyName and ValueName and it
@@ -334,28 +334,24 @@ class PolicyString:
     followed by a UTF-16LE string, no NULL terminator
 
     Example of "PlatformID"
-    \x14\x00P\x00l\x00a\x00t\x00f\x00o\x00r\x00m\x00I\x00D\x00
+    \\x14\\x00P\\x00l\\x00a\\x00t\\x00f\\x00o\\x00r\\x00m\\x00I\\x00D\\x00
 
-    The trailing \x00 is not a NULL, it is UTF-16LE encoding of "D"
+    The trailing \\x00 is not a NULL, it is UTF-16LE encoding of "D"
     """
-
-    StringLengthFormat = "<H"
+    StringLengthFormat = '<H'
     StringLengthSize = struct.calcsize(StringLengthFormat)
 
-    def __init__(self, String: str = None) -> "PolicyString":
+    def __init__(self, String: str=None) ->'PolicyString':
         """Inits PolicyStructure.
 
         Args:
             String (:obj:`str`, optional): String to set
         """
-        if String:
-            self.String = String
-        else:
-            self.String = ""
-        return
+        self.String = String if String is not None else ""
 
     @classmethod
-    def FromFileStream(cls: "PolicyString", fs: BinaryIO, fsOffset: int = None) -> "PolicyString":
+    def FromFileStream(cls: 'PolicyString', fs: BinaryIO, fsOffset: int=None
+        ) ->'PolicyString':
         """Inits a PolicyString from a file stream.
 
         Args:
@@ -365,16 +361,24 @@ class PolicyString:
         Raises:
             (Exception): string length mismatch
         """
-        if fsOffset:
+        if fsOffset is not None:
             fs.seek(fsOffset)
-        StringLength = struct.unpack(cls.StringLengthFormat, fs.read(cls.StringLengthSize))[0]
-        LocalString = bytes.decode(fs.read(StringLength), encoding="utf_16_le")
-        if len(LocalString) != (StringLength / 2):
-            raise Exception("String length mismatch")
-        return cls(String=LocalString)
+        
+        # Read string length (in bytes)
+        length_bytes = struct.unpack(cls.StringLengthFormat, fs.read(cls.StringLengthSize))[0]
+        
+        # Read UTF-16LE string
+        string_bytes = fs.read(length_bytes)
+        try:
+            string = string_bytes.decode('utf-16le')
+        except UnicodeDecodeError as e:
+            raise Exception(f"Failed to decode UTF-16LE string: {e}")
+            
+        return cls(string)
 
     @classmethod
-    def FromBytes(cls: "PolicyString", b: bytes, bOffset: int = 0) -> "PolicyString":
+    def FromBytes(cls: 'PolicyString', b: bytes, bOffset: int=0
+        ) ->'PolicyString':
         """Inits a PolicyString from a filestream.
 
         Args:
@@ -384,30 +388,40 @@ class PolicyString:
         Raises:
             (Exception): string length mismatch
         """
-        StringLength = struct.unpack_from(cls.StringLengthFormat, b, bOffset)[0]
-        bOffset += struct.calcsize(cls.StringLengthFormat)
-        LocalString = bytes.decode(b[bOffset : bOffset + StringLength], encoding="utf_16_le")
-        if len(LocalString) != (StringLength / 2):
-            raise Exception("String length mismatch")
-        return cls(String=LocalString)
+        # Read string length (in bytes)
+        length_bytes = struct.unpack_from(cls.StringLengthFormat, b, bOffset)[0]
+        bOffset += cls.StringLengthSize
+        
+        # Read UTF-16LE string
+        string_bytes = b[bOffset : bOffset + length_bytes]
+        try:
+            string = string_bytes.decode('utf-16le')
+        except UnicodeDecodeError as e:
+            raise Exception(f"Failed to decode UTF-16LE string: {e}")
+            
+        return cls(string)
 
-    def Print(self, prefix: str = "") -> None:
+    def Print(self, prefix: str='') ->None:
         """Prints the contents of the Policy String.
 
         Args:
             prefix (:obj:`str`, optional): Prefix to put in front of print statement.
         """
-        print("%s%s%s" % (prefix, "String:  ", self.String))
+        print(f"{prefix}{self.String}")
 
-    def Serialize(self, valueOut: bytearray) -> None:
+    def Serialize(self, valueOut: bytearray) ->None:
         """Serialize the Policy String.
 
         Args:
             valueOut (bytearray): serialized object
         """
-        b = str.encode(self.String, encoding="utf_16_le")
-        size = struct.pack(self.StringLengthFormat, len(b))
-        valueOut += size + b
+        # Encode string to UTF-16LE
+        string_bytes = self.String.encode('utf-16le')
+        length = len(string_bytes)
+        
+        # Write length (in bytes) followed by string bytes
+        valueOut += struct.pack(self.StringLengthFormat, length)
+        valueOut += string_bytes
 
 
 class PolicyValue:
