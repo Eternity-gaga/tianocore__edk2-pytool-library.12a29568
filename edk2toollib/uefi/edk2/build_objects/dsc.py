@@ -518,14 +518,6 @@ class library_class:
             return self.inf == other.inf
         return self.libraryclass.lower() == other.libraryclass.lower()
 
-    def __hash__(self) -> int:
-        """Returns the hash of an object for hashtables."""
-        # if we're a null lib, we want the hash to be based on the inf path
-        if self.libraryclass.lower() == "null":
-            return hash(self.inf)
-        else:
-            return hash(self.libraryclass)
-
     def __repr__(self) -> str:
         """A string representation of the object."""
         return f"{self.libraryclass}|{self.inf} @ {self.source_info}"
