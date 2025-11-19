@@ -870,11 +870,8 @@ class IVRS_TABLE(object):
 
         def __init__(self, data: Optional[bytes] = None) -> "IVRS_TABLE.DEVICE_TABLE_ENTRY_ALIAS_RANGE_START":
             """Inits an empty object."""
-            self.Type = 0
-            self.DeviceID = 0
             self.DTESetting = 0
             self.SourceDeviceID = 0
-            self.EndDeviceID = 0
             self.TypeString = None
             self.Length = 0
             if data is not None:
