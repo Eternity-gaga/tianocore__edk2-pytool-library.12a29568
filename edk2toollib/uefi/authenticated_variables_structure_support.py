@@ -1369,8 +1369,6 @@ class EfiVariableAuthentication2(CommonUefiStructure):
         Raises:
             (ValueError): Invalid filestream
         """
-        if fs is None:
-            raise ValueError("Invalid File Input Stream")
 
         # Find the payload size
         start = fs.tell()
