@@ -165,9 +165,6 @@ class IVRS_TABLE(object):
 
             self.IVRSBit = 0
 
-            if data is not None:
-                self.Decode(data)
-
         def Decode(self, header_byte_array: bytes) -> None:
             """Loads data into the object from the header_byte_array."""
             (
