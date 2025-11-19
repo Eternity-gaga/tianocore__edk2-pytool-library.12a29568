@@ -512,7 +512,7 @@ class IVRS_TABLE(object):
                 )
             )
 
-    class DEVICE_TABLE_ENTRY(object):
+    class DEVICE_TABLE_ENTRY():
         """A Generic Device Table Entry."""
 
         struct_format = "=BHB"
@@ -520,7 +520,7 @@ class IVRS_TABLE(object):
         dte_var_ext_format = "=8s8sBB"
         dte_var_len = struct_format_size + struct.calcsize(dte_var_ext_format)
 
-        class DTE_TYPE(IntEnum):
+        class DTE_TYPE():
             """Enum for Device Table Entry Types."""
 
             RESERVED = 0
