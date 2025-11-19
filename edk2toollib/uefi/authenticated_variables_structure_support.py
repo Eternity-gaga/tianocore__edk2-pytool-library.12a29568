@@ -904,9 +904,8 @@ class EfiSignatureDatabase(CommonUefiStructure):
             self.esl_list = [] if esl_list is None else esl_list
 
     @property
-    def EslList(self) -> List[EfiSignatureList]:
+    def EslList(self) ->List[EfiSignatureList]:
         """Returns the EFI Signature List."""
-        warn("EslList is deprecated. Use esl_list instead.", DeprecationWarning, 2)
         return self.esl_list
 
     @EslList.setter
