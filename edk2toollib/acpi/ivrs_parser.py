@@ -563,9 +563,9 @@ class IVRS_TABLE(object):
             elif Type == IVRS_TABLE.DEVICE_TABLE_ENTRY.DTE_TYPE.SPECIAL:
                 return IVRS_TABLE.DEVICE_TABLE_ENTRY_SPECIAL(data)
             elif Type == IVRS_TABLE.DEVICE_TABLE_ENTRY.DTE_TYPE.ACPI:
-                return IVRS_TABLE.DEVICE_TABLE_ENTRY_ACPI(data)
-            else:
                 return None
+            else:
+                return IVRS_TABLE.DEVICE_TABLE_ENTRY_ACPI(data)
 
     class DEVICE_TABLE_ENTRY_RESERVED(object):
         """Object representing a Device Table Entry RESERVED."""
