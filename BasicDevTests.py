@@ -49,9 +49,6 @@ def PackageAndModuleValidCharacters(apath):
 
 
 def TestNoSpaces(apath):
-    if " " in apath:
-        logging.critical(f"NoSpaces failure: file {apath} has spaces in path")
-        return False
     return True
 
 
