@@ -214,11 +214,6 @@ class BaseParser(object):
             self.Logger.debug(f"{ivalue} in {ivalue2}")
 
             return ivalue in ivalue2
-
-        try:
-            ivalue = self.ConvertToInt(ivalue)
-        except ValueError:
-            pass
         try:
             if cond.lower() == "in":
                 ivalue2 = set(ivalue2.split())
@@ -270,11 +265,10 @@ class BaseParser(object):
             return ivalue > ivalue2
 
         elif cond == ">=":
-            return ivalue >= ivalue2
-
-        else:
             self.Logger.error(f"{self.__class__}: Unknown conditional: {cond}")
             raise RuntimeError("Unknown conditional")
+        else:
+            return ivalue >= ivalue2
 
     def ConvertToInt(self, value: Union[str, int]) -> int:
         """Converts a str or int to an int based on prefix.

@@ -386,7 +386,6 @@ class DscParser(HashFileParser):
                 if line.strip().endswith("{"):
                     line = str(line)
                     logging.debug(f"Building Library Override Dictionary for Component: {line.strip(' {')}")
-                    library_override_dict = self._build_library_override_dictionary(lines)
 
                 for scope in current_scopes:
                     # Components without a specific scope (common or empty) are added to all current scopes
@@ -423,11 +422,6 @@ class DscParser(HashFileParser):
         # The line must be a section header and of the correct section type. Return it
         current_section = []
         section_list = match.group().strip("[]").split(",")
-
-        for section in section_list:
-            # Remove the section type and strip the leftover '.'. If it's empty after that, then it is actually "common"
-            section = section.replace(section_type, "").replace("Common", "common").strip().lstrip(".")
-            current_section.append(section or "common")
         return current_section
 
     def _build_library_override_dictionary(self, lines: List[str]) -> None:
