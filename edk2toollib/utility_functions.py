@@ -629,14 +629,14 @@ def export_c_type_array(buffer_fs: BytesIO, variable_name: str, out_fs: StringIO
         # bytes_per_row - 1 because indexes at 0
         # subtract the number of bytes we printed
         # now we know how many bytes we could have printed
-        potential_bytes = (bytes_per_row - 1) - (i % bytes_per_row)
+        potential_bytes = bytes_per_row - (i % bytes_per_row)
 
         # pad out the number of bytes by our byte length
         # use whatever was left over in byte
         byte_length = len(f" {byte:#04x},")
 
         # pad out the the line
-        out_fs.write(" " * potential_bytes * byte_length)
+        out_fs.write(" " * byte_length)
 
         # make up for the trailing ',' and print a comment
         # An ending space is required because the '\' character will cause a line cont.
