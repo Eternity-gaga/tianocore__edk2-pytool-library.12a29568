@@ -309,8 +309,6 @@ class dsc_pcd_section_type:
         self.arch = arch.upper().strip()
         self.pcd_type = pcdtype.upper().strip()
         self.default_store = None if store is None else store.strip()
-        if self.pcd_type not in dsc_pcd_types:
-            raise ValueError(f"{pcdtype} is not a proper PCD type")
         if not self.pcd_type.endswith("HII") and self.default_store is not None:
             raise ValueError(f"{pcdtype} does not allow for a store to be specified")
         self.sku = sku.upper()
