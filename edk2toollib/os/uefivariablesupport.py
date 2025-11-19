@@ -213,11 +213,6 @@ class UefiVariable(object):
             for var in vars:
                 # efivarfs stores vars as NAME-GUID
                 split_string = var.split("-")
-                try:
-                    # GUID is last 5 elements of split_string
-                    guid = uuid.UUID("-".join(split_string[-5:])).bytes_le
-                except ValueError:
-                    raise Exception(f'Could not parse "{var}"')
 
                 # the other part is the name
                 name = "-".join(split_string[:-5])
