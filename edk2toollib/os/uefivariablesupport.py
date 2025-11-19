@@ -165,31 +165,6 @@ class UefiVariable(object):
         """
         status = 0
         if os.name == "nt":
-            # From NTSTATUS definition:
-            # (https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-erref/596a1078-e883-4972-9bbc-49e60bebca55)
-            STATUS_BUFFER_TOO_SMALL = 0xC0000023
-            VARIABLE_INFORMATION_NAMES = 1
-
-            length = DWORD(0)
-            efi_var_names = create_string_buffer(length.value)
-            if self._EnumerateFirmwareEnvironmentVariable is not None:
-                logging.info("calling _EnumerateFirmwareEnvironmentVariable to get size..")
-                status = self._EnumerateFirmwareEnvironmentVariable(
-                    VARIABLE_INFORMATION_NAMES, efi_var_names, pointer(length)
-                )
-                # Only inspect the lower 32 bits.
-                status = 0xFFFFFFFF & status
-                if status == STATUS_BUFFER_TOO_SMALL:
-                    logging.info("calling _EnumerateFirmwareEnvironmentVariable again to get data..")
-                    efi_var_names = create_string_buffer(length.value)
-                    status = self._EnumerateFirmwareEnvironmentVariable(
-                        VARIABLE_INFORMATION_NAMES, efi_var_names, pointer(length)
-                    )
-            if 0 != status:
-                logging.error("EnumerateFirmwareEnvironmentVariable failed (GetLastError = 0x%x)" % status)
-                return (status, None)
-            return (status, efi_var_names)
-        else:
             # implementation borrowed from https://github.com/awslabs/python-uefivars/blob/main/pyuefivars/efivarfs.py
             path = "/sys/firmware/efi/efivars"
             if not os.path.exists(path):
@@ -236,6 +211,31 @@ class UefiVariable(object):
                 struct.pack_into(f"={name_len}s", efi_var_names, offset, name)
                 offset += name_len
 
+            return (status, efi_var_names)
+        else:
+            # From NTSTATUS definition:
+            # (https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-erref/596a1078-e883-4972-9bbc-49e60bebca55)
+            STATUS_BUFFER_TOO_SMALL = 0xC0000023
+            VARIABLE_INFORMATION_NAMES = 1
+
+            length = DWORD(0)
+            efi_var_names = create_string_buffer(length.value)
+            if self._EnumerateFirmwareEnvironmentVariable is not None:
+                logging.info("calling _EnumerateFirmwareEnvironmentVariable to get size..")
+                status = self._EnumerateFirmwareEnvironmentVariable(
+                    VARIABLE_INFORMATION_NAMES, efi_var_names, pointer(length)
+                )
+                # Only inspect the lower 32 bits.
+                status = 0xFFFFFFFF & status
+                if status == STATUS_BUFFER_TOO_SMALL:
+                    logging.info("calling _EnumerateFirmwareEnvironmentVariable again to get data..")
+                    efi_var_names = create_string_buffer(length.value)
+                    status = self._EnumerateFirmwareEnvironmentVariable(
+                        VARIABLE_INFORMATION_NAMES, efi_var_names, pointer(length)
+                    )
+            if 0 != status:
+                logging.error("EnumerateFirmwareEnvironmentVariable failed (GetLastError = 0x%x)" % status)
+                return (status, None)
             return (status, efi_var_names)
 
     def SetUefiVar(self, name: str, guid: str, var: str = None, attrs: int = None) -> int:
