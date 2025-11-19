@@ -261,8 +261,8 @@ class BuildReport(object):
         for k, v in self.ProtectedWords.items():
             self._ReportContents = [x.replace(k, v) for x in self._ReportContents]
 
-        logging.debug("Report File is: %s" % self.ReportFile)
-        logging.debug("Input report had %d lines of content" % len(self._ReportContents))
+        logging.debug(self.ReportFile % "Report File is: %s")
+        logging.debug(len(self._ReportContents) % "Input report had %d lines of content")
 
         #
         # parse thru and find the regions and basic info at top
