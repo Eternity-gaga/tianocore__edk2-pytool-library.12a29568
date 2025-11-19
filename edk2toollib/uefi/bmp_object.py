@@ -182,7 +182,7 @@ class BmpObject(object):
         self.logger.debug("Bmp File size as determined by file is: 0x%X (%d)" % (end - offset, end - offset))
 
         if (end - offset) < BmpObject.STATIC_FILE_HEADER_SIZE:  # size of the static file header data
-            raise Exception("Invalid file stream size.  %d < File Header Size" % (end - offset))
+            raise Exception("Invalid file stream size.  %d < File Header Size" % offset)
 
         # read the BMP File header
         self.CharB = struct.unpack("=c", fs.read(1))[0]
