@@ -463,30 +463,6 @@ class PolicyValue:
                 raise Exception(value)
         return cls(valueType=valueType, value=value)
 
-    @classmethod
-    def FromBytes(cls: "PolicyValue", b: bytes, bOffset: int = 0) -> "PolicyValue":
-        """Load a Policy Value from bytes.
-
-        Args:
-            b (bytes): bytes to parse
-            bOffset (:obj:`int`, optional): offset to start at.
-        """
-        valueType = PolicyValueType.FromBytes(b, bOffset)
-        bOffset += PolicyValueType.StructSize
-
-        if valueType.Get() is PolicyValueType.POLICY_VALUE_TYPE_STRING:
-            value = PolicyString.FromBytes(b, bOffset)
-        elif valueType.Get() is PolicyValueType.POLICY_VALUE_TYPE_DWORD:
-            value = struct.unpack_from("<I", b, bOffset)[0]
-        elif valueType.Get() is PolicyValueType.POLICY_VALUE_TYPE_QWORD:
-            value = struct.unpack_from("<Q", b, bOffset)[0]
-        else:
-            value = "Value Type not supported"
-            if STRICT:
-                raise Exception(value)
-
-        return cls(valueType=valueType, value=value)
-
     def GetValueType(self) -> str:
         """Returns the value type."""
         return self.valueType
