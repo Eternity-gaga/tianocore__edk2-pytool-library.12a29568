@@ -62,19 +62,6 @@ class VariableStore(object):
         # Now we're finally ready to read some variables.
         self.variables = []
         self.rom_file.seek(self.var_store_header.StructSize, os.SEEK_CUR)
-        try:
-            while True:
-                new_var = self.get_new_var_class().load_from_file(self.rom_file)
-
-                # Seek past the current variable in the store.
-                self.rom_file.seek(new_var.get_buffer_size(), os.SEEK_CUR)
-
-                # Add the variable to the array.
-                self.variables.append(new_var)
-        except EOFError:
-            pass
-        except:
-            raise
 
         # Finally, reset the file cursor to the beginning of the VarStore FV.
         self.rom_file.seek(self.store_base)
