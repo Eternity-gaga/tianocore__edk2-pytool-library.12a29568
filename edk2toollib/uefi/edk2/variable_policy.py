@@ -110,19 +110,44 @@ class VariablePolicyEntry(object):
         TYPE_LOCK_ON_VAR_STATE: "ON_VAR_STATE",
     }
 
-    def __init__(self) -> "VariablePolicyEntry":
-        """Initializes the Variable Policy Entry."""
-        self.Version = VariablePolicyEntry.ENTRY_REVISION
-        self.Size = VariablePolicyEntry._HdrStructSize
-        self.OffsetToName = self.Size
-        self.Namespace = uuid.UUID(bytes=b"\x00" * 16)
-        self.MinSize = VariablePolicyEntry.NO_MIN_SIZE
-        self.MaxSize = VariablePolicyEntry.NO_MAX_SIZE
-        self.AttributesMustHave = VariablePolicyEntry.NO_MUST_ATTR
-        self.AttributesCantHave = VariablePolicyEntry.NO_CANT_ATTR
-        self.LockPolicyType = VariablePolicyEntry.TYPE_NO_LOCK
-        self.LockPolicy = None
-        self.Name = None
+    def csv_row(self, guid_xref: dict = None) -> list:
+        """Returns a list containing the elements of this structure.
+
+        (in the same order as the csv_header) ready to be written to a csv file
+        Args:
+            guid_xref (dict): GUID/name substitutions where the key is a uuid object
+                and the value is a string
+        """
+        if guid_xref is None:
+            guid_xref = {}
+
+        result = [
+            guid_xref.get(self.Namespace, self.Namespace),
+            self.Name,
+            VariablePolicyEntry.LOCK_POLICY_STRING_MAP[self.LockPolicyType],
+        ]
+
+        if self.LockPolicyType in (
+            VariablePolicyEntry.TYPE_NO_LOCK,
+            VariablePolicyEntry.TYPE_LOCK_NOW,
+            VariablePolicyEntry.TYPE_LOCK_ON_CREATE,
+        ):
+            result += ["N/A", "N/A", "N/A"]
+        elif self.LockPolicyType is VariablePolicyEntry.TYPE_LOCK_ON_VAR_STATE:
+            result += [
+                guid_xref.get(self.LockPolicy.Namespace, self.LockPolicy.Namespace),
+                self.LockPolicy.Name,
+                self.LockPolicy.Value,
+            ]
+
+        result += [
+            "0x%08X" % self.MinSize,
+            "0x%08X" % self.MaxSize,
+            str(EfiVariableAttributes(self.AttributesMustHave)),
+            str(EfiVariableAttributes(self.AttributesCantHave)),
+        ]
+
+        return result
 
     def __str__(self) -> str:
         """String representation of the object."""
@@ -162,44 +187,19 @@ class VariablePolicyEntry(object):
             "AttributesCantHave",
         ]
 
-    def csv_row(self, guid_xref: dict = None) -> list:
-        """Returns a list containing the elements of this structure.
-
-        (in the same order as the csv_header) ready to be written to a csv file
-        Args:
-            guid_xref (dict): GUID/name substitutions where the key is a uuid object
-                and the value is a string
-        """
-        if guid_xref is None:
-            guid_xref = {}
-
-        result = [
-            guid_xref.get(self.Namespace, self.Namespace),
-            self.Name,
-            VariablePolicyEntry.LOCK_POLICY_STRING_MAP[self.LockPolicyType],
-        ]
-
-        if self.LockPolicyType in (
-            VariablePolicyEntry.TYPE_NO_LOCK,
-            VariablePolicyEntry.TYPE_LOCK_NOW,
-            VariablePolicyEntry.TYPE_LOCK_ON_CREATE,
-        ):
-            result += ["N/A", "N/A", "N/A"]
-        elif self.LockPolicyType is VariablePolicyEntry.TYPE_LOCK_ON_VAR_STATE:
-            result += [
-                guid_xref.get(self.LockPolicy.Namespace, self.LockPolicy.Namespace),
-                self.LockPolicy.Name,
-                self.LockPolicy.Value,
-            ]
-
-        result += [
-            "0x%08X" % self.MinSize,
-            "0x%08X" % self.MaxSize,
-            str(EfiVariableAttributes(self.AttributesMustHave)),
-            str(EfiVariableAttributes(self.AttributesCantHave)),
-        ]
-
-        return result
+    def __init__(self) -> "VariablePolicyEntry":
+        """Initializes the Variable Policy Entry."""
+        self.Version = VariablePolicyEntry.ENTRY_REVISION
+        self.Size = VariablePolicyEntry._HdrStructSize
+        self.OffsetToName = self.Size
+        self.Namespace = uuid.UUID(bytes=b"\x00" * 16)
+        self.MinSize = VariablePolicyEntry.NO_MIN_SIZE
+        self.MaxSize = VariablePolicyEntry.NO_MAX_SIZE
+        self.AttributesMustHave = VariablePolicyEntry.NO_MUST_ATTR
+        self.AttributesCantHave = VariablePolicyEntry.NO_CANT_ATTR
+        self.LockPolicyType = VariablePolicyEntry.TYPE_NO_LOCK
+        self.LockPolicy = None
+        self.Name = None
 
     def decode(self, buffer: IO) -> bytes:
         """Load this object from a bytes buffer.
