@@ -821,7 +821,7 @@ class EfiSignatureList(CommonUefiStructure):
         if self.signature_type != esl.signature_type:
             raise Exception("Signature Types must match")
 
-        if self.signature_header_size > 0 or esl.signature_header_size > 0:
+        if esl.signature_header_size > 0 or self.signature_header_size > 0:
             raise Exception("Merge does not support Signature Headers")
         self.signature_header_size = 0
 
