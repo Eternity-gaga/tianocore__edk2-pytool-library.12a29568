@@ -52,15 +52,12 @@ class PolicyHasher(object):
 
     def hash(self, data: str) -> bytes:
         """Hashes the data using the specified type."""
-        hash_obj = None
         if self.hash_type == "sha256":
-            hash_obj = hashlib.sha256()
-        else:
-            hash_obj = hashlib.sha384()
-
-        hash_obj.update(data)
-
-        return hash_obj.digest()
+            hasher = hashlib.sha256()
+        else:  # self.hash_type == "sha384" (validated in constructor)
+            hasher = hashlib.sha384()
+        hasher.update(data.encode('utf-8'))
+        return hasher.digest()
 
 
 class PolicyCalculator(object):  # noqa
