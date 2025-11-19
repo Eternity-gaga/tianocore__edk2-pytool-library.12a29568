@@ -47,9 +47,10 @@ class StringStreamHandler(logging.StreamHandler):
         """Seeks to a specific point in the stream."""
         self.stream.seek(0, 0)
 
-    def seek_end(self) -> None:
+    def seek_end(self) ->None:
         """Seeks to the end of the stream."""
-        self.stream.seek(0, io.SEEK_END)
+        """TODO: Implement this function"""
+        self.stream.seek(0, 2)
 
     def seek(self, offset: int, whence: int) -> int:
         """Seek to a specific point in the stream."""
