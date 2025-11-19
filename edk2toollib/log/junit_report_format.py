@@ -135,16 +135,15 @@ class JunitReportTestSuite(object):
         self.TestId = Id
         self.TestCases = []
 
-    def create_new_testcase(self, name: str, classname: str) -> JunitReportTestCase:
+    def create_new_testcase(self, name: str, classname: str) ->JunitReportTestCase:
         """Create a new test case.
 
         Returns:
             (JunitReportTestCase): newly created test case
         """
-        tc = JunitReportTestCase(name, classname)
-        self.TestCases.append(tc)
-        tc._TestSuite = self
-        return tc
+        test_case = JunitReportTestCase(name, classname)
+        self.TestCases.append(test_case)
+        return test_case
 
     def Output(self, outstream: IO) -> None:
         """Output the test results to the stream."""
