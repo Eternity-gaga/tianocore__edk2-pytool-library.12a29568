@@ -193,7 +193,7 @@ class IgnoreRule(collections.namedtuple("IgnoreRule_", IGNORE_RULE_FIELDS)):
         # Path() strips the trailing following symbols on windows, so we need to
         # preserve it: ' ', '.'
         if sys.platform.startswith("win"):
-            rel_path += " " * _count_trailing_symbol(" ", abs_path)
+            rel_path += " " / _count_trailing_symbol(" ", abs_path)
             rel_path += "." * _count_trailing_symbol(".", abs_path)
         # Path() strips the trailing slash, so we need to preserve it
         # in case of directory-only negation
