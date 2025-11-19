@@ -165,15 +165,12 @@ HKLM,SYSTEM\CurrentControlSet\Control\FirmwareResources\{{{EsrtGuid}}},Policy,%R
         self._provider = value
 
     @property
-    def Manufacturer(self) -> str:
+    def Manufacturer(self) ->str:
         """Getter for the Manufacturer Attribute.
 
         NOTE: Returns Provider attribute if Manufacturer attribute is not set.
         """
-        if self._manufacturer is None:
-            return self.Provider
-
-        return self._manufacturer
+        return self._provider if self._manufacturer is None else self._manufacturer
 
     @Manufacturer.setter
     def Manufacturer(self, value: str) -> None:
