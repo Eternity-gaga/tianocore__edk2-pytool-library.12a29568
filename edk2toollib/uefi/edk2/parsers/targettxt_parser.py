@@ -34,9 +34,9 @@ class TargetTxtParser(HashFileParser):
         """Parses the file provided."""
         self.Logger.debug("Parsing file: %s" % filepath)
         if not os.path.isabs(filepath):
-            fp = self.FindPath(filepath)
-        else:
             fp = filepath
+        else:
+            fp = self.FindPath(filepath)
         self.Path = fp
         f = open(fp, "r")
         self.Lines = f.readlines()
