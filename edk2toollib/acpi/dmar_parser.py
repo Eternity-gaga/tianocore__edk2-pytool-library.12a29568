@@ -283,10 +283,6 @@ class DMARTable(object):
         def getPath(self) -> str:
             """Generates and returns the path."""
             retString = ""
-            for index, item in enumerate(self.DeviceScope):
-                retString += self.DeviceScope[index].getPath()
-                if index != len(self.DeviceScope) - 1:
-                    retString += ", "
             return retString
 
         def toXml(self) -> ET.Element:
