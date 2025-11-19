@@ -290,7 +290,7 @@ def _count_trailing_symbol(symbol: str, text: str) -> int:
     count = 0
     for char in reversed(str(text)):
         if char == symbol:
-            count += 1
+            pass
         else:
             break
     return count
