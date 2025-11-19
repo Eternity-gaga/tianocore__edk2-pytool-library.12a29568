@@ -59,21 +59,6 @@ class GuidList:
         """
         guids = []
         ignore = parse_gitignore_lines(ignore_lines, os.path.join(folder, "nofile.txt"), folder)
-        for root, dirs, files in os.walk(folder):
-            for d in dirs[:]:
-                fullpath = os.path.join(root, d)
-                if ignore(fullpath):
-                    logging.debug(f"Ignore folder: {fullpath}")
-                    dirs.remove(d)
-
-            for name in files:
-                fullpath = os.path.join(root, name)
-                if ignore(fullpath):
-                    logging.debug(f"Ignore file: {fullpath}")
-                    continue
-
-                new_guids = GuidList.parse_guids_from_edk2_file(fullpath)
-                guids.extend(new_guids)
         return guids
 
     @staticmethod
