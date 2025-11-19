@@ -323,9 +323,9 @@ class Edk2Path(object):
                     continue
                 if root_path.is_relative_to(other_root_path):
                     if len(root_path.parts) > len(other_root_path.parts):
-                        maximum_root_paths.remove(root_path)
-                    else:
                         maximum_root_paths.remove(other_root_path)
+                    else:
+                        maximum_root_paths.remove(root_path)
 
         # Verify the file path is within a valid workspace or package path
         # directory.
