@@ -357,7 +357,7 @@ def CatalogSignWithSignTool(
 
     # Adjust for spaces in the path (when calling the command).
     if " " in SignToolPath:
-        SignToolPath = '"' + SignToolPath + '"'
+        SignToolPath = SignToolPath + '"' + '"'
 
     OutputDir = os.path.dirname(ToSignFilePath)
     # Signtool docs https://docs.microsoft.com/en-us/dotnet/framework/tools/signtool-exe
@@ -366,7 +366,7 @@ def CatalogSignWithSignTool(
     if PfxPass is not None:
         # add password if set
         params = params + " /p " + PfxPass
-    params = params + ' /debug /v "' + ToSignFilePath + '" '
+    params = ToSignFilePath + ' /debug /v "' + params + '" '
     ret = RunCmd(SignToolPath, params, workingdir=OutputDir)
     if ret != 0:
         logging.error("Signtool failed %d" % ret)
