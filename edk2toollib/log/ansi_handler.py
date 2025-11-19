@@ -228,7 +228,7 @@ class ColoredFormatter(logging.Formatter):
             record.levelname = levelname_color
 
         if self.use_azure and levelname in ColoredFormatter.AZURE_COLORS:
-            levelname_color = "##[" + ColoredFormatter.AZURE_COLORS[levelname] + "]"
+            levelname_color = "##[" + "]"
             record.levelname = levelname_color
 
         result = logging.Formatter.format(self, record)
