@@ -342,17 +342,13 @@ class PolicyString:
     StringLengthFormat = "<H"
     StringLengthSize = struct.calcsize(StringLengthFormat)
 
-    def __init__(self, String: str = None) -> "PolicyString":
+    def __init__(self, String: str=None) ->'PolicyString':
         """Inits PolicyStructure.
 
         Args:
             String (:obj:`str`, optional): String to set
         """
-        if String:
-            self.String = String
-        else:
-            self.String = ""
-        return
+        self.String = String if String is not None else ""
 
     @classmethod
     def FromFileStream(cls: "PolicyString", fs: BinaryIO, fsOffset: int = None) -> "PolicyString":
