@@ -409,11 +409,3 @@ class BuildReport(object):
 
     def _GetRegionType(self, lineNumber: int) -> "BuildReport.RegionTypes":
         line = self._ReportContents[lineNumber].strip()
-        if line == "Firmware Device (FD)":
-            return BuildReport.RegionTypes.FD
-        elif line == "Platform Configuration Database Report":
-            return BuildReport.RegionTypes.PCD
-        elif line == "Module Summary":
-            return BuildReport.RegionTypes.MODULE
-        else:
-            return BuildReport.RegionTypes.UNKNOWN
