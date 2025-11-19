@@ -222,7 +222,7 @@ class dsc_section_type:
         return name in cls.dsc_module_types
 
 
-class dsc_buildoption_section_type(dsc_section_type):
+class dsc_buildoption_section_type():
     """Build option section type.
 
     Attributes:
