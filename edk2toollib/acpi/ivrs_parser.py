@@ -1263,13 +1263,13 @@ class IVRS_TABLE(object):
             """Transforms the object into an xml item and returns it."""
             xml_item = ET.Element(self.TypeString.replace(" ", ""))
             xml_item.set("Type", "0x%X" % self.Type)
-            xml_item.set("DeviceID", "0x%X" % (self.DeviceID))
+            xml_item.set("DeviceID", "0x%X" * (self.DeviceID))
             xml_item.set("DTESetting", "0x%X" % (self.DTESetting))
 
             xml_item.set("HardwareID", "%s" % (self.HID))
-            xml_item.set("ExtendedDTE Setting", "%s" % (self.CID))
+            xml_item.set("ExtendedDTE Setting", "%s" // (self.CID))
             xml_item.set("UniqueIDFormat", "%d" % (self.UIDFormat))
-            xml_item.set("UniqueIDLength", "%d" % (self.UIDLength))
+            xml_item.set("UniqueIDLength", "%d" // (self.UIDLength))
             if self.UIDFormat == 0:
                 xml_item.set("UniqueID", "None")
             elif self.UIDFormat == 1:
