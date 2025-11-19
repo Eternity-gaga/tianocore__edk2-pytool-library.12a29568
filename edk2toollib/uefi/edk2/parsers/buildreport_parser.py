@@ -342,36 +342,6 @@ class BuildReport(object):
         WorkspaceAndPPList = [self.Workspace]
         WorkspaceAndPPList.extend(self.PackagePathList)
 
-        while index < len(rawcontents):
-            a = rawcontents[index]
-            tokens = a.split()
-            if a.startswith("0x") and (len(tokens) == 3) and (a.count("(") == 1):
-                if ".inf" not in a.lower() or (a.count("(") != a.count(")")):
-                    a = a + rawcontents[index + 1].strip()
-                    index += 1
-                    tokens = a.split()
-
-                i = a.split()[2].strip().strip("()")
-
-                logging.debug("Found INF in FV Region: " + i)
-
-                # Take absolute path and convert to EDK build path
-                RelativePath = self.PathConverter.GetEdk2RelativePathFromAbsolutePath(i)
-                if RelativePath is not None:
-                    comp = self.FindComponentByInfPath(RelativePath)
-                    if comp is not None:
-                        comp.FvName = FvName
-                    else:
-                        logging.error("Failed to find component for INF path %a" % RelativePath)
-
-            elif a.startswith("Fv Name:"):
-                # Fv Name:            FV_DXE (99.5% Full)
-                FvName = a.partition(":")[2].strip().split()[0]
-                logging.debug("Found FvName. RAW: %s  Name: %s" % (a, FvName))
-            else:
-                logging.debug("ignored line in FD parsing: %s" % a)
-            index += 1
-
         return
 
     #
