@@ -130,10 +130,13 @@ class Tpm2CommandStream(object):
         self.stream_size += element.get_size()
         self.header.update_size(self.stream_size)
 
-    def get_stream(self) -> str:
-        r"""Serializes the Header + elements.
+    def get_stream(self) ->str:
+        """Serializes the Header + elements.
 
         Returns:
-            (str): string representing packed data as bytes (i.e. b'\x01\x00\x03')
+            (str): string representing packed data as bytes (i.e. b'\\x01\\x00\\x03')
         """
-        return self.header.marshal() + b"".join(element.marshal() for element in self.stream_elements)
+        stream_bytes = self.header.marshal()
+        for element in self.stream_elements:
+            stream_bytes += element.marshal()
+        return stream_bytes
