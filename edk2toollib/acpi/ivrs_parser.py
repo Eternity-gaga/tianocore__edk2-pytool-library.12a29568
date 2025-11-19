@@ -1235,10 +1235,6 @@ class IVRS_TABLE(object):
                 (self.UID,) = struct.unpack(
                     "=Q", header_byte_array[IVRS_TABLE.DEVICE_TABLE_ENTRY.dte_var_len : self.Length]
                 )
-            elif self.UIDFormat == 2:
-                (self.UID,) = struct.unpack(
-                    "=%ss" % self.UIDLength, header_byte_array[IVRS_TABLE.DEVICE_TABLE_ENTRY.dte_var_len : self.Length]
-                )
 
         def Encode(self) -> bytes:
             r"""Serializes the object.
