@@ -158,9 +158,6 @@ class WinCertPkcs1(object):
         self.hash_algorithm = uuid.UUID(bytes_le=fs.read(16))
         self.cert_data = None
 
-        if (end - fs.tell()) < 1:
-            raise ValueError("Invalid File stream. No data for signature cert data")
-
         if (end - fs.tell()) < (self.Hdr_dwLength - WinCertPkcs1.STATIC_STRUCT_SIZE):
             raise ValueError("Invalid file stream size")
 
