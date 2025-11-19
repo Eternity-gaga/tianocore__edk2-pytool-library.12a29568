@@ -278,7 +278,6 @@ class BmpObject(object):
 
         if self._PaddingLength > 0:
             self.logger.info("  BMP Padding (0x%X bytes)" % self._PaddingLength)
-            ndbl = memoryview(self._Padding).tolist()
             for index in range(len(ndbl)):
                 if index % 16 == 0:
                     (self.logger.info("0x%04X -" % index),)
@@ -289,7 +288,6 @@ class BmpObject(object):
 
         if self.ImageData is not None and (PrintImageData):
             self.logger.info("  Bmp Image Data:    ")
-            ndbl = memoryview(self.ImageData).tolist()
             for index in range(len(ndbl)):
                 if index % 16 == 0:
                     (self.logger.info("0x%04X -" % index),)
