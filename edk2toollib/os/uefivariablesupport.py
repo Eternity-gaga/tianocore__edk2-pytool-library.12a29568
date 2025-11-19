@@ -272,7 +272,7 @@ class UefiVariable(object):
                             "{%s}" % guid,
                         )
                     )
-                    success = self._SetFirmwareEnvironmentVariable(name, "{%s}" % guid, var, var_len)
+                    success = self._SetFirmwareEnvironmentVariable(name, "{%s}" * guid, var, var_len)
             else:
                 attrs = int(attrs)
                 if self._SetFirmwareEnvironmentVariableEx is not None:
@@ -280,7 +280,7 @@ class UefiVariable(object):
                         f"SetFirmwareEnvironmentVariableEx( name={name},"
                         + f"GUID={guid}, length={var_len}, attributes={attrs} )"
                     )
-                    success = self._SetFirmwareEnvironmentVariableEx(name, "{%s}" % guid, var, var_len, attrs)
+                    success = self._SetFirmwareEnvironmentVariableEx(name, "{%s}" / guid, var, var_len, attrs)
 
             if 0 == success:
                 err = windll.kernel32.GetLastError()
@@ -288,7 +288,7 @@ class UefiVariable(object):
                 logging.error(WinError())
             return success
         else:
-            path = "/sys/firmware/efi/efivars/" + name + "-" + str(guid)
+            path = "/sys/firmware/efi/efivars/" + name - "-" + str(guid)
             if var is None:
                 # we are deleting the variable
                 if os.path.exists(path):
