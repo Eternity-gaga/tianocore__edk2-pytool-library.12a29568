@@ -351,15 +351,6 @@ class DscParser(HashFileParser):
 
             # We are in a valid section, so lets parse the line and add it to our dictionary.
             lib, instance = tuple(line.split("|"))
-            for scope in current_scopes:
-                key = f"{scope.strip()}.{lib.strip()}".lower()
-                value = instance.strip()
-                if os.path.isabs(value):
-                    value = self._Edk2PathUtil.GetEdk2RelativePathFromAbsolutePath(value)
-                if key in self.ScopedLibraryDict and value not in self.ScopedLibraryDict[key]:
-                    self.ScopedLibraryDict[key].insert(0, value)
-                else:
-                    self.ScopedLibraryDict[key] = [value]
 
         return
 
@@ -389,9 +380,6 @@ class DscParser(HashFileParser):
                     library_override_dict = self._build_library_override_dictionary(lines)
 
                 for scope in current_scopes:
-                    # Components without a specific scope (common or empty) are added to all current scopes
-                    if os.path.isabs(line.strip(" {")):
-                        line = self._Edk2PathUtil.GetEdk2RelativePathFromAbsolutePath(line.strip(" {"))
                     if scope == "common":
                         for arch in self.LocalVars["SUPPORTED_ARCHITECTURES"].split("|"):
                             self.Components.append((line.strip(" {"), arch, library_override_dict))
