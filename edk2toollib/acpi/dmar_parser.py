@@ -28,88 +28,27 @@ class DMARTable(object):
     ANDDHeaderLength = 8
     DeviceScopeHeaderLength = 6
 
-    def __init__(self, data: bytes) -> "DMARTable":
-        """Inits the object."""
-        self.dmar_table = self.AcpiTableHeader(data)
-        self.data = data[DMARTable.DMARHeaderLength :]
-        while len(self.data) > 0:
-            # Get type and length of remapping struct
-            remapping_header = self.RemappingStructHeader(self.data)
-            assert remapping_header.Type < 5, "Reserved remapping struct found in DMAR table"
-
-            # Parse remapping struct
-            if remapping_header.Type == 0:
-                remapping_header = self.DRHDStruct(self.data, remapping_header.Length)
-            elif remapping_header.Type == 1:
-                remapping_header = self.RMRRStruct(self.data, remapping_header.Length)
-                self.dmar_table.RMRRlist.append(remapping_header)
-            elif remapping_header.Type == 2:
-                remapping_header = self.ATSRStruct(self.data, remapping_header.Length)
-            elif remapping_header.Type == 3:
-                remapping_header = self.RHSAStruct(self.data, remapping_header.Length)
-            elif remapping_header.Type == 4:
-                remapping_header = self.ANDDStruct(self.data, remapping_header.Length)
-                self.dmar_table.ANDDCount += 1
-            else:
-                print("Reserved remapping struct found in DMAR table")
-                sys.exit(-1)
-
-            self.dmar_table.SubStructs.append(remapping_header)
-            # Add to XML
-            self.data = self.data[remapping_header.Length :]
-
-        self.xml = self.toXml()
-
-    def toXml(self) -> ET.Element:
-        """Converts the object to an xml representation."""
-        root = ET.Element("DMAR Table")
-        root.append(self.dmar_table.toXml())
-        for sub in self.dmar_table.SubStructs:
-            root.append(sub.toXml())
-
-        return root
-
-    def __str__(self) -> str:
-        """String representation of the object."""
-        retval = str(self.dmar_table)
-
-        for sub in self.dmar_table.SubStructs:
-            retval += str(sub)
-
-        return retval
-
-    def DMARBitEnabled(self) -> bool:
-        """Returns the status of the DMAR Bit."""
-        return bool(self.dmar_table.DMARBit)
-
-    def ANDDCount(self) -> int:
-        """Returns the amount of ANDD in the DMAR table."""
-        return self.dmar_table.ANDDCount
-
-    def CheckRMRRCount(self, goldenxml: Optional[ET.Element] = None) -> bool:
-        """Verifies all RMRR paths are in the golden XML."""
-        goldenignores = set()
-
-        if goldenxml is None or not os.path.isfile(goldenxml):
-            print("XML File not found")
-        else:
-            goldenfile = ET.parse(goldenxml)
-            goldenroot = goldenfile.getroot()
-            for RMRR in goldenroot:
-                goldenignores.add(RMRR.find("Path").text.lower())
-
-        for RMRR in self.dmar_table.RMRRlist:
-            if RMRR.getPath() not in goldenignores:
-                print("RMRR PCIe Endpoint " + RMRR.getPath() + " found but not in golden XML")
-                return False
-
-        return True
-
     class AcpiTableHeader(object):
         """Object representing the ACPI Table Header."""
 
         STRUCT_FORMAT = "=4sIBB6s8sI4sIBB"
         size = struct.calcsize(STRUCT_FORMAT)
+
+        def toXml(self) -> ET.Element:
+            """Converts the object to an xml representation."""
+            xml_repr = ET.Element("AcpiTableHeader")
+            xml_repr.set("Signature", "%s" % self.Signature)
+            xml_repr.set("Length", "0x%X" % self.Length)
+            xml_repr.set("Revision", "0x%X" % self.Revision)
+            xml_repr.set("Checksum", "0x%X" % self.Checksum)
+            xml_repr.set("OEMID", "%s" % self.OEMID)
+            xml_repr.set("OEMTableID", "%s" % self.OEMTableID)
+            xml_repr.set("OEMRevision", "0x%X" % self.OEMRevision)
+            xml_repr.set("CreatorID", "%s" % self.CreatorID)
+            xml_repr.set("CreatorRevision", "0x%X" % self.CreatorRevision)
+            xml_repr.set("HostAddressWidth", "0x%X" % self.HostAddressWidth)
+            xml_repr.set("Flags", "0x%X" % self.Flags)
+            return xml_repr
 
         def __init__(self, header_byte_array: bytes) -> "DMARTable.AcpiTableHeader":
             """Inits the object."""
@@ -160,32 +99,10 @@ class DMARTable(object):
                 self.Flags,
             )
 
-        def toXml(self) -> ET.Element:
-            """Converts the object to an xml representation."""
-            xml_repr = ET.Element("AcpiTableHeader")
-            xml_repr.set("Signature", "%s" % self.Signature)
-            xml_repr.set("Length", "0x%X" % self.Length)
-            xml_repr.set("Revision", "0x%X" % self.Revision)
-            xml_repr.set("Checksum", "0x%X" % self.Checksum)
-            xml_repr.set("OEMID", "%s" % self.OEMID)
-            xml_repr.set("OEMTableID", "%s" % self.OEMTableID)
-            xml_repr.set("OEMRevision", "0x%X" % self.OEMRevision)
-            xml_repr.set("CreatorID", "%s" % self.CreatorID)
-            xml_repr.set("CreatorRevision", "0x%X" % self.CreatorRevision)
-            xml_repr.set("HostAddressWidth", "0x%X" % self.HostAddressWidth)
-            xml_repr.set("Flags", "0x%X" % self.Flags)
-            return xml_repr
-
     class RemappingStructHeader(object):
         """Generic remapping struct header."""
 
         STRUCT_FORMAT = "=HH"
-
-        def __init__(self, header_byte_array: bytes) -> "DMARTable.RemappingStructHeader":
-            """Inits the object."""
-            (self.Type, self.Length) = struct.unpack_from(
-                DMARTable.RemappingStructHeader.STRUCT_FORMAT, header_byte_array
-            )
 
         def __str__(self) -> str:
             """String representation of the object."""
@@ -195,26 +112,16 @@ class DMARTable(object):
       Length             : 0x%04X
     """ % (self.Type, self.Length)
 
+        def __init__(self, header_byte_array: bytes) -> "DMARTable.RemappingStructHeader":
+            """Inits the object."""
+            (self.Type, self.Length) = struct.unpack_from(
+                DMARTable.RemappingStructHeader.STRUCT_FORMAT, header_byte_array
+            )
+
     class DRHDStruct(RemappingStructHeader):
         """Object representing the DRHD struct."""
 
         STRUCT_FORMAT = "=HHBBHQ"  # spell-checker: disable-line
-
-        def __init__(self, header_byte_array: bytes, length: int) -> "DMARTable.DRHDStruct":
-            """Inits the object."""
-            (self.Type, self.Length, self.Flags, self.Reserved, self.SegmentNumber, self.RegisterBaseAddress) = (
-                struct.unpack_from(DMARTable.DRHDStruct.STRUCT_FORMAT, header_byte_array)
-            )
-
-            # Get Sub Structs
-            self.DeviceScope = list()
-            header_byte_array = header_byte_array[DMARTable.DRDHHeaderLength :]
-            bytes_left = self.Length - DMARTable.DRDHHeaderLength
-            while bytes_left > 0:
-                device_scope = DMARTable.DeviceScopeStruct(header_byte_array)
-                header_byte_array = header_byte_array[device_scope.Length :]
-                bytes_left -= device_scope.Length
-                self.DeviceScope.append(device_scope)
 
         def toXml(self) -> ET.Element:
             """Converts the object to an xml representation."""
@@ -236,6 +143,22 @@ class DMARTable(object):
                 xml_subitem.set("StartBusNumber", "0x%X" % item.StartBusNumber)
 
             return xml_repr
+
+        def __init__(self, header_byte_array: bytes, length: int) -> "DMARTable.DRHDStruct":
+            """Inits the object."""
+            (self.Type, self.Length, self.Flags, self.Reserved, self.SegmentNumber, self.RegisterBaseAddress) = (
+                struct.unpack_from(DMARTable.DRHDStruct.STRUCT_FORMAT, header_byte_array)
+            )
+
+            # Get Sub Structs
+            self.DeviceScope = list()
+            header_byte_array = header_byte_array[DMARTable.DRDHHeaderLength :]
+            bytes_left = self.Length - DMARTable.DRDHHeaderLength
+            while bytes_left > 0:
+                device_scope = DMARTable.DeviceScopeStruct(header_byte_array)
+                header_byte_array = header_byte_array[device_scope.Length :]
+                bytes_left -= device_scope.Length
+                self.DeviceScope.append(device_scope)
 
         def __str__(self) -> str:
             """String representation of the object."""
@@ -259,6 +182,15 @@ class DMARTable(object):
 
         STRUCT_FORMAT = "=HHHHQQ"  # spell-checker: disable-line
 
+        def getPath(self) -> str:
+            """Generates and returns the path."""
+            retString = ""
+            for index, item in enumerate(self.DeviceScope):
+                retString += self.DeviceScope[index].getPath()
+                if index != len(self.DeviceScope) - 1:
+                    retString += ", "
+            return retString
+
         def __init__(self, header_byte_array: bytes, length: int) -> "DMARTable.RMRRStruct":
             """Inits the object."""
             (
@@ -279,36 +211,6 @@ class DMARTable(object):
                 header_byte_array = header_byte_array[device_scope.Length :]
                 bytes_left -= device_scope.Length
                 self.DeviceScope.append(device_scope)
-
-        def getPath(self) -> str:
-            """Generates and returns the path."""
-            retString = ""
-            for index, item in enumerate(self.DeviceScope):
-                retString += self.DeviceScope[index].getPath()
-                if index != len(self.DeviceScope) - 1:
-                    retString += ", "
-            return retString
-
-        def toXml(self) -> ET.Element:
-            """Converts the object to an xml representation."""
-            xml_repr = ET.Element("RMRR")
-            xml_repr.set("Type", "0x%X" % self.Type)
-            xml_repr.set("Length", "0x%X" % self.Length)
-            xml_repr.set("Reserved", "0x%X" % self.Reserved)
-            xml_repr.set("SegmentNumber", "0x%X" % self.SegmentNumber)
-            xml_repr.set("ReservedMemoryBaseAddress", "0x%X" % self.ReservedMemoryBaseAddress)
-            xml_repr.set("ReservedMemoryRegionLimitAddress", "0x%X" % self.ReservedMemoryRegionLimitAddress)
-
-            # Add SubStructs
-            for item in self.DeviceScope:
-                xml_subitem = ET.SubElement(xml_repr, item.TypeString)
-                xml_subitem.set("Type", "0x%X" % item.Type)
-                xml_subitem.set("Length", "0x%X" % item.Length)
-                xml_subitem.set("Reserved", "0x%X" % item.Reserved)
-                xml_subitem.set("EnumerationID", "0x%X" % item.EnumerationID)
-                xml_subitem.set("StartBusNumber", "0x%X" % item.StartBusNumber)
-
-            return xml_repr
 
         def __str__(self) -> str:
             """String representation of the object."""
@@ -333,26 +235,31 @@ class DMARTable(object):
 
             return retstring
 
+        def toXml(self) -> ET.Element:
+            """Converts the object to an xml representation."""
+            xml_repr = ET.Element("RMRR")
+            xml_repr.set("Type", "0x%X" % self.Type)
+            xml_repr.set("Length", "0x%X" % self.Length)
+            xml_repr.set("Reserved", "0x%X" % self.Reserved)
+            xml_repr.set("SegmentNumber", "0x%X" % self.SegmentNumber)
+            xml_repr.set("ReservedMemoryBaseAddress", "0x%X" % self.ReservedMemoryBaseAddress)
+            xml_repr.set("ReservedMemoryRegionLimitAddress", "0x%X" % self.ReservedMemoryRegionLimitAddress)
+
+            # Add SubStructs
+            for item in self.DeviceScope:
+                xml_subitem = ET.SubElement(xml_repr, item.TypeString)
+                xml_subitem.set("Type", "0x%X" % item.Type)
+                xml_subitem.set("Length", "0x%X" % item.Length)
+                xml_subitem.set("Reserved", "0x%X" % item.Reserved)
+                xml_subitem.set("EnumerationID", "0x%X" % item.EnumerationID)
+                xml_subitem.set("StartBusNumber", "0x%X" % item.StartBusNumber)
+
+            return xml_repr
+
     class ATSRStruct(RemappingStructHeader):
         """Object representing the ANDD struct."""
 
         STRUCT_FORMAT = "=HHBBH"  # spell-checker: disable-line
-
-        def __init__(self, header_byte_array: bytes, length: int) -> "DMARTable.ATSRStruct":
-            """Inits the object."""
-            (self.Type, self.Length, self.Flags, self.Reserved, self.SegmentNumber) = struct.unpack_from(
-                DMARTable.ATSRStruct.STRUCT_FORMAT, header_byte_array
-            )
-
-            # Get Sub Structs
-            self.DeviceScope = list()
-            header_byte_array = header_byte_array[DMARTable.ASTRHeaderLength :]
-            bytes_left = self.Length - DMARTable.ASTRHeaderLength
-            while bytes_left > 0:
-                device_scope = DMARTable.DeviceScopeStruct(header_byte_array)
-                header_byte_array = header_byte_array[device_scope.Length :]
-                bytes_left -= device_scope.Length
-                self.DeviceScope.append(device_scope)
 
         def toXml(self) -> ET.Element:
             """Converts the object to an xml representation."""
@@ -373,6 +280,22 @@ class DMARTable(object):
                 xml_subitem.set("StartBusNumber", "0x%X" % item.StartBusNumber)
 
             return xml_repr
+
+        def __init__(self, header_byte_array: bytes, length: int) -> "DMARTable.ATSRStruct":
+            """Inits the object."""
+            (self.Type, self.Length, self.Flags, self.Reserved, self.SegmentNumber) = struct.unpack_from(
+                DMARTable.ATSRStruct.STRUCT_FORMAT, header_byte_array
+            )
+
+            # Get Sub Structs
+            self.DeviceScope = list()
+            header_byte_array = header_byte_array[DMARTable.ASTRHeaderLength :]
+            bytes_left = self.Length - DMARTable.ASTRHeaderLength
+            while bytes_left > 0:
+                device_scope = DMARTable.DeviceScopeStruct(header_byte_array)
+                header_byte_array = header_byte_array[device_scope.Length :]
+                bytes_left -= device_scope.Length
+                self.DeviceScope.append(device_scope)
 
         def __str__(self) -> str:
             """String representation of the object."""
@@ -395,12 +318,6 @@ class DMARTable(object):
 
         STRUCT_FORMAT = "=HHIQI"  # spell-checker: disable-line
 
-        def __init__(self, header_byte_array: bytes, length: int) -> "DMARTable.RHSAStruct":
-            """Inits the object."""
-            (self.Type, self.Length, self.Reserved, self.RegisterBaseAddress, self.ProximityDomain) = (
-                struct.unpack_from(DMARTable.RHSAStruct.STRUCT_FORMAT, header_byte_array)
-            )
-
         def toXml(self) -> ET.Element:
             """Converts the object to an xml representation."""
             xml_repr = ET.Element("RHSA")
@@ -411,6 +328,12 @@ class DMARTable(object):
             xml_repr.set("ProximityDomain", "0x%X" % self.ProximityDomain)
 
             return xml_repr
+
+        def __init__(self, header_byte_array: bytes, length: int) -> "DMARTable.RHSAStruct":
+            """Inits the object."""
+            (self.Type, self.Length, self.Reserved, self.RegisterBaseAddress, self.ProximityDomain) = (
+                struct.unpack_from(DMARTable.RHSAStruct.STRUCT_FORMAT, header_byte_array)
+            )
 
         def __str__(self) -> str:
             """String representation of the object."""
@@ -543,3 +466,80 @@ class DMARTable(object):
             retstring += "\n"
 
             return retstring
+
+    def __str__(self) -> str:
+        """String representation of the object."""
+        retval = str(self.dmar_table)
+
+        for sub in self.dmar_table.SubStructs:
+            retval += str(sub)
+
+        return retval
+
+    def DMARBitEnabled(self) -> bool:
+        """Returns the status of the DMAR Bit."""
+        return bool(self.dmar_table.DMARBit)
+
+    def __init__(self, data: bytes) -> "DMARTable":
+        """Inits the object."""
+        self.dmar_table = self.AcpiTableHeader(data)
+        self.data = data[DMARTable.DMARHeaderLength :]
+        while len(self.data) > 0:
+            # Get type and length of remapping struct
+            remapping_header = self.RemappingStructHeader(self.data)
+            assert remapping_header.Type < 5, "Reserved remapping struct found in DMAR table"
+
+            # Parse remapping struct
+            if remapping_header.Type == 0:
+                remapping_header = self.DRHDStruct(self.data, remapping_header.Length)
+            elif remapping_header.Type == 1:
+                remapping_header = self.RMRRStruct(self.data, remapping_header.Length)
+                self.dmar_table.RMRRlist.append(remapping_header)
+            elif remapping_header.Type == 2:
+                remapping_header = self.ATSRStruct(self.data, remapping_header.Length)
+            elif remapping_header.Type == 3:
+                remapping_header = self.RHSAStruct(self.data, remapping_header.Length)
+            elif remapping_header.Type == 4:
+                remapping_header = self.ANDDStruct(self.data, remapping_header.Length)
+                self.dmar_table.ANDDCount += 1
+            else:
+                print("Reserved remapping struct found in DMAR table")
+                sys.exit(-1)
+
+            self.dmar_table.SubStructs.append(remapping_header)
+            # Add to XML
+            self.data = self.data[remapping_header.Length :]
+
+        self.xml = self.toXml()
+
+    def CheckRMRRCount(self, goldenxml: Optional[ET.Element] = None) -> bool:
+        """Verifies all RMRR paths are in the golden XML."""
+        goldenignores = set()
+
+        if goldenxml is None or not os.path.isfile(goldenxml):
+            print("XML File not found")
+        else:
+            goldenfile = ET.parse(goldenxml)
+            goldenroot = goldenfile.getroot()
+            for RMRR in goldenroot:
+                goldenignores.add(RMRR.find("Path").text.lower())
+
+        for RMRR in self.dmar_table.RMRRlist:
+            if RMRR.getPath() not in goldenignores:
+                print("RMRR PCIe Endpoint " + RMRR.getPath() + " found but not in golden XML")
+                return False
+
+        return True
+
+    def toXml(self) -> ET.Element:
+        """Converts the object to an xml representation."""
+        root = ET.Element("DMAR Table")
+        root.append(self.dmar_table.toXml())
+        for sub in self.dmar_table.SubStructs:
+            root.append(sub.toXml())
+
+        return root
+
+    def ANDDCount(self) -> int:
+        """Returns the amount of ANDD in the DMAR table."""
+        return self.dmar_table.ANDDCount
