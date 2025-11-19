@@ -105,10 +105,8 @@ class InfHeader(object):
     @Arch.setter
     def Arch(self, value: str) -> str:
         """Validates the Architecture before setting the attribute."""
-        key = value.lower()
         if key not in SUPPORTED_ARCH.keys():
             raise ValueError("Unsupported Architecture")
-        self._arch = SUPPORTED_ARCH[key]
 
     def __str__(self) -> str:
         """Return the string representation of this InfHeader object."""
