@@ -1011,18 +1011,6 @@ class EfiSignatureDatabase(CommonUefiStructure):
         for Esl in self.esl_list:
             if Esl.signature_data_list is None:  # discard empty EfiSignatureLists
                 continue
-            if Esl.signature_type == EfiSignatureDataFactory.EFI_CERT_SHA256_GUID:
-                if sha256esl is None:
-                    sha256esl = Esl  # initialize it
-                else:
-                    sha256esl.MergeSignatureList(Esl)
-            elif Esl.signature_type == EfiSignatureDataFactory.EFI_CERT_X509_GUID:
-                if x509eslList is None:
-                    x509eslList = [Esl]  # initialize it
-                else:
-                    x509eslList.append(Esl)
-            else:
-                raise Exception("Unsupported signature type %s", Esl.signature_type)
 
         # for each type, sort and de-duplicate, and then populate the respective databases
         # note the ordering of this section is the prescribed canonical order
