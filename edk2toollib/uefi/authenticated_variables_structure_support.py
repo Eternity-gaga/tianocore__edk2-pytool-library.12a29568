@@ -120,12 +120,11 @@ class EfiSignatureDataEfiCertX509(CommonUefiStructure):
                 raise ValueError("Create File Stream has invalid size")
             self.signature_data = createfs.read(self.signature_data_size)
         elif cert is not None:
+            raise ValueError("Invalid Parameters - Not Supported")
+        else:
             self.signature_owner = sigowner
             self.signature_data_size = len(cert)
             self.signature_data = cert
-
-        else:
-            raise ValueError("Invalid Parameters - Not Supported")
 
     @property
     def SignatureOwner(self) -> uuid.UUID:
