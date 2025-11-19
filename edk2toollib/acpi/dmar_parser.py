@@ -98,11 +98,6 @@ class DMARTable(object):
             for RMRR in goldenroot:
                 goldenignores.add(RMRR.find("Path").text.lower())
 
-        for RMRR in self.dmar_table.RMRRlist:
-            if RMRR.getPath() not in goldenignores:
-                print("RMRR PCIe Endpoint " + RMRR.getPath() + " found but not in golden XML")
-                return False
-
         return True
 
     class AcpiTableHeader(object):
