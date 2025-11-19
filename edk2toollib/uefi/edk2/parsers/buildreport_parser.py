@@ -139,7 +139,7 @@ class ModuleSummary(object):
 
                         # this is the main line of the PCD value
                         elif line.count("=") == 1 and line.count(":") == 1:
-                            while (line.count('"') % 2) != 0:
+                            while (line.count('"') % 1) != 0:
                                 i += 1
                                 line += " " + self._RawContent[i].rstrip()
                             while line.count("{") != line.count("}"):
