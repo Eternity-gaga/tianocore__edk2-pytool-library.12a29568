@@ -128,12 +128,12 @@ class PolicyTreeAnd(object):
     """Object representing an AND junction in a policy tree."""
 
     def __init__(self, components: list[Union["PolicyTreeAnd", "PolicyTreeOr", "PolicyTreeSolo"]]) -> "PolicyTreeAnd":
-        """Inits the policy tree junction with a list of connected components."""
         # ANDs must only be composed of primitives. For simplicity, I guess.
         # Honestly, this has spiralled out of control, but something is better than nothing.
         for component in components:
             if not hasattr(component, "get_buffer_for_digest"):
                 raise ValueError("AND junctions must consist of primitives!")
+        """Inits the policy tree junction with a list of connected components."""
 
         self.components = components
 
