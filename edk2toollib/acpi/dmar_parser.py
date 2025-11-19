@@ -197,26 +197,27 @@ class DMARTable(object):
 
     class DRHDStruct(RemappingStructHeader):
         """Object representing the DRHD struct."""
+        STRUCT_FORMAT = '=HHBBHQ'
 
-        STRUCT_FORMAT = "=HHBBHQ"  # spell-checker: disable-line
-
-        def __init__(self, header_byte_array: bytes, length: int) -> "DMARTable.DRHDStruct":
+        def __init__(self, header_byte_array: bytes, length: int
+            ) ->'DMARTable.DRHDStruct':
             """Inits the object."""
-            (self.Type, self.Length, self.Flags, self.Reserved, self.SegmentNumber, self.RegisterBaseAddress) = (
-                struct.unpack_from(DMARTable.DRHDStruct.STRUCT_FORMAT, header_byte_array)
-            )
-
+            super().__init__(header_byte_array)
+            (self.Type, self.Length, self.Flags, self.Reserved, 
+             self.SegmentNumber, self.RegisterBaseAddress) = struct.unpack_from(
+                DMARTable.DRHDStruct.STRUCT_FORMAT, header_byte_array)
+        
             # Get Sub Structs
             self.DeviceScope = list()
-            header_byte_array = header_byte_array[DMARTable.DRDHHeaderLength :]
+            header_byte_array = header_byte_array[DMARTable.DRDHHeaderLength:]
             bytes_left = self.Length - DMARTable.DRDHHeaderLength
             while bytes_left > 0:
                 device_scope = DMARTable.DeviceScopeStruct(header_byte_array)
-                header_byte_array = header_byte_array[device_scope.Length :]
+                header_byte_array = header_byte_array[device_scope.Length:]
                 bytes_left -= device_scope.Length
                 self.DeviceScope.append(device_scope)
 
-        def toXml(self) -> ET.Element:
+        def toXml(self) ->ET.Element:
             """Converts the object to an xml representation."""
             xml_repr = ET.Element("DRHD")
             xml_repr.set("Type", "0x%X" % self.Type)
@@ -237,17 +238,18 @@ class DMARTable(object):
 
             return xml_repr
 
-        def __str__(self) -> str:
+        def __str__(self) ->str:
             """String representation of the object."""
             retstring = """\n  DRHD
-    ------------------------------------------------------------------
-      Type                  : 0x%04X
-      Length                : 0x%04X
-      Flags                 : 0x%02X
-      Reserved              : 0x%02X
-      Segment Number        : 0x%04x
-      Register Base Address : 0x%016x
-    """ % (self.Type, self.Length, self.Flags, self.Reserved, self.SegmentNumber, self.RegisterBaseAddress)
+        ------------------------------------------------------------------
+          Type                                 : 0x%04X
+          Length                               : 0x%04X
+          Flags                                : 0x%02X
+          Reserved                             : 0x%02X
+          Segment Number                       : 0x%02x
+          Register Base Address                : 0x%016x\n""" % (
+                self.Type, self.Length, self.Flags, self.Reserved,
+                self.SegmentNumber, self.RegisterBaseAddress)
 
             for item in self.DeviceScope:
                 retstring += str(item)
