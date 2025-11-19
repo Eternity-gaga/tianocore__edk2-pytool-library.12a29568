@@ -609,7 +609,7 @@ class Reserved2(object):
             raise Exception(errorMessage)
 
 
-class FirmwarePolicy(object):
+class FirmwarePolicy():
     """Class for managing Firmware Policy structures.
 
     Manages storing, serializing, deserializing, & printing Firmware Policy structures
