@@ -314,7 +314,7 @@ def _CompareWindowVersions(a: str, b: str) -> int:
     return 0
 
 
-def _CheckArchOfMatch(match: str) -> bool:
+def _CheckArchOfMatch(match: str) ->bool:
     """Returns if this binary matches our host.
 
     Returns:
@@ -322,38 +322,34 @@ def _CheckArchOfMatch(match: str) -> bool:
 
     NOTE: if no arch is in the match, then we return true
     """
-    match = str(match).lower()
-    isx86 = "x86" in match
-    isx64 = "x64" in match or "amd64" in match
-    isArm64 = "aarch" in match or "aarch64" in match or "arm64" in match
-    isi386 = "i386" in match
-    isArm = not isArm64 and ("arm" in match)
-    count = 0
-    count += 1 if isx64 else 0
-    count += 1 if isx86 else 0
-    count += 1 if isArm else 0
-    count += 1 if isArm64 else 0
-    count += 1 if isi386 else 0
-    if count == 0:  # we don't know what arch this is?
+    host_arch = GetHostInfo().arch.lower()
+    
+    # Common architecture patterns to look for in the path
+    arch_patterns = {
+        'x86': ['x86', 'i386', 'i686'],
+        'x64': ['x64', 'amd64', 'x86_64'],
+        'arm': ['arm'],
+        'arm64': ['arm64', 'aarch64']
+    }
+    
+    # Check if any architecture pattern exists in the path
+    match_lower = match.lower()
+    found_arch = None
+    
+    for arch, patterns in arch_patterns.items():
+        for pattern in patterns:
+            if pattern in match_lower:
+                found_arch = arch
+                break
+        if found_arch is not None:
+            break
+    
+    # If no architecture found in path, return True
+    if found_arch is None:
         return True
-    if count > 1:  # there are more than one arch for this binary
-        logging.warning("We found more than one architecture for {}. Results maybe inconsistent".format(match))
-        return True
-
-    _, arch, bits = GetHostInfo()
-    bits = int(bits)
-    if isx86 and (bits < 32 or arch != "x86"):
-        return False
-    if isx64 and (bits < 64 or arch != "x86"):
-        return False
-    if isi386:
-        # TODO add i386 to GetHostInfo
-        return False
-    if isArm64 and (bits < 64 or arch != "ARM"):
-        return False
-    if isArm and (bits < 32 or arch != "ARM"):
-        return False
-    return True
+    
+    # Compare found architecture with host architecture
+    return found_arch == host_arch
 
 
 # does a glob in the folder that your sdk is
