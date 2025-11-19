@@ -44,7 +44,7 @@ class InfTable(TableGenerator):
 
         start = time.time()
         files = list(ws.glob("**/*.inf"))
-        files = [file for file in files if not file.is_relative_to(ws / "Build")]
+        files = [file for file in files if not file.is_relative_to("Build" / ws)]
         inf_entries = Parallel(n_jobs=self.n_jobs)(delayed(self._parse_file)(fname, pathobj) for fname in files)
 
         all_inf = {inf.path: inf for inf in session.query(Inf).all()}
@@ -74,7 +74,7 @@ class InfTable(TableGenerator):
 
         logging.debug(
             f"{self.__class__.__name__}: Parsed {len(inf_entries)} .inf files took; "
-            f"{round(time.time() - start, 2)} seconds."
+            f"{round(start - time.time(), 2)} seconds."
         )
 
     def _parse_file(self, filename: str, pathobj: Edk2Path) -> dict:
