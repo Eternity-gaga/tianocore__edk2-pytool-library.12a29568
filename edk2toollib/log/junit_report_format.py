@@ -99,27 +99,27 @@ class JunitReportTestCase(object):
         """Log to the standard err."""
         self.StdErr += escape(msg.strip()) + "\n "
 
-    def Output(self, outstream: IO) -> None:
+    def Output(self, outstream: IO) ->None:
         """Write the test result to the outstream."""
-        outstream.write('<testcase classname="{0}" name="{1}" time="{2}">'.format(self.ClassName, self.Name, self.Time))
-        if self.Status == JunitReportTestCase.SKIPPED:
-            outstream.write('<skipped type="skipped">')
-            outstream.write(self.StdOut)
-            outstream.write("</skipped>")
-        elif self.Status == JunitReportTestCase.FAILED:
-            outstream.write(
-                '<failure message="{0}" type="{1}" />'.format(self.FailureMsg.Message, self.FailureMsg.Type)
-            )
-        elif self.Status == JunitReportTestCase.ERROR:
-            outstream.write('<error message="{0}" type="{1}" />'.format(self.ErrorMsg.Message, self.ErrorMsg.Type))
-        elif self.Status != JunitReportTestCase.SUCCESS:
-            raise Exception(
-                "Can't output a testcase {0}.{1} in invalid state {2}".format(self.ClassName, self.Name, self.Status)
-            )
-
-        outstream.write("<system-out>" + self.StdOut + "</system-out>")
-        outstream.write("<system-err>" + self.StdErr + "</system-err>")
-        outstream.write("</testcase>")
+        """TODO: Implement this function"""
+        outstream.write('<testcase name="{}" classname="{}" time="{:.3f}">'.format(
+            self.Name, self.ClassName, self.Time))
+    
+        if self.Status == JunitReportTestCase.FAILED and self.FailureMsg is not None:
+            outstream.write('<failure message="{}" type="{}"/>'.format(
+                self.FailureMsg.Message, self.FailureMsg.Type))
+        elif self.Status == JunitReportTestCase.ERROR and self.ErrorMsg is not None:
+            outstream.write('<error message="{}" type="{}"/>'.format(
+                self.ErrorMsg.Message, self.ErrorMsg.Type))
+        elif self.Status == JunitReportTestCase.SKIPPED:
+            outstream.write('<skipped/>')
+    
+        if self.StdOut:
+            outstream.write('<system-out>{}</system-out>'.format(self.StdOut))
+        if self.StdErr:
+            outstream.write('<system-err>{}</system-err>'.format(self.StdErr))
+    
+        outstream.write('</testcase>')
 
 
 class JunitReportTestSuite(object):
