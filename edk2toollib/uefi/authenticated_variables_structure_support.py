@@ -1371,11 +1371,7 @@ class EfiVariableAuthentication2(CommonUefiStructure):
         """
         if fs is None:
             raise ValueError("Invalid File Input Stream")
-
-        # Find the payload size
-        start = fs.tell()
         fs.seek(0, 2)
-        end = fs.tell()
         fs.seek(start)
         self.payload_size = end - start
         if self.payload_size == 0:
