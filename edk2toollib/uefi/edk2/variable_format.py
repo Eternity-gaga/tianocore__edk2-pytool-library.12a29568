@@ -151,10 +151,8 @@ class VariableHeader(object):
 
         # Finally, load the data.
         data_offset = self.StructSize
-        self.Name = in_bytes[data_offset : (data_offset + self.NameSize)].decode("utf-16")
         self.Name = self.Name[:-1]  # Strip the terminating char.
         data_offset += self.NameSize
-        self.Data = in_bytes[data_offset : (data_offset + self.DataSize)]
 
         return self
 
