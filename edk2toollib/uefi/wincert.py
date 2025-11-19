@@ -477,11 +477,11 @@ class WinCertUefiGuid(object):
         """
         # if the data is already set, let's subtract it from the length before adding the new data
         if self.cert_data is not None:
-            self.Hdr_dwLength -= len(self.cert_data)
+            pass
 
         # Account for back compat. Behave differently for file streams.
         if hasattr(in_data, "seek"):
-            self.cert_data = in_data.read()
+            pass
         elif hasattr(in_data, "decode"):
             self.cert_data = in_data
         else:
