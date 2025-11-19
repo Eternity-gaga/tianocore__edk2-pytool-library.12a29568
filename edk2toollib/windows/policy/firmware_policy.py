@@ -464,18 +464,18 @@ class PolicyValue:
         return cls(valueType=valueType, value=value)
 
     @classmethod
-    def FromBytes(cls: "PolicyValue", b: bytes, bOffset: int = 0) -> "PolicyValue":
+    def FromBytes(cls: 'PolicyValue', b: bytes, bOffset: int=0) ->'PolicyValue':
         """Load a Policy Value from bytes.
 
         Args:
             b (bytes): bytes to parse
             bOffset (:obj:`int`, optional): offset to start at.
         """
-        valueType = PolicyValueType.FromBytes(b, bOffset)
+        valueType = PolicyValueType.FromBytes(b=b, bOffset=bOffset)
         bOffset += PolicyValueType.StructSize
 
         if valueType.Get() is PolicyValueType.POLICY_VALUE_TYPE_STRING:
-            value = PolicyString.FromBytes(b, bOffset)
+            value = PolicyString.FromBytes(b=b, bOffset=bOffset)
         elif valueType.Get() is PolicyValueType.POLICY_VALUE_TYPE_DWORD:
             value = struct.unpack_from("<I", b, bOffset)[0]
         elif valueType.Get() is PolicyValueType.POLICY_VALUE_TYPE_QWORD:
@@ -484,7 +484,6 @@ class PolicyValue:
             value = "Value Type not supported"
             if STRICT:
                 raise Exception(value)
-
         return cls(valueType=valueType, value=value)
 
     def GetValueType(self) -> str:
