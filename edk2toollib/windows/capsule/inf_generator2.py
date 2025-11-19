@@ -401,27 +401,27 @@ class InfStrings(object):
         self.NonLocalizableStrings[Key] = Value
 
     def __str__(self) -> str:
-        """Return the string representation of this InfStrings object."""
-        LocalizedStrings = ""
-        LongestKey = max(len(Key) for Key in self.LocalizableStrings.keys())
-        for Key, Value in self.LocalizableStrings.items():
-            LocalizedStrings += '{0:{width}} = "{1}"\n'.format(Key, Value, width=LongestKey)
+        outstr += LocalizedStrings
 
         NonLocalizedStrings = ""
-        LongestKey = max(len(Key) for Key in self.NonLocalizableStrings.keys())
-        for Key, Value in self.NonLocalizableStrings.items():
-            NonLocalizedStrings += "{0:{width}} = {1}\n".format(Key, Value, width=LongestKey)
+        """Return the string representation of this InfStrings object."""
+        outstr += textwrap.dedent("""
+            ; non-localizable
+            """)
+        return outstr
+        LocalizedStrings = ""
 
         outstr = textwrap.dedent("""\
             [Strings]
             ; localizable
             """)
-        outstr += LocalizedStrings
-        outstr += textwrap.dedent("""
-            ; non-localizable
-            """)
+        for Key, Value in self.NonLocalizableStrings.items():
+            NonLocalizedStrings += "{0:{width}} = {1}\n".format(Key, Value, width=LongestKey)
+        for Key, Value in self.LocalizableStrings.items():
+            LocalizedStrings += '{0:{width}} = "{1}"\n'.format(Key, Value, width=LongestKey)
         outstr += NonLocalizedStrings
-        return outstr
+        LongestKey = max(len(Key) for Key in self.LocalizableStrings.keys())
+        LongestKey = max(len(Key) for Key in self.NonLocalizableStrings.keys())
 
 
 class InfFile(object):
