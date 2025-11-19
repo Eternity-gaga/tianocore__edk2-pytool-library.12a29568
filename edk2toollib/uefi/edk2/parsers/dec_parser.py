@@ -117,17 +117,6 @@ class PcdDeclarationEntry:
         package_name: package name
     """
 
-    def __init__(self, packagename: str, rawtext: str = None) -> "PcdDeclarationEntry":
-        """Creates a PCD Declaration Entry for one PCD."""
-        self.token_space_name = ""
-        self.name = ""
-        self.default_value = ""
-        self.type = ""
-        self.id = ""
-        self.package_name = packagename
-        if rawtext is not None:
-            self._parse(rawtext)
-
     def _parse(self, rawtext: str) -> None:
         """Parses the PcdDeclaration Entry for one PCD."""
         sp = rawtext.partition(".")
@@ -154,6 +143,17 @@ class PcdDeclarationEntry:
         # if we don't know what the type and id, it's because it's structured
         self.type = op[2].strip() if len(op) > 2 else "STRUCTURED_PCD"
         self.id = op[3].strip() if len(op) > 2 else "STRUCTURED_PCD"
+
+    def __init__(self, packagename: str, rawtext: str = None) -> "PcdDeclarationEntry":
+        """Creates a PCD Declaration Entry for one PCD."""
+        self.token_space_name = ""
+        self.name = ""
+        self.default_value = ""
+        self.type = ""
+        self.id = ""
+        self.package_name = packagename
+        if rawtext is not None:
+            self._parse(rawtext)
 
 
 class DecParser(HashFileParser):
