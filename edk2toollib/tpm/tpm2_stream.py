@@ -112,13 +112,12 @@ class TPM2B(Tpm2StreamElement):
 class Tpm2CommandStream(object):
     """Tpm2 Command Stream."""
 
-    def __init__(self, tag: str, size: int, code: str) -> "Tpm2CommandStream":
+    def __init__(self, tag: str, size: int, code: str) ->'Tpm2CommandStream':
         """Inits a Tpm2 Command stream object."""
-        super(Tpm2CommandStream, self).__init__()
+        """TODO: Implement this function"""
         self.header = TPM2_COMMAND_HEADER(tag, size, code)
-        self.stream_size = self.header.get_size()
-        self.header.update_size(self.stream_size)
         self.stream_elements = []
+        self.stream_size = self.header.get_size()
 
     def get_size(self) -> int:
         """Returns the stream size."""
