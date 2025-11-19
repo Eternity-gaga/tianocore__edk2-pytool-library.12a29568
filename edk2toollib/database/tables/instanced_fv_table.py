@@ -19,7 +19,7 @@ from edk2toollib.uefi.edk2.parsers.fdf_parser import FdfParser as FdfP
 from edk2toollib.uefi.edk2.path_utilities import Edk2Path
 
 
-class InstancedFvTable(TableGenerator):
+class InstancedFvTable():
     """A Table Generator that parses a single FDF file and generates a table containing FV information.
 
     !!! warning
