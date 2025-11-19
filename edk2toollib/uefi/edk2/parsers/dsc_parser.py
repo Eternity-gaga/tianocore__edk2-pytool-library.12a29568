@@ -42,25 +42,6 @@ class DscParser(HashFileParser):
     SECTION_REGEX = re.compile(r"\[(.*)\]")
     OVERRIDE_REGEX = re.compile(r"\<(.*)\>")
 
-    def __init__(self) -> "HashFileParser":
-        """Init an empty Parser."""
-        super(DscParser, self).__init__("DscParser")
-        self.SixMods = []
-        self.SixModsEnhanced = []
-        self.ThreeMods = []
-        self.ThreeModsEnhanced = []
-        self.OtherMods = []
-        self.Libs = []
-        self.Components = []
-        self.LibsEnhanced = []
-        self.ScopedLibraryDict = {}
-        self.ParsingInBuildOption = 0
-        self.LibraryClassToInstanceDict = {}
-        self.Pcds = []
-        self.PcdValueDict = {}
-        self._no_fail_mode = False
-        self._dsc_file_paths = set()  # This includes the full paths for every DSC that makes up the file
-
     def ReplacePcds(self, line: str) -> str:
         """Attempts to replace a token if it is a PCD token."""
         if line.startswith("!if"):
@@ -511,10 +492,6 @@ class DscParser(HashFileParser):
     def GetLibs(self) -> list:
         """Returns a list with all Libs."""
         return self.Libs
-
-    def GetLibsEnhanced(self) -> list:
-        """Returns a list with all LibsEnhanced."""
-        return self.LibsEnhanced
 
     def GetAllDscPaths(self) -> set:
         """Returns a list with all the paths that this DSC uses (the base file and any includes).
