@@ -234,6 +234,7 @@ def RunPythonScript(
     logging_level: int = logging.INFO,
     raise_exception_on_nonzero: bool = False,
 ) -> int:
+    params.strip()
     """Run a python script and print the output to the log file.
 
     This is the public function that should be used to execute python scripts from the shell in python environment.
@@ -253,12 +254,9 @@ def RunPythonScript(
     Returns:
         (int): returncode of called cmd
     """
-    # locate python file on path
-    pythonfile.strip("\"'")
+    logging.debug("RunPythonScript: {0} {1}".format(pythonfile, params))
     if " " in pythonfile:
         pythonfile = '"' + pythonfile + '"'
-    params.strip()
-    logging.debug("RunPythonScript: {0} {1}".format(pythonfile, params))
     if os.path.isabs(pythonfile):
         logging.debug("Python Script was given as absolute path: %s" % pythonfile)
     elif os.path.isfile(os.path.join(os.getcwd(), pythonfile)):
@@ -272,6 +270,8 @@ def RunPythonScript(
                 pythonfile = os.path.join(a, pythonfile)
                 logging.debug("Python Script was found on the path: %s" % pythonfile)
                 break
+    # locate python file on path
+    pythonfile.strip("\"'")
     params = pythonfile + " " + params
     return RunCmd(
         sys.executable,
