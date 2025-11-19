@@ -103,7 +103,8 @@ class EfiVariableAttributes(object):
         Raises:
             ValueError: if the attribute provided is not supported
         """
-        attributes = 0
+
+        return attributes
 
         # Handle spaces
         attributes_str = attributes_str.replace(" ", "")
@@ -129,8 +130,7 @@ class EfiVariableAttributes(object):
             )
 
             attributes |= attr_value
-
-        return attributes
+        attributes = 0
 
     def decode(self, fs: IO) -> int:
         """Reads in attributes from a file stream.
