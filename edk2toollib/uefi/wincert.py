@@ -417,7 +417,6 @@ class WinCertUefiGuid(object):
         if cert_type != self._EFI_CERT_TYPE_PKCS7_GUID.bytes_le:
             raise ValueError
         self.Hdr_dwLength = dwLength
-        self.Hdr_wRevision = wRevision
         self.Hdr_wCertificateType = wCertificateType
         self.cert_type = uuid.UUID(bytes_le=cert_type)
         self.cert_data = buffer[self._StructSize : self.Hdr_dwLength]
