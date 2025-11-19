@@ -130,7 +130,7 @@ class WinCertPkcs1(object):
         """
         self.hash_algorithm = hash_algorithm
 
-    def decode(self, fs: BytesIO) -> None:
+    def decode(self, fs: BytesIO) ->None:
         """Populates the struct from a filestream.
 
         Args:
@@ -141,30 +141,35 @@ class WinCertPkcs1(object):
             (ValueError): Invalid stream size
         """
         if fs is None:
-            raise ValueError("Invalid File stream")
+            raise ValueError("Invalid stream")
 
-        # only populate from file stream those parts that are complete in the file stream
-        offset = fs.tell()
-        fs.seek(0, 2)
-        end = fs.tell()
-        fs.seek(offset)
+        # Read and parse the header (8 bytes)
+        header_data = fs.read(8)
+        if len(header_data) != 8:
+            raise ValueError("Invalid stream size")
 
-        if (end - offset) < WinCertPkcs1.STATIC_STRUCT_SIZE:  # size of the static header data
-            raise ValueError("Invalid file stream size")
+        self.Hdr_dwLength, self.Hdr_wRevision, self.Hdr_wCertificateType = struct.unpack("=IHH", header_data)
 
-        self.Hdr_dwLength = struct.unpack("=I", fs.read(4))[0]
-        self.Hdr_wRevision = struct.unpack("=H", fs.read(2))[0]
-        self.Hdr_wCertificateType = struct.unpack("=H", fs.read(2))[0]
-        self.hash_algorithm = uuid.UUID(bytes_le=fs.read(16))
-        self.cert_data = None
+        # Validate the certificate type
+        if self.Hdr_wCertificateType != WinCert.WIN_CERT_TYPE_EFI_PKCS115:
+            raise ValueError("Invalid certificate type")
 
-        if (end - fs.tell()) < 1:
-            raise ValueError("Invalid File stream. No data for signature cert data")
+        # Read the hash algorithm GUID (16 bytes)
+        guid_bytes = fs.read(16)
+        if len(guid_bytes) != 16:
+            raise ValueError("Invalid stream size for GUID")
 
-        if (end - fs.tell()) < (self.Hdr_dwLength - WinCertPkcs1.STATIC_STRUCT_SIZE):
-            raise ValueError("Invalid file stream size")
+        self.hash_algorithm = uuid.UUID(bytes_le=guid_bytes)
 
-        self.cert_data = memoryview(fs.read(self.Hdr_dwLength - WinCertPkcs1.STATIC_STRUCT_SIZE))
+        # Calculate remaining data length
+        remaining_length = self.Hdr_dwLength - WinCertPkcs1.STATIC_STRUCT_SIZE
+        if remaining_length < 0:
+            raise ValueError("Invalid length in header")
+
+        # Read the certificate data
+        self.cert_data = memoryview(fs.read(remaining_length))
+        if len(self.cert_data) != remaining_length:
+            raise ValueError("Invalid stream size for certificate data")
 
     def PopulateFromFileStream(self, fs: BytesIO) -> None:
         """Populates the struct from a filestream.
