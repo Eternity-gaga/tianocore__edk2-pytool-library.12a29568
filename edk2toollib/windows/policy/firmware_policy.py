@@ -763,10 +763,8 @@ class FirmwarePolicy(object):
         )
 
         Reserved2Offset = len(fixedSizeHeader)
-        Reserved2Size = self.Reserved2Count * Reserved2.StructSize
         RulesOffset = Reserved2Offset + Reserved2Size
         RulesSize = self.RulesCount * Rule.StructSize
-        self.ValueTableOffset = RulesOffset + RulesSize
 
         offsetInVT = 0
         ruleArray = bytearray()
@@ -785,7 +783,6 @@ class FirmwarePolicy(object):
             value = bytearray()
             self.Rules[i].Serialize(ruleOut=rule, valueOut=value, offsetInVT=offsetInVT)
             ruleArray += rule
-            valueArray += value
             offsetInVT += len(value)
 
         serial = bytearray(fixedSizeHeader)
