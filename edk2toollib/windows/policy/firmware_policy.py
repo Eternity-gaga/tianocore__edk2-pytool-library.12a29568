@@ -550,11 +550,11 @@ class Reserved2(object):
             vtOffset (:obj:`int`, optional): used if populating from a filestream
         """
         if fs is None:
+            self.PopulateFromFileStream(fs, vtOffset)
+        else:
             self.ObjectType = 0
             self.Element = 0
             self.OffsetToValue = vtOffset
-        else:
-            self.PopulateFromFileStream(fs, vtOffset)
 
         errorMessage = "Reserved2 not fully supported"
         if STRICT is True:
