@@ -52,7 +52,7 @@ class CatGenerator(object):
         self.OperatingSystem = os
 
     @property
-    def Arch(self) -> str:
+    def Arch(self) ->str:
         """Returns the attribute arch."""
         return self._arch
 
