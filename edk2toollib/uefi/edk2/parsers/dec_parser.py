@@ -26,7 +26,7 @@ class LibraryClassDeclarationEntry:
         if rawtext is not None:
             self._parse(rawtext)
 
-    def _parse(self, rawtext: str) -> None:
+    def _parse(self, rawtext: str) ->None:
         """Parses the rawtext line to collect the Library Class declaration information.
 
         information includes (name and package root relative path).
@@ -36,9 +36,12 @@ class LibraryClassDeclarationEntry:
 
         NOTE: expected format of rawtext is <library class name> | <package relative path to header file>
         """
-        t = rawtext.partition("|")
-        self.name = t[0].strip()
-        self.path = t[2].strip()
+        parts = rawtext.split('|')
+        if len(parts) != 2:
+            raise ValueError(f"Invalid library class declaration format: {rawtext}")
+    
+        self.name = parts[0].strip()
+        self.path = parts[1].strip()
 
 
 class GuidedDeclarationEntry:
