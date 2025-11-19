@@ -146,10 +146,7 @@ class Rule(object):
         (RootKey, OffsetToSubKeyName, OffsetToValueName, OffsetToValue) = struct.unpack(
             cls.StructFormat, fs.read(cls.StructSize)
         )
-
-        orig_offset = fs.tell()
         SubKeyName = PolicyString.FromFileStream(fs=fs, fsOffset=vtOffset + OffsetToSubKeyName)
-        ValueName = PolicyString.FromFileStream(fs=fs, fsOffset=vtOffset + OffsetToValueName)
         Value = PolicyValue.FromFileStream(fs=fs, fsOffset=vtOffset + OffsetToValue)
         fs.seek(orig_offset)
         return cls(
