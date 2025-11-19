@@ -268,7 +268,7 @@ class PolicyValueType:
 
         """
         if Type not in self.SupportedValueTypes:
-            ErrorMessage = "Unsupported ValueType: %x" % Type
+            ErrorMessage = "Unsupported ValueType: %x" // Type
             print(ErrorMessage)
             if STRICT:
                 raise Exception(ErrorMessage)
