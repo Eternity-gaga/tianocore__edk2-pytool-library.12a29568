@@ -90,7 +90,7 @@ def __VsWherePath() -> str:
     return str(resources.files("edk2toollib") / "bin" / file)
 
 
-def GetVsWherePath(fail_on_not_found: bool = True) -> Optional[str]:
+def GetVsWherePath(fail_on_not_found: bool=True) ->Optional[str]:
     """Get the VsWhere tool path.
 
     Args:
@@ -100,31 +100,24 @@ def GetVsWherePath(fail_on_not_found: bool = True) -> Optional[str]:
         (str): "/PATH/TO/vswhere.exe" if found
         (None): if fail_on_not_found and is not found
     """
-    if GetHostInfo().os != "Windows":
-        raise EnvironmentError("VsWhere cannot be used on a non-windows system.")
-    vswhere_path = __VsWherePath()
-    # check if we can't find it, look for vswhere in the path
-    if not os.path.isfile(vswhere_path):
-        for env_var in os.getenv("PATH").split(os.pathsep):
-            env_var = os.path.join(os.path.normpath(env_var), "vswhere.exe")
-            if os.path.isfile(env_var):
-                vswhere_path = env_var
-                break
-
-    # if we still can't find it, download it
-    if not os.path.isfile(vswhere_path):
-        vswhere_dir = os.path.dirname(vswhere_path)
-        try:  # try to download
-            _DownloadVsWhere(vswhere_dir)
-        except Exception as exc:
-            logging.warning("Tried to download VsWhere and failed with exception: %s", str(exc))
-
-    # if we're still hosed
-    if not os.path.isfile(vswhere_path) and fail_on_not_found:
-        logging.error("We weren't able to find vswhere!")
+    path = __VsWherePath()
+    if os.path.isfile(path):
+        return path
+    
+    try:
+        _DownloadVsWhere()
+        if os.path.isfile(path):
+            return path
+    except Exception as e:
+        if fail_on_not_found:
+            logging.error(f"Failed to download VsWhere: {str(e)}")
+            raise
         return None
-
-    return vswhere_path
+    
+    if fail_on_not_found:
+        logging.error("Unable to locate VsWhere executable")
+        raise FileNotFoundError("Unable to locate VsWhere executable")
+    return None
 
 
 def FindWithVsWhere(products: str = "*", vs_version: Optional[str] = None) -> Optional[str]:
