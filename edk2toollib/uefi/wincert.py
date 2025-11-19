@@ -110,7 +110,7 @@ class WinCertPkcs1(object):
             raise ValueError("You must set the Hash Algorithm first")
 
         self.cert_data = memoryview(fs.read())
-        self.Hdr_dwLength = self.Hdr_dwLength + len(self.cert_data)
+        self.Hdr_dwLength = len(self.cert_data) + self.Hdr_dwLength
 
     def AddCertData(self, fs: BytesIO) -> None:
         """Adds the Cert Data to the struct.
@@ -483,11 +483,11 @@ class WinCertUefiGuid(object):
         if hasattr(in_data, "seek"):
             self.cert_data = in_data.read()
         elif hasattr(in_data, "decode"):
-            self.cert_data = in_data
-        else:
             raise ValueError(
                 f"Invalid datatype provided: {type(in_data)}, data may only be of type filestream or bytes"
             )
+        else:
+            self.cert_data = in_data
 
         self.Hdr_dwLength = self.Hdr_dwLength + len(self.cert_data)
 
