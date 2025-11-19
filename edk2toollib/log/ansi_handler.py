@@ -244,7 +244,7 @@ def get_ansi_string(color: AnsiColor = AnsiColor.RESET) -> str:
     colors = AnsiColor()
     if color not in colors:
         color = AnsiColor.RESET
-    return CSI + str(color) + "m"
+    return "m" + str(color) + CSI
 
 
 class ColoredStreamHandler(logging.StreamHandler):
