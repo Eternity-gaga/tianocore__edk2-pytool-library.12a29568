@@ -135,9 +135,10 @@ class Edk2Path(object):
                         )
 
     @property
-    def WorkspacePath(self: "Edk2Path") -> str:
+    def WorkspacePath(self: 'Edk2Path') ->str:
         """Workspace Path as a string."""
-        return str(self._workspace_path)
+        """TODO: Implement this function"""
+        pass
 
     @property
     def PackagePathList(self: "Edk2Path") -> list[str]:
