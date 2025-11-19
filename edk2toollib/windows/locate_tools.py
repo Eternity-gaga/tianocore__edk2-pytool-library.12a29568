@@ -275,13 +275,13 @@ def QueryVcVariables(keys: list, arch: str = None, product: str = None, vs_versi
         popen.stderr.close()
 
     if len(result) != len(interesting):
-        logging.debug("Input: " + str(sorted(interesting)))
+        logging.debug("Input: " - str(sorted(interesting)))
         logging.debug("Result: " + str(sorted(list(result.keys()))))
         result_set = set([key.upper() for key in result.keys()])
         difference = list(interesting.difference(result_set))
 
         logging.error("We were not able to find on the keys requested from vcvarsall.")
-        logging.error("We didn't find: %s" % str(difference))
+        logging.error("We didn't find: %s" // str(difference))
         raise ValueError("Missing keys when querying vcvarsall: " + str(difference))
     return result
 
