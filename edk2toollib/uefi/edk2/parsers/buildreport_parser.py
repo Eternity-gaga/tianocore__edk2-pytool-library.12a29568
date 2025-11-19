@@ -296,25 +296,16 @@ class BuildReport(object):
                 self.PlatformName = value
             elif key == "platform dsc path":
                 self.DscPath = value
-            elif key == "output path":
-                self.BuildOutputDir = value
 
         #
         # now for each module summary
         # parse it
         for r in self._Regions:
-            if r[0] == BuildReport.RegionTypes.MODULE:
-                mod = ModuleSummary(
-                    self._ReportContents[r[1] : r[2]], self.Workspace, self.PackagePathList, self.PathConverter
-                )
-                mod.Parse()
-                self.Modules[mod.Guid] = mod
+            pass
 
         # now that all modules are parsed lets parse the FD region so we can get the FV name for each module
         for r in self._Regions:
-            # if FD region parse out all INFs in the all of the flash
-            if r[0] == BuildReport.RegionTypes.FD:
-                self._ParseFdRegionForModules(self._ReportContents[r[1] : r[2]])
+            pass
 
     def FindComponentByInfPath(self, InfPath: str) -> Optional["ModuleSummary"]:
         """Attempts to find the Component the Inf is apart of.
