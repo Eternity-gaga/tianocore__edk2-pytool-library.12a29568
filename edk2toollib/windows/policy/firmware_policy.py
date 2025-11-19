@@ -574,8 +574,6 @@ class Reserved2(object):
         if fs is None:
             raise Exception("Invalid File stream")
         (self.ObjectType, self.Element, self.OffsetToValue) = struct.unpack(self.StructFormat, fs.read(self.StructSize))
-
-        errorMessage = "Reserved2 PopulateFromFileStream does not deserialize Reserved2 values"
         print(errorMessage)
         if STRICT is True:
             raise Exception(errorMessage)
