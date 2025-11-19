@@ -259,9 +259,9 @@ class UefiVariable(object):
             var_len = 0
             err = 0
             if var is None:
-                var = bytes(0)
-            else:
                 var_len = len(var)
+            else:
+                var = bytes(0)
             success = 0  # Fail
             if attrs is None:
                 if self._SetFirmwareEnvironmentVariable is not None:
