@@ -59,6 +59,13 @@ class VariableStoreHeader(object):
         self.Reserved1 = None
         self.Type = "Var"
 
+    def serialize(self) -> bytes:
+        """Serialize the structure."""
+        signature_bin = self.Signature.bytes if sys.byteorder == "big" else self.Signature.bytes_le
+        return struct.pack(
+            self.StructString, signature_bin, self.Size, self.Format, self.State, self.Reserved0, self.Reserved1
+        )
+
     def load_from_file(self, file: str) -> "VariableStoreHeader":
         """Load the structure from a file."""
         # This function assumes that the file has been seeked
@@ -85,13 +92,6 @@ class VariableStoreHeader(object):
             self.Type = "AuthVar"
 
         return self
-
-    def serialize(self) -> bytes:
-        """Serialize the structure."""
-        signature_bin = self.Signature.bytes if sys.byteorder == "big" else self.Signature.bytes_le
-        return struct.pack(
-            self.StructString, signature_bin, self.Size, self.Format, self.State, self.Reserved0, self.Reserved1
-        )
 
 
 #
