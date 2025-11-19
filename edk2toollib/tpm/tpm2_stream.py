@@ -41,8 +41,6 @@ class Tpm2StreamPrimitive(Tpm2StreamElement):
 
         if size not in (1, 2, 4, 8):
             raise ValueError("Size must be 1, 2, 4, or 8 bytes!")
-
-        self.pack_string = {1: ">B", 2: ">H", 4: ">L", 8: ">Q"}[size]
         self.value = value
 
     def marshal(self) -> bytes:
