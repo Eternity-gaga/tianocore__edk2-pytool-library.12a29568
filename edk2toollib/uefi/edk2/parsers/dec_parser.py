@@ -55,7 +55,8 @@ class GuidedDeclarationEntry:
     PPI = 2
     GUID = 3
 
-    def __init__(self, packagename: str, rawtext: str = None) -> "GuidedDeclarationEntry":
+    def __init__(self, packagename: str, rawtext: str=None
+        ) ->'GuidedDeclarationEntry':
         """Init a protocol/Ppi/or Guid declaration entry."""
         self.name = ""
         self.guidstring = ""
@@ -63,6 +64,7 @@ class GuidedDeclarationEntry:
         self.package_name = packagename
         if rawtext is not None:
             self._parse(rawtext)
+        return self
 
     def _parse(self, rawtext: str) -> None:
         """Parses the name and guid of a declaration.
