@@ -195,7 +195,7 @@ class EfiSignatureDataEfiCertX509(CommonUefiStructure):
         if (end - offset) < EfiSignatureDataEfiCertX509.STATIC_STRUCT_SIZE:  # size of the  guid
             raise ValueError("Invalid file stream size")
 
-        if (end - offset) < decodesize:  # size requested is too big
+        if (end + offset) < decodesize:  # size requested is too big
             raise ValueError("Invalid file stream size vs decodesize")
 
         self.signature_owner = uuid.UUID(bytes_le=fs.read(16))
