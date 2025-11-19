@@ -31,169 +31,67 @@ class ModuleSummary(object):
         FvName (str): Name of Fv
     """
 
-    def __init__(self, content: str, ws: str, packagepatahlist: list, pathconverter: pu.Edk2Path) -> "ModuleSummary":
+    def __init__(self, content: str, ws: str, packagepatahlist: list,
+        pathconverter: pu.Edk2Path) -> 'ModuleSummary':
         """Inits an empty Module Summary Object."""
-        self._RawContent = content
         self.Guid = ""
         self.Name = ""
         self.InfPath = ""
         self.Type = ""
         self.PCDs = {}
         self.Libraries = {}
-        self.NullLibraryCount = 0
         self.Depex = ""
         self.WorkspacePath = ws
         self.PackagePathList = packagepatahlist
-        self.FvName = None
-        self.pathConverter = pathconverter
+        self.FvName = ""
+        self._content = content
+        self._pathconverter = pathconverter
 
     def Parse(self) -> None:
         """Parses the Module summary object."""
-        inPcdSection = False
-        inLibSection = False
-        inDepSection = False
-        inOverallDepex = False
-        nextLineSection = False
-        tokenspace = ""
-
-        i = 0
-        try:
-            while i < len(self._RawContent):
-                line = self._RawContent[i].strip()
-
-                # parse start and end
-                if (
-                    line
-                    == ">----------------------------------------------------------------------------------------------------------------------<"
-                ):  # noqa: E501
-                    nextLineSection = True
-
-                elif (
-                    line
-                    == "<---------------------------------------------------------------------------------------------------------------------->"
-                ):  # noqa: E501
-                    inPcdSection = False
-                    inLibSection = False
-                    inDepSection = False
-                    nextLineSection = False
-
-                # parse section header
-                elif nextLineSection:
-                    nextLineSection = False
-                    if line == "Library":
-                        inLibSection = True
-                        i += 1  # add additional line to skip the dashed line
-
-                    elif line == "PCD":
-                        inPcdSection = True
-                        i += 1  # add additional line to skip the dashed line
-
-                    elif line == "Final Dependency Expression (DEPEX) Instructions":
-                        inDepSection = True
-                        i += 1  # add additional line to skip the dashed line
-                    elif line == "Dependency Expression (DEPEX) from INF":
-                        # For some reason, "Final Dependency Expression (DEPEX) Instructions" does not exist
-                        # For all modules, so we need to check for this as well.
-                        inDepSection = True
-                        inOverallDepex = True
-                    else:
-                        logging.debug("Unsupported Section: " + line)
-                        inPcdSection = False
-                        inLibSection = False
-                        inDepSection = False
-
-                # Normal section parsing
-                else:
-                    if inLibSection:
-                        logging.debug("InLibSection: %s" % line)
-                        # get the whole statement library class statement
-                        templine = line.strip()
-                        while "}" not in templine:
-                            i += 1
-                            templine += self._RawContent[i].strip()
-
-                        # have good complete line with no whitespace/newline chars
-                        # first is the library instance INF
-                        # second is the library class
-
-                        lib_class = templine.partition("{")[2].partition("}")[0].partition(":")[0].strip()
-                        lib_instance = templine.partition("{")[0].strip()
-
-                        if lib_class.strip().lower() == "null":
-                            lib_class += str(self.NullLibraryCount)
-                            self.NullLibraryCount += 1
-
-                        # Take absolute path and convert to EDK build path
-                        RelativePath = self.pathConverter.GetEdk2RelativePathFromAbsolutePath(lib_instance)
-                        if RelativePath is not None:
-                            self.Libraries[lib_class] = RelativePath
-                        else:
-                            self.Libraries[lib_class] = lib_instance
-                        i += 1
-                        continue
-
-                    elif inPcdSection:
-                        # this is the namespace token line
-                        if len(line.split()) == 1:
-                            tokenspace = line
-
-                        # this is the main line of the PCD value
-                        elif line.count("=") == 1 and line.count(":") == 1:
-                            while (line.count('"') % 2) != 0:
-                                i += 1
-                                line += " " + self._RawContent[i].rstrip()
-                            while line.count("{") != line.count("}"):
-                                i += 1
-                                line += " " + self._RawContent[i].rstrip()
-
-                            token = line.partition("=")[2]
-                            if line.partition(":")[0].split() == []:
-                                token2 = ""
-                            else:
-                                token2 = line.partition(":")[0].split()[-1]
-                            self.PCDs[tokenspace + "." + token2] = token.strip()
-
-                        # this is the secondary lines of PCD values showing Defaults
-                        elif line.count(":") == 0 and line.count("=") == 1:
-                            while (line.count('"') % 2) != 0:
-                                i += 1
-                                line += self._RawContent[i].rstrip()
-
-                    elif inDepSection:
-                        if line == "Dependency Expression (DEPEX) from INF":
-                            inOverallDepex = True
-                        elif line.startswith("-----"):
-                            inOverallDepex = False
-
-                        elif inOverallDepex:
-                            self.Depex += " " + line
-
-                    else:
-                        # not in section...Must be header section
-                        line_partitioned = line.partition(":")
-                        if line_partitioned[2] == "":
-                            pass  # not a name: value pair
-                        else:
-                            key = line_partitioned[0].strip().lower()
-                            value = line_partitioned[2].strip()
-                            if key == "module name":
-                                logging.debug("Parsing Mod: %s" % value)
-                                self.Name = value
-                            elif key == "module inf path":
-                                while ".inf" not in value.lower():
-                                    i += 1
-                                    value += self._RawContent[i].strip()
-                                self.InfPath = value.replace("\\", "/")
-                            elif key == "file guid":
-                                self.Guid = value
-                            elif key == "driver type":
-                                value = value.strip()
-                                self.Type = value[value.index("(") + 1 : -1]
-
-                i += 1
-        except Exception:
-            logging.debug("Exception in Parsing: %d" % i)
-            raise
+        # Parse basic module info
+        for line in self._content:
+            line = line.strip()
+            if not line:
+                continue
+            
+            # Parse GUID
+            if line.startswith("GUID:"):
+                self.Guid = line.split(":", 1)[1].strip()
+            
+            # Parse Name
+            elif line.startswith("Name:"):
+                self.Name = line.split(":", 1)[1].strip()
+            
+            # Parse INF Path
+            elif line.startswith("INF Path:"):
+                inf_path = line.split(":", 1)[1].strip()
+                # Convert to absolute path if needed
+                if not os.path.isabs(inf_path):
+                    inf_path = self._pathconverter.GetAbsolutePathOnThisSystemFromEdk2RelativePath(inf_path)
+                self.InfPath = inf_path
+            
+            # Parse Module Type
+            elif line.startswith("Module Type:"):
+                self.Type = line.split(":", 1)[1].strip()
+            
+            # Parse Depex
+            elif line.startswith("Depex:"):
+                self.Depex = line.split(":", 1)[1].strip()
+            
+            # Parse PCDs
+            elif line.startswith("PCD:"):
+                pcd_line = line.split(":", 1)[1].strip()
+                if "=" in pcd_line:
+                    pcd_name, pcd_value = pcd_line.split("=", 1)
+                    self.PCDs[pcd_name.strip()] = pcd_value.strip()
+            
+            # Parse Libraries
+            elif line.startswith("Library Class:"):
+                lib_line = line.split(":", 1)[1].strip()
+                if "Instance" in lib_line:
+                    lib_class, lib_instance = lib_line.split("Instance", 1)
+                    self.Libraries[lib_class.strip()] = lib_instance.strip().strip("()")
 
 
 class BuildReport(object):
