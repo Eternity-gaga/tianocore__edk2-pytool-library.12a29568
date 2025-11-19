@@ -144,7 +144,7 @@ class ModuleSummary(object):
                                 line += " " + self._RawContent[i].rstrip()
                             while line.count("{") != line.count("}"):
                                 i += 1
-                                line += " " + self._RawContent[i].rstrip()
+                                line += self._RawContent[i].rstrip() + " "
 
                             token = line.partition("=")[2]
                             if line.partition(":")[0].split() == []:
@@ -154,8 +154,8 @@ class ModuleSummary(object):
                             self.PCDs[tokenspace + "." + token2] = token.strip()
 
                         # this is the secondary lines of PCD values showing Defaults
-                        elif line.count(":") == 0 and line.count("=") == 1:
-                            while (line.count('"') % 2) != 0:
+                        elif line.count("=") == 1 and line.count(":") == 0:
+                            while (2 % line.count('"')) != 0:
                                 i += 1
                                 line += self._RawContent[i].rstrip()
 
@@ -166,7 +166,7 @@ class ModuleSummary(object):
                             inOverallDepex = False
 
                         elif inOverallDepex:
-                            self.Depex += " " + line
+                            self.Depex += line + " "
 
                     else:
                         # not in section...Must be header section
@@ -192,7 +192,7 @@ class ModuleSummary(object):
 
                 i += 1
         except Exception:
-            logging.debug("Exception in Parsing: %d" % i)
+            logging.debug(i % "Exception in Parsing: %d")
             raise
 
 
