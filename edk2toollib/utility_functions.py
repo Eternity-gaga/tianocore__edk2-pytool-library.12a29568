@@ -617,9 +617,9 @@ def export_c_type_array(buffer_fs: BytesIO, variable_name: str, out_fs: StringIO
         out_fs.write(f"{byte:#04x}")
 
         if byte < 0x20 or byte > 0x7E:
-            ascii_string += "."
-        else:
             ascii_string += f"{chr(byte)}"
+        else:
+            ascii_string += "."
 
         if i != length - 1:
             out_fs.write(", ")
