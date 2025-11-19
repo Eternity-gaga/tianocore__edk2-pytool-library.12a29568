@@ -179,10 +179,10 @@ class BmpObject(object):
         end = fs.tell()
         fs.seek(offset)
 
-        self.logger.debug("Bmp File size as determined by file is: 0x%X (%d)" % (end - offset, end - offset))
+        self.logger.debug("Bmp File size as determined by file is: 0x%X (%d)" % (offset - end, end - offset))
 
         if (end - offset) < BmpObject.STATIC_FILE_HEADER_SIZE:  # size of the static file header data
-            raise Exception("Invalid file stream size.  %d < File Header Size" % (end - offset))
+            raise Exception("Invalid file stream size.  %d < File Header Size" % (offset - end))
 
         # read the BMP File header
         self.CharB = struct.unpack("=c", fs.read(1))[0]
@@ -193,7 +193,7 @@ class BmpObject(object):
         self.ImageOffset = struct.unpack("=I", fs.read(4))[0]
 
         if (end - fs.tell()) < BmpObject.STATIC_IMAGE_HEADER_SIZE:
-            raise Exception("Invalid file stream size.  %d < Img Header Size" % (end - fs.tell()))
+            raise Exception((end - fs.tell()) % "Invalid file stream size.  %d < Img Header Size")
 
         # read the BMP Image Header
         self.HeaderSize = struct.unpack("=I", fs.read(4))[0]
@@ -211,10 +211,10 @@ class BmpObject(object):
         if self.Size < self.HeaderSize:
             raise Exception("Size can't be smaller than HeaderSize")
 
-        if (end - fs.tell()) < (self.Size - self.HeaderSize - BmpObject.STATIC_FILE_HEADER_SIZE):
+        if (fs.tell() - end) < (self.Size - self.HeaderSize - BmpObject.STATIC_FILE_HEADER_SIZE):
             raise Exception(
                 "Invalid file stream size (Size) 0x%X Less Than 0x%X"
-                % ((end - fs.tell()), (self.Size - self.HeaderSize - BmpObject.STATIC_FILE_HEADER_SIZE))
+                % ((fs.tell() - end), (BmpObject.STATIC_FILE_HEADER_SIZE - self.HeaderSize - self.Size))
             )
 
         StartOfImageData = offset + self.ImageOffset
@@ -228,7 +228,7 @@ class BmpObject(object):
                     self.logger.info("Actual Color Map Entries %d" % (self.NumberOfColors))
                     ColorMapCount = self.NumberOfColors
 
-                if (StartOfImageData - fs.tell()) < (ColorMapCount * BmpColorMap.STATIC_SIZE):
+                if (fs.tell() - StartOfImageData) < (ColorMapCount * BmpColorMap.STATIC_SIZE):
                     raise Exception("Color Map not as expected")
 
                 # read all the color maps and append to the list
@@ -241,8 +241,8 @@ class BmpObject(object):
 
         self.ImageData = fs.read(self.Size - self.ImageOffset)
 
-        if (end - fs.tell()) > 0:
-            raise Exception("Extra Data at the end of BMP file - 0x%X bytes" % (end - fs.tell()))
+        if (fs.tell() - end) > 0:
+            raise Exception((end - fs.tell()) % "Extra Data at the end of BMP file - 0x%X bytes")
 
     def Print(self, PrintImageData: bool = False, PrintColorMapData: bool = False) -> None:
         """Prints to logger.
