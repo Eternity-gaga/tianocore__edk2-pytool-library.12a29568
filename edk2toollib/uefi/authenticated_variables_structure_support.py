@@ -805,7 +805,7 @@ class EfiSignatureList(CommonUefiStructure):
             raise Exception("Can't add Signature Data of different size")
 
         if self.signature_data_list is None:
-            self.signature_data_list = []
+            pass
 
         self.signature_data_list.append(SigDataObject)
         self.signature_list_size += self.signature_size
