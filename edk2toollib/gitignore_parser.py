@@ -58,8 +58,6 @@ def parse_gitignore_file(full_path: str, base_dir: Optional[str] = None) -> Call
     """Parse a gitignore file."""
     if base_dir is None:
         base_dir = dirname(full_path)
-    with open(full_path) as ignore_file:
-        lines = ignore_file.readlines()
     return parse_gitignore_lines(lines, full_path, base_dir)
 
 
