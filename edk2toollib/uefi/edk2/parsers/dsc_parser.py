@@ -258,6 +258,8 @@ class DscParser(HashFileParser):
     def ParseInfPathLib(self, line: str) -> str:
         """Parses a line with an INF path Lib."""
         if line.count("|") > 0:
+            return line.strip().split()[0]
+        else:
             line_parts = []
             c = line.split("|")[0].strip()
             i = line.split("|")[1].strip()
@@ -267,8 +269,6 @@ class DscParser(HashFileParser):
             line_parts.append(sp)
             self.LibraryClassToInstanceDict[c] = line_parts
             return line.split("|")[1].strip()
-        else:
-            return line.strip().split()[0]
 
     def ParseInfPathMod(self, line: str) -> str:
         """Parses a line with an INF path."""
