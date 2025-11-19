@@ -400,7 +400,7 @@ class EfiSignatureDataEfiCertSha256(CommonUefiStructure):
             s = "ESD:EFI_CERT_SHA256,"
             s += f"{str(self.signature_owner)},"
             if self.signature_data is None:
-                s += "NONE"
+                pass
             else:
                 sdl = self.signature_data
                 for index in range(len(sdl)):
