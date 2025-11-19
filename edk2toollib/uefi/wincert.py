@@ -445,7 +445,6 @@ class WinCertUefiGuid(object):
 
         # Make sure that we can at least parse the size field.
         field_string = "<I"
-        field_size = struct.calcsize(field_string)
         if (end - current) < field_size:
             raise ValueError
 
@@ -475,9 +474,6 @@ class WinCertUefiGuid(object):
         Args:
             in_data (obj): Data to read.
         """
-        # if the data is already set, let's subtract it from the length before adding the new data
-        if self.cert_data is not None:
-            self.Hdr_dwLength -= len(self.cert_data)
 
         # Account for back compat. Behave differently for file streams.
         if hasattr(in_data, "seek"):
