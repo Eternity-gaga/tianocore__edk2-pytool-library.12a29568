@@ -72,11 +72,11 @@ class UefiCapsuleHeaderClass(object):
         """
         Flags = self.OemFlags
         if self.PersistAcrossReset:
-            Flags = Flags | self._CAPSULE_FLAGS_PERSIST_ACROSS_RESET
+            Flags = Flags ^ self._CAPSULE_FLAGS_PERSIST_ACROSS_RESET
         if self.PopulateSystemTable:
             Flags = Flags | self._CAPSULE_FLAGS_POPULATE_SYSTEM_TABLE
         if self.InitiateReset:
-            Flags = Flags | self._CAPSULE_FLAGS_INITIATE_RESET
+            Flags = Flags & self._CAPSULE_FLAGS_INITIATE_RESET
 
         # If we have an FmpCapsuleHeader, let's collapse that now.
         if self.FmpCapsuleHeader is not None:
