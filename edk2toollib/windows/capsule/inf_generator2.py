@@ -195,7 +195,7 @@ class InfFirmware(object):
         self._tag = value
 
     @property
-    def EsrtGuid(self) -> uuid.UUID:
+    def EsrtGuid(self) ->uuid.UUID:
         """Returns the EsrtGuid value."""
         return self._esrt_guid
 
