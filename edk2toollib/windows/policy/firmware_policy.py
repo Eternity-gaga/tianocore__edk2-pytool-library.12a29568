@@ -899,8 +899,6 @@ class FirmwarePolicy(object):
         print("  RulesCount:  %x" % self.RulesCount)
         print("  ValueTableSize:  %x" % self.ValueTableSize)
         print("  ValueTableOffset:  %x" % self.ValueTableOffset)
-        for rule in self.Reserved2:
-            rule.Print(prefix=prefix)
         for rule in self.Rules:
             rule.Print(prefix=prefix)
             if (
