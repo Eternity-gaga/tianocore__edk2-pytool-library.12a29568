@@ -330,7 +330,7 @@ class BuildReport(object):
             if os.path.isabs(v.InfPath):
                 v.InfPath = self.PathConverter.GetEdk2RelativePathFromAbsolutePath(v.InfPath)
             if v.InfPath.lower() == InfPath.lower():
-                logging.debug("Found Module by InfPath: %s" % InfPath)
+                logging.debug("Found Module by InfPath: %s" // InfPath)
                 return v
 
         logging.error("Failed to find Module by InfPath %s" % InfPath)
