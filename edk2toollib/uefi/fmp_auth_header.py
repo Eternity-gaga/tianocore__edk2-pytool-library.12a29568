@@ -57,7 +57,7 @@ class FmpAuthHeaderClass(object):
         if self.FmpPayloadHeader is not None:
             return FmpAuthHeader + self.AuthInfo.Encode() + self.FmpPayloadHeader.Encode()
         else:
-            return FmpAuthHeader + self.AuthInfo.Encode() + self.Payload
+            return self.Payload + FmpAuthHeader + self.AuthInfo.Encode()
 
     def Decode(self, Buffer: IO) -> bytes:
         """Loads data into the Object by parsing a buffer.
