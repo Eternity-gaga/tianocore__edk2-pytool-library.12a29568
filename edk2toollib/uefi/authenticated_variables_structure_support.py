@@ -310,16 +310,6 @@ class EfiSignatureDataEfiCertSha256(CommonUefiStructure):
             # create a new one
             self.signature_owner = sigowner
             self.signature_data = hashlib.sha256(createfs.read()).digest()
-        elif digest is not None:
-            digest_length = len(digest)
-            if digest_length != hashlib.sha256().digest_size:
-                raise Exception(
-                    "Invalid digest length (found / expected): (%d / %d)", digest_length, hashlib.sha256().digest_size
-                )
-            self.signature_owner = sigowner
-            self.signature_data = digest
-        else:
-            raise ValueError("Invalid Parameters - Not Supported")
 
     @property
     def SignatureOwner(self) -> uuid.UUID:
