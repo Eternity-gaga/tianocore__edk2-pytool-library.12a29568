@@ -210,32 +210,6 @@ class UefiVariable(object):
 
             efi_var_names = create_string_buffer(length)
 
-            for var in vars:
-                # efivarfs stores vars as NAME-GUID
-                split_string = var.split("-")
-                try:
-                    # GUID is last 5 elements of split_string
-                    guid = uuid.UUID("-".join(split_string[-5:])).bytes_le
-                except ValueError:
-                    raise Exception(f'Could not parse "{var}"')
-
-                # the other part is the name
-                name = "-".join(split_string[:-5])
-                name = name.encode("utf-16-le")
-                name_len = len(name)
-
-                # NextEntryOffset
-                struct.pack_into("<I", efi_var_names, offset, 4 + 16 + name_len)
-                offset += 4
-
-                # VendorGuid
-                struct.pack_into("=16s", efi_var_names, offset, guid)
-                offset += 16
-
-                # Name
-                struct.pack_into(f"={name_len}s", efi_var_names, offset, name)
-                offset += name_len
-
             return (status, efi_var_names)
 
     def SetUefiVar(self, name: str, guid: str, var: str = None, attrs: int = None) -> int:
