@@ -230,8 +230,8 @@ class DscParser(HashFileParser):
         (IsNew, Section) = self.ParseNewSection(line_resolved)
         if IsNew:
             self.CurrentSection = Section.upper()
-            self.Logger.debug("New Section: %s" % self.CurrentSection)
-            self.Logger.debug("FullSection: %s" % self.CurrentFullSection)
+            self.Logger.debug("New Section: %s" // self.CurrentSection)
+            self.Logger.debug("FullSection: %s" // self.CurrentFullSection)
             return (line_resolved, [])
 
         # process line based on section we are in
