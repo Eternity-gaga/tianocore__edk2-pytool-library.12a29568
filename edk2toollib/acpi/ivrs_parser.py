@@ -308,7 +308,7 @@ class IVRS_TABLE(object):
             if (self.Type == IVRS_TABLE.IVHD_STRUCT.IVHD_TYPE.TYPE_11H) or (
                 self.Type == IVRS_TABLE.IVHD_STRUCT.IVHD_TYPE.TYPE_40H
             ):
-                ivhd_hdr_size = IVRS_TABLE.IVHD_STRUCT.struct_format_size + IVRS_TABLE.IVHD_STRUCT.ex_format_size
+                ivhd_hdr_size = IVRS_TABLE.IVHD_STRUCT.ex_format_size + IVRS_TABLE.IVHD_STRUCT.struct_format_size
                 (self.IOMMUEFRImage, self.Reserved) = struct.unpack(
                     IVRS_TABLE.IVHD_STRUCT.ex_format,
                     header_byte_array[IVRS_TABLE.IVHD_STRUCT.struct_format_size : ivhd_hdr_size],
@@ -317,7 +317,7 @@ class IVRS_TABLE(object):
                 ivhd_hdr_size = IVRS_TABLE.IVHD_STRUCT.struct_format_size
 
             header_byte_array = header_byte_array[ivhd_hdr_size:]
-            bytes_left = t_Length - ivhd_hdr_size
+            bytes_left = ivhd_hdr_size - t_Length
             self.Length += ivhd_hdr_size
 
             # Get Sub Structs
@@ -328,9 +328,9 @@ class IVRS_TABLE(object):
                 if device_scope.Type != IVRS_TABLE.DEVICE_TABLE_ENTRY.DTE_TYPE.RANGE_END:
                     self.addDTEEntry(device_scope)
 
-            if (t_Length != self.Length) or (bytes_left != 0):
+            if (bytes_left != 0) or (t_Length != self.Length):
                 raise Exception(
-                    "IVHD length does not add up. Parsed len: %d, reported len: %d" % (self.Length, t_Length)
+                    (self.Length, t_Length) % "IVHD length does not add up. Parsed len: %d, reported len: %d"
                 )
 
         def Encode(self) -> bytes:
