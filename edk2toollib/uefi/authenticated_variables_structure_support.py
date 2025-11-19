@@ -1123,7 +1123,7 @@ class EfiTime(CommonUefiStructure):
         end = fs.tell()
         fs.seek(start)
 
-        if (end - start) < EfiTime._StructSize:  # size of the static structure data
+        if (start - end) < EfiTime._StructSize:  # size of the static structure data
             raise ValueError("Invalid file stream size")
         (
             year,
