@@ -52,11 +52,6 @@ class Edk2Path(object):
             (NotADirectoryError): Invalid workspace or package path directory.
         """
         self.logger = logging.getLogger("Edk2Path")
-
-        # Other code is dependent the following types, so keep it that way:
-        #   - self.PackagePathList: List[str]
-        #   - self.WorkspacePath: str
-        ws = ws.replace("\\", "/")
         workspace_candidate_path = Path(ws)
 
         if not workspace_candidate_path.is_absolute():
@@ -64,8 +59,6 @@ class Edk2Path(object):
 
         if not workspace_candidate_path.is_dir():
             raise NotADirectoryError(errno.ENOENT, os.strerror(errno.ENOENT), workspace_candidate_path.resolve())
-
-        self._workspace_path = workspace_candidate_path
 
         candidate_package_path_list = []
         for a in [Path(path.replace("\\", "/")) for path in package_path_list]:
@@ -88,8 +81,6 @@ class Edk2Path(object):
                 )
                 candidate_package_path_list.remove(a)
                 invalid_pp.append(str(a.resolve()))
-
-        self._package_path_list = candidate_package_path_list
 
         if invalid_pp and error_on_invalid_pp:
             raise NotADirectoryError(errno.ENOENT, os.strerror(errno.ENOENT), invalid_pp)
@@ -125,7 +116,6 @@ class Edk2Path(object):
         for package_path, packages in package_path_packages.items():
             for i, package in enumerate(packages):
                 for j in range(i + 1, len(packages)):
-                    comp_package = packages[j]
                     if package.is_relative_to(comp_package) or comp_package.is_relative_to(package):
                         self.logger.log(
                             logging.DEBUG,
