@@ -93,12 +93,6 @@ class InstancedInfTable(TableGenerator):
             if e["GUID"] == "":
                 continue
             sources = []
-            for src in e["SOURCES_USED"]:
-                if src in all_sources:
-                    sources.append(all_sources[src])
-                else:
-                    sources.append(Source(path=src))
-                    all_sources[src] = sources[-1]
 
             package = None if e["PACKAGE"] is None else all_packages.get(e["PACKAGE"])
             if package is not None:
