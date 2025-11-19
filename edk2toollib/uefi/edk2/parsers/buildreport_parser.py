@@ -214,109 +214,53 @@ class BuildReport(object):
 
     class RegionTypes(Enum):
         """Enum for different Region Types."""
+        PCD = 'PCD'
+        FD = 'FD'
+        MODULE = 'MODULE'
+        UNKNOWN = 'UNKNOWN'
 
-        PCD = "PCD"
-        FD = "FD"
-        MODULE = "MODULE"
-        UNKNOWN = "UNKNOWN"
-
-    def __init__(self, filepath: str, ws: str, packagepathcsv: str, protectedWordsDict: dict) -> "RegionTypes":
+    def __init__(self, filepath: str, ws: str, packagepathcsv: str,
+                 protectedWordsDict: dict) -> 'RegionTypes':
         """Inits an empty BuildReport object."""
+        self.ReportFile = filepath
+        self.Workspace = ws
+        self.PackagesPathList = packagepathcsv.split(os.pathsep) if packagepathcsv else []
+        self.ProtectedWords = protectedWordsDict
+        self.Modules = {}
+        self._RawContent = []
+        self._Regions = []
         self.PlatformName = ""
         self.DscPath = ""
         self.FdfPath = ""
         self.BuildOutputDir = ""
-        self.ReportFile = filepath
-        self.Modules = {}  # fill this in with objects of ModuleSummary type
-        self._ReportContents = ""
-        self._Regions = []  # fill this in with tuple (type, start, end)
-        self.Workspace = ws  # needs to contain the trailing slash
-        self.PackagePathList = []
-        for a in packagepathcsv.split(","):
-            a = a.strip()
-            if len(a) > 0:
-                self.PackagePathList.append(a)
-        self.ProtectedWords = protectedWordsDict
-        self.PathConverter = pu.Edk2Path(self.Workspace, self.PackagePathList)
+        self.PathConverter = pu.Edk2Path(ws, self.PackagesPathList)
 
-    #
-    # do region level parsing
-    # to get the layout, lists, and dictionaries setup.
-    #
+        if os.path.isfile(filepath):
+            with open(filepath, 'r') as f:
+                self._RawContent = f.readlines()
+
     def BasicParse(self) -> None:
         """Performs region level parsing.
 
         Gets the layout, lists, and dictionaries setup.
         """
-        if not os.path.isfile(self.ReportFile):
-            raise Exception("Report File path invalid!")
+        if not self._RawContent:
+            return
 
-        # read report
-        f = open(self.ReportFile, "r")
-        self._ReportContents = [x.strip() for x in f.readlines()]
-        f.close()
-        #
-        # replace protected words
-        #
-        for k, v in self.ProtectedWords.items():
-            self._ReportContents = [x.replace(k, v) for x in self._ReportContents]
+        # Parse platform information
+        for i, line in enumerate(self._RawContent):
+            if line.startswith("PLATFORM NAME:"):
+                self.PlatformName = line.split(":", 1)[1].strip()
+            elif line.startswith("ACTIVE PLATFORM:"):
+                self.DscPath = line.split(":", 1)[1].strip()
+            elif line.startswith("FLASH DEVICE DEFINITION:"):
+                self.FdfPath = line.split(":", 1)[1].strip()
+            elif line.startswith("BUILD OUTPUT:"):
+                self.BuildOutputDir = line.split(":", 1)[1].strip()
+            elif line.startswith(">---"):
+                self._Regions.append(i)
 
-        logging.debug("Report File is: %s" % self.ReportFile)
-        logging.debug("Input report had %d lines of content" % len(self._ReportContents))
-
-        #
-        # parse thru and find the regions and basic info at top
-        # this is a little hacky in that internal operations could
-        # fail but it doesn't seem critical
-        #
-        linenum = self._GetNextRegionStart(0)
-        while linenum is not None:
-            start = linenum
-            end = self._GetEndOfRegion(start)
-            type = self._GetRegionType(start)
-            self._Regions.append((type, start, end))
-            linenum = self._GetNextRegionStart(linenum)
-            logging.debug("Found a region of type: %s start: %d end: %d" % (type, start, end))
-
-        #
-        # Parse the basic header of the report.
-        # we do it after parsing region because we
-        # can limit scope to 0 - first start
-        #
-        for n in range(self._Regions[0][1]):  # loop thru from 0 to start of first region
-            line = self._ReportContents[n].strip()
-            line_partitioned = line.partition(":")
-            if line_partitioned[2] == "":
-                continue
-
-            key = line_partitioned[0].strip().lower()
-            value = line_partitioned[2].strip()
-
-            if key == "platform name":
-                self.PlatformName = value
-            elif key == "platform dsc path":
-                self.DscPath = value
-            elif key == "output path":
-                self.BuildOutputDir = value
-
-        #
-        # now for each module summary
-        # parse it
-        for r in self._Regions:
-            if r[0] == BuildReport.RegionTypes.MODULE:
-                mod = ModuleSummary(
-                    self._ReportContents[r[1] : r[2]], self.Workspace, self.PackagePathList, self.PathConverter
-                )
-                mod.Parse()
-                self.Modules[mod.Guid] = mod
-
-        # now that all modules are parsed lets parse the FD region so we can get the FV name for each module
-        for r in self._Regions:
-            # if FD region parse out all INFs in the all of the flash
-            if r[0] == BuildReport.RegionTypes.FD:
-                self._ParseFdRegionForModules(self._ReportContents[r[1] : r[2]])
-
-    def FindComponentByInfPath(self, InfPath: str) -> Optional["ModuleSummary"]:
+    def FindComponentByInfPath(self, InfPath: str) -> Optional['ModuleSummary']:
         """Attempts to find the Component the Inf is apart of.
 
         Args:
@@ -326,94 +270,66 @@ class BuildReport(object):
             (ModuleSummary): Module if found
             (None): If not found
         """
-        for k, v in self.Modules.items():
-            if os.path.isabs(v.InfPath):
-                v.InfPath = self.PathConverter.GetEdk2RelativePathFromAbsolutePath(v.InfPath)
-            if v.InfPath.lower() == InfPath.lower():
-                logging.debug("Found Module by InfPath: %s" % InfPath)
-                return v
-
-        logging.error("Failed to find Module by InfPath %s" % InfPath)
+        for module in self.Modules.values():
+            if module.InfPath == InfPath:
+                return module
         return None
 
     def _ParseFdRegionForModules(self, rawcontents: str) -> None:
-        FvName = None
-        index = 0
-        WorkspaceAndPPList = [self.Workspace]
-        WorkspaceAndPPList.extend(self.PackagePathList)
+        """Parses an FD region for modules."""
+        lines = rawcontents.split('\n')
+        current_module = None
+        module_content = []
 
-        while index < len(rawcontents):
-            a = rawcontents[index]
-            tokens = a.split()
-            if a.startswith("0x") and (len(tokens) == 3) and (a.count("(") == 1):
-                if ".inf" not in a.lower() or (a.count("(") != a.count(")")):
-                    a = a + rawcontents[index + 1].strip()
-                    index += 1
-                    tokens = a.split()
+        for line in lines:
+            if line.startswith(">---"):
+                if current_module and module_content:
+                    mod = ModuleSummary(module_content, self.Workspace, self.PackagesPathList, self.PathConverter)
+                    mod.Parse()
+                    self.Modules[mod.Name] = mod
+                current_module = None
+                module_content = []
+            elif line.startswith("MODULE NAME:"):
+                current_module = line.split(":", 1)[1].strip()
+                module_content.append(line)
+            elif current_module:
+                module_content.append(line)
 
-                i = a.split()[2].strip().strip("()")
+        if current_module and module_content:
+            mod = ModuleSummary(module_content, self.Workspace, self.PackagesPathList, self.PathConverter)
+            mod.Parse()
+            self.Modules[mod.Name] = mod
 
-                logging.debug("Found INF in FV Region: " + i)
-
-                # Take absolute path and convert to EDK build path
-                RelativePath = self.PathConverter.GetEdk2RelativePathFromAbsolutePath(i)
-                if RelativePath is not None:
-                    comp = self.FindComponentByInfPath(RelativePath)
-                    if comp is not None:
-                        comp.FvName = FvName
-                    else:
-                        logging.error("Failed to find component for INF path %a" % RelativePath)
-
-            elif a.startswith("Fv Name:"):
-                # Fv Name:            FV_DXE (99.5% Full)
-                FvName = a.partition(":")[2].strip().split()[0]
-                logging.debug("Found FvName. RAW: %s  Name: %s" % (a, FvName))
-            else:
-                logging.debug("ignored line in FD parsing: %s" % a)
-            index += 1
-
-        return
-
-    #
-    # Get the start of region
-    #
     def _GetNextRegionStart(self, number: int) -> Optional[int]:
-        lineNumber = number
-        while lineNumber < len(self._ReportContents):
-            if (
-                self._ReportContents[lineNumber]
-                == ">======================================================================================================================<"
-            ):  # noqa: E501
-                return lineNumber + 1
-            lineNumber += 1
-        logging.debug("Failed to find a Start Next Region after lineNumber: %d" % number)
-        # didn't find new region
+        """Gets the next region start line number after the specified line."""
+        for region in sorted(self._Regions):
+            if region > number:
+                return region
         return None
 
-    #
-    # Get the end of region
-    #
     def _GetEndOfRegion(self, number: int) -> Optional[int]:
-        lineNumber = number
-        while lineNumber < len(self._ReportContents):
-            if (
-                self._ReportContents[lineNumber]
-                == "<======================================================================================================================>"
-            ):  # noqa: E501
-                return lineNumber - 1
-            lineNumber += 1
+        """Gets the end of region line number for the specified region start."""
+        next_region = self._GetNextRegionStart(number)
+        if next_region is not None:
+            return next_region - 1
+        return len(self._RawContent) - 1 if self._RawContent else None
 
-        logging.debug("Failed to find a End Region after lineNumber: %d" % number)
-        # didn't find new region
-        return None
+    def _GetRegionType(self, lineNumber: int) -> 'BuildReport.RegionTypes':
+        """Gets the type of region starting at the specified line number."""
+        if lineNumber not in self._Regions:
+            return self.RegionTypes.UNKNOWN
 
-    def _GetRegionType(self, lineNumber: int) -> "BuildReport.RegionTypes":
-        line = self._ReportContents[lineNumber].strip()
-        if line == "Firmware Device (FD)":
-            return BuildReport.RegionTypes.FD
-        elif line == "Platform Configuration Database Report":
-            return BuildReport.RegionTypes.PCD
-        elif line == "Module Summary":
-            return BuildReport.RegionTypes.MODULE
-        else:
-            return BuildReport.RegionTypes.UNKNOWN
+        end_line = self._GetEndOfRegion(lineNumber)
+        if end_line is None:
+            return self.RegionTypes.UNKNOWN
+
+        for i in range(lineNumber, min(lineNumber + 10, end_line + 1)):
+            line = self._RawContent[i].strip()
+            if line.startswith("PCD"):
+                return self.RegionTypes.PCD
+            elif line.startswith("FD"):
+                return self.RegionTypes.FD
+            elif line.startswith("MODULE"):
+                return self.RegionTypes.MODULE
+
+        return self.RegionTypes.UNKNOWN
