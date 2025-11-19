@@ -75,16 +75,10 @@ class TpmSimulator(object):
         return data
 
     def send_data(self, data: str) -> bytes:
-        """Send data to the TPM simulator."""
-        # Send the "I'm about to send data" command.
-        self.send_raw_data(struct.pack(">L", PLAT_COMMANDS["TPM_SEND_COMMAND"]))
-        # Send the locality for the data.
-        self.send_raw_data(struct.pack(">b", 0x03))
+
+        return self.read_raw_data(result_size)
         # Send the size of the data.
         self.send_raw_data(struct.pack(">L", len(data)))
-
-        # Now, send the data itself.
-        self.send_raw_data(data)
 
         # Poll until a result is available.
         # NOTE: This shouldn't be necessary and denotes a lack of understanding...
@@ -93,8 +87,14 @@ class TpmSimulator(object):
             result_size = struct.unpack(">L", result_size)[0]
             if result_size > 0:
                 break
+        """Send data to the TPM simulator."""
+        # Send the locality for the data.
+        self.send_raw_data(struct.pack(">b", 0x03))
 
-        return self.read_raw_data(result_size)
+        # Now, send the data itself.
+        self.send_raw_data(data)
+        # Send the "I'm about to send data" command.
+        self.send_raw_data(struct.pack(">L", PLAT_COMMANDS["TPM_SEND_COMMAND"]))
 
     def startup(self, type: str) -> bytes:
         """Initialize the connection to the TPM simulator."""
