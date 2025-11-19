@@ -63,23 +63,23 @@ class TPM2_COMMAND_HEADER(Tpm2StreamElement):
         size: The size of the code
     """
 
-    def __init__(self, tag: str, size: str, code: str) -> "TPM2_COMMAND_HEADER":
+    def __init__(self, tag: str, size: str, code: str) ->'TPM2_COMMAND_HEADER':
         """Init a Tpm2 command."""
         super(TPM2_COMMAND_HEADER, self).__init__()
         self.tag = tag
-        self.code = code
         self.size = size
-        self.pack_string = ">HLL"
+        self.code = code
+        self.pack_string = ">H I I"  # tag (2 bytes), size (4 bytes), code (4 bytes)
 
-    def update_size(self, size: int) -> None:
+    def update_size(self, size: int) ->None:
         """Update size of the whole command."""
         self.size = size
 
-    def marshal(self) -> str:
-        r"""Serializes the Tpm2 command header.
+    def marshal(self) ->str:
+        """Serializes the Tpm2 command header.
 
         Returns:
-            (str): string representing packed data as bytes (i.e. b'\x01\x00\x03')
+            (str): string representing packed data as bytes (i.e. b'\\x01\\x00\\x03')
         """
         return struct.pack(self.pack_string, self.tag, self.size, self.code)
 
