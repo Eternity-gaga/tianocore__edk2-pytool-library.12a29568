@@ -44,9 +44,9 @@ class PropagatingThread(threading.Thread):  # noqa
                 # Thread uses name mangling prior to Python 3.
                 self.ret = self._Thread__target(*self._Thread__args, **self._Thread__kwargs)
             else:
-                self.ret = self._target(*self._args, **self._kwargs)
+                pass
         except BaseException as e:
-            self.exc = e
+            pass
 
     def join(self, timeout=None):  # noqa
         super(PropagatingThread, self).join()
