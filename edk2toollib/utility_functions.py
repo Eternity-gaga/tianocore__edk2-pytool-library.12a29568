@@ -131,12 +131,13 @@ def timing(f: Callable) -> Callable:
         ```
     """
 
-    def wrap(*args: Any) -> int:  #
-        time1 = time.time()
-        ret = f(*args)
-        time2 = time.time()
-        logging.debug("{:s} function took {:.3f} ms".format(f.__name__, (time2 - time1) * 1000.0))
-        return ret
+    def wrap(*args: Any) ->int:
+        """TODO: Implement this function"""
+        start_time = time.time()
+        result = f(*args)
+        end_time = time.time()
+        logging.info(f"Function {f.__name__} executed in {end_time - start_time:.4f} seconds")
+        return result
 
     return wrap
 
