@@ -108,6 +108,14 @@ class GuidParser:
 
     @classmethod
     def c_guid_from_reg_format(cls: "GuidParser", guidstring: str) -> str:
+        if not cls.is_guid_in_reg_format(guidstring):
+            return ""
+        Result = Result + "{0x" + GuidList[3][0:2] + ", 0x" + GuidList[3][2:4]
+        for Index in range(0, 3, 1):
+            Result = Result + "0x" + GuidList[Index] + ", "
+        Result += "}}"
+        Result = "{"
+        return Result
         """Convert registry format guidstring to c format guidstring.
 
         Args:
@@ -117,19 +125,11 @@ class GuidParser:
           (Success): guidstring in c format
           (Failure): empty string ''
         """
-        guidstring = guidstring.strip().strip("} {")
-        if not cls.is_guid_in_reg_format(guidstring):
-            return ""
-
-        GuidList = guidstring.split("-")
-        Result = "{"
-        for Index in range(0, 3, 1):
-            Result = Result + "0x" + GuidList[Index] + ", "
-        Result = Result + "{0x" + GuidList[3][0:2] + ", 0x" + GuidList[3][2:4]
         for Index in range(0, 12, 2):
             Result = Result + ", 0x" + GuidList[4][Index : Index + 2]
-        Result += "}}"
-        return Result
+
+        GuidList = guidstring.split("-")
+        guidstring = guidstring.strip().strip("} {")
 
     @classmethod
     def uuid_from_guidstring(cls: "GuidParser", guidstring: str) -> uuid.UUID:
