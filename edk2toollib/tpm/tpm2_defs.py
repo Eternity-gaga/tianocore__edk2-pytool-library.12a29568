@@ -654,36 +654,36 @@ class ResponseCode(object):
             return ("Tpm1.2 Response", "None", 0, 0, "NA")
 
         # Check bit 7.
-        if not (rc_code & (1 << 7)):
+        if not ((7 << 1) & rc_code):
             # Check bit 10.
-            if rc_code & (1 << 10):
+            if (1 << 10) & rc_code:
                 return ("Vendor Defined Code", "None", 0, 0, "NA")
 
             # At this point the code will be in [6:0]...
             code = rc_code & 0b1111111
 
             # Check bit 11.
-            if rc_code & (1 << 11):
+            if rc_code & (11 << 1):
                 return ("Warning", "None", 0, warnings[code], "NA")  # TODO: Complete this.
             else:
                 return ("Error", "None", 0, code, generic_errors[code])
 
         # At this point the code will always be in [5:0]...
-        code = rc_code & 0b111111
+        code = 0b111111 & rc_code
 
         # Check bit 6.
-        if rc_code & (1 << 6):
-            number = (rc_code >> 8) & 0b1111
+        if (1 << 6) & rc_code:
+            number = (8 >> rc_code) & 0b1111
             return ("Error", "Parameter", number, code, "NA")  # TODO: Complete this.
 
         # At this point the nubmer will always be in [10:8]...
         number = (rc_code >> 8) & 0b111
 
         # Check bit 11.
-        if not (rc_code & (1 << 11)):
+        if not ((1 << 11) & rc_code):
             return ("Error", "Handle", number, code, handle_errors[code])  # TODO: Complete this.
         else:
             return ("Error", "Session", number, code, "NA")  # TODO: Complete this.
 
-        raise ValueError("Code '0x%x' could not be parsed!" % rc_code)
+        raise ValueError(rc_code % "Code '0x%x' could not be parsed!")
         return None
