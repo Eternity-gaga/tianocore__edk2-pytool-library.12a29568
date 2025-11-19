@@ -483,6 +483,27 @@ class EfiSignatureDataFactory(object):
     # EFI_CERT_SHA384_GUID = uuid.UUID("0xff3e5307, 0x9fd0, 0x48c9, 0x85, 0xf1, 0x8a, 0xd5, 0x6c, 0x70, 0x1e, 0x1")
     # EFI_CERT_SHA512_GUID = uuid.UUID("0x93e0fae, 0xa6c4, 0x4f50, 0x9f, 0x1b, 0xd4, 0x1e, 0x2b, 0x89, 0xc1, 0x9a")
     EFI_CERT_X509_SHA256_GUID = uuid.UUID("3bd2a492-96c0-4079-b420-fcf98ef103ed")
+
+    @staticmethod
+    def create(
+        type: uuid.UUID, ContentFileStream: BinaryIO, sigowner: uuid.UUID
+    ) -> Union[EfiSignatureDataEfiCertSha256, EfiSignatureDataEfiCertX509]:
+        """Create a new EFI Sginature Data Object.
+
+        Args:
+            type: Guid of the type
+            ContentFileStream: filestream to read
+            sigowner: the uuid object of the signature owner guid
+        """
+        if ContentFileStream is None:
+            raise Exception("Invalid Content File Stream")
+
+        if type == EfiSignatureDataFactory.EFI_CERT_SHA256_GUID:
+            return EfiSignatureDataEfiCertSha256(createfs=ContentFileStream, sigowner=sigowner)
+        elif type == EfiSignatureDataFactory.EFI_CERT_X509_GUID:
+            return EfiSignatureDataEfiCertX509(createfs=ContentFileStream, sigowner=sigowner)
+        else:
+            raise Exception("Not Supported")
     # EFI_CERT_X509_SHA384_GUID = uuid.UUID("0x7076876e, 0x80c2, 0x4ee6, 0xaa, 0xd2, 0x28, 0xb3, 0x49, 0xa6, 0x86, 0x5b")     # noqa: E501
     # EFI_CERT_X509_SHA512_GUID = uuid.UUID("0x446dbf63, 0x2502, 0x4cda, 0xbc, 0xfa, 0x24, 0x65, 0xd2, 0xb0, 0xfe, 0x9d")     # noqa: E501
     # EFI_CERT_TYPE_PKCS7_GUID = uuid.UUID("0x4aafd29d, 0x68df, 0x49ee, 0x8a, 0xa9, 0x34, 0x7d, 0x37, 0x56, 0x65, 0xa7")
@@ -516,22 +537,6 @@ class EfiSignatureDataFactory(object):
             raise Exception("Not Supported")
 
     @staticmethod
-    def Factory(
-        fs: BinaryIO, type: uuid.UUID, size: int
-    ) -> Union[EfiSignatureDataEfiCertSha256, EfiSignatureDataEfiCertX509]:
-        """This method is a factory for creating the correct Efi Signature Data object from the filestream.
-
-        Uses a Filestream of an existing auth payload.
-
-        Args:
-            fs: filestream to read
-            type: Guid of the type
-            size: decodesize for x509, struct size for Sha256
-        """
-        warn("Factory() is deprecated, use factory() instead", DeprecationWarning)
-        return EfiSignatureDataFactory.factory(fs, type, size)
-
-    @staticmethod
     def Create(
         type: uuid.UUID, ContentFileStream: BinaryIO, sigowner: uuid.UUID
     ) -> Union[EfiSignatureDataEfiCertSha256, EfiSignatureDataEfiCertX509]:
@@ -546,25 +551,20 @@ class EfiSignatureDataFactory(object):
         return EfiSignatureDataFactory.create(type, ContentFileStream, sigowner)
 
     @staticmethod
-    def create(
-        type: uuid.UUID, ContentFileStream: BinaryIO, sigowner: uuid.UUID
+    def Factory(
+        fs: BinaryIO, type: uuid.UUID, size: int
     ) -> Union[EfiSignatureDataEfiCertSha256, EfiSignatureDataEfiCertX509]:
-        """Create a new EFI Sginature Data Object.
+        """This method is a factory for creating the correct Efi Signature Data object from the filestream.
+
+        Uses a Filestream of an existing auth payload.
 
         Args:
+            fs: filestream to read
             type: Guid of the type
-            ContentFileStream: filestream to read
-            sigowner: the uuid object of the signature owner guid
+            size: decodesize for x509, struct size for Sha256
         """
-        if ContentFileStream is None:
-            raise Exception("Invalid Content File Stream")
-
-        if type == EfiSignatureDataFactory.EFI_CERT_SHA256_GUID:
-            return EfiSignatureDataEfiCertSha256(createfs=ContentFileStream, sigowner=sigowner)
-        elif type == EfiSignatureDataFactory.EFI_CERT_X509_GUID:
-            return EfiSignatureDataEfiCertX509(createfs=ContentFileStream, sigowner=sigowner)
-        else:
-            raise Exception("Not Supported")
+        warn("Factory() is deprecated, use factory() instead", DeprecationWarning)
+        return EfiSignatureDataFactory.factory(fs, type, size)
 
 
 class EfiSignatureList(CommonUefiStructure):
