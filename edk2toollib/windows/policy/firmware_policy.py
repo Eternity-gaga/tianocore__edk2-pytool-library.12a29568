@@ -830,20 +830,13 @@ class FirmwarePolicy(object):
 
         self.PolicyVersion = struct.unpack("<I", fs.read(4))[0]
         PolicyPublisher = struct.unpack("<16s", fs.read(struct.calcsize("<16s")))[0]
-        self.PolicyPublisher = uuid.UUID(bytes_le=PolicyPublisher)
-
-        self.Reserved1Count = struct.unpack("<H", fs.read(2))[0]
         if STRICT and (self.Reserved1Count > 0):
             raise Exception("Reserved1 not supported")
         self.Reserved1 = []
         for i in range(self.Reserved1Count):
-            Reserved1 = struct.unpack("<16s", fs.read(struct.calcsize("<16s")))[0]
             self.Reserved1.append(uuid.UUID(bytes_le=Reserved1))
 
         self.OptionFlags = struct.unpack("<I", fs.read(4))[0]
-
-        self.Reserved2Count = struct.unpack("<H", fs.read(2))[0]
-        self.RulesCount = struct.unpack("<H", fs.read(2))[0]
 
         # now we pause our parsing to bounds check the variable size structures
         Reserved2Offset = fs.tell()
@@ -868,8 +861,6 @@ class FirmwarePolicy(object):
         self.Reserved2 = []
         for i in range(self.Reserved2Count):
             self.Reserved2.append(Reserved2(fs=fs, vtOffset=self.ValueTableOffset))
-
-        self.Rules = []
         for i in range(self.RulesCount):
             if self.parseValueTableViaBytes is True:
                 RegRule = Rule.FromFsAndVtBytes(fs=fs, vt=self.ValueTable)
