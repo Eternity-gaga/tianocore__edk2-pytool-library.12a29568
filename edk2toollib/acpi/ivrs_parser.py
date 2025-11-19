@@ -952,7 +952,8 @@ class IVRS_TABLE(object):
     class DEVICE_TABLE_ENTRY_EX_SELECT(object):
         """Object representing a Device Table Entry EX_SELECT."""
 
-        def __init__(self, data: Optional[bytes] = None) -> "IVRS_TABLE.DEVICE_TABLE_ENTRY_EX_SELECT":
+        def __init__(self, data: Optional[bytes]=None
+            ) ->'IVRS_TABLE.DEVICE_TABLE_ENTRY_EX_SELECT':
             """Inits an empty object."""
             self.Type = 0
             self.DeviceID = 0
@@ -963,7 +964,7 @@ class IVRS_TABLE(object):
             if data is not None:
                 self.Decode(data)
 
-        def Decode(self, header_byte_array: bytes) -> None:
+        def Decode(self, header_byte_array: bytes) ->None:
             """Loads data into the object from the header_byte_array."""
             (self.Type, self.DeviceID, self.DTESetting) = struct.unpack(
                 IVRS_TABLE.DEVICE_TABLE_ENTRY.struct_format,
@@ -977,28 +978,25 @@ class IVRS_TABLE(object):
                 )
 
             self.TypeString = "Extended Select"
-            # Two DTE setting, one for standard setting, one for extended setting (AtsDisabled, etc.)
-            self.Length = (
-                IVRS_TABLE.DEVICE_TABLE_ENTRY.struct_format_size + IVRS_TABLE.DEVICE_TABLE_ENTRY.struct_format_size
-            )
+            self.Length = IVRS_TABLE.DEVICE_TABLE_ENTRY.struct_format_size + 4  # 4 bytes for extended setting
             (self.ExtendedDTESetting,) = struct.unpack(
-                "=I", header_byte_array[IVRS_TABLE.DEVICE_TABLE_ENTRY.struct_format_size : self.Length]
+                "=I",
+                header_byte_array[IVRS_TABLE.DEVICE_TABLE_ENTRY.struct_format_size : self.Length]
             )
 
-        def Encode(self) -> bytes:
-            r"""Serializes the object.
+        def Encode(self) ->bytes:
+            """Serializes the object.
 
             Returns:
-                (str): string representing packed data as bytes (i.e. b'\x01\x00\x03')
+                (str): string representing packed data as bytes (i.e. b'\\x01\\x00\\x03')
             """
             byte_str = struct.pack(
                 IVRS_TABLE.DEVICE_TABLE_ENTRY.struct_format, self.Type, self.DeviceID, self.DTESetting
             )
-            # Two DTE setting, one for standard setting, one for extended setting (AtsDisabled, etc.)
             byte_str += struct.pack("=I", self.ExtendedDTESetting)
             return byte_str
 
-        def ToXmlElementTree(self) -> ET.Element:
+        def ToXmlElementTree(self) ->ET.Element:
             """Transforms the object into an xml item and returns it."""
             xml_item = ET.Element(self.TypeString.replace(" ", ""))
             xml_item.set("Type", "0x%X" % self.Type)
@@ -1010,7 +1008,7 @@ class IVRS_TABLE(object):
                 xml_item.set("ExtendedDTESetting", "ATS allowed")
             return xml_item
 
-        def DumpInfo(self) -> None:
+        def DumpInfo(self) ->None:
             """Prints internal information to the console."""
             print("\t\t  {TypeString:s}".format(TypeString=self.TypeString))
             print("\t\t--------------------------------------------------")
