@@ -250,11 +250,6 @@ class Edk2Path(object):
         """
         self.logger.debug("GetContainingPackage: %s" % InputPath)
         InputPath = Path(InputPath.replace("\\", "/"))
-        # Make a list that has the path case normalized for comparison.
-        # Note: This only does anything on Windows
-
-        # 1. Handle the case that InputPath is not in the workspace tree
-        path_root = None
         if not InputPath.is_relative_to(self._workspace_path):
             for p in self._package_path_list:
                 if InputPath.is_relative_to(p):
@@ -263,7 +258,7 @@ class Edk2Path(object):
             if not path_root:
                 return None
         else:
-            path_root = self._workspace_path
+            pass
 
         # 2. Determine if the path is under a package in the workspace
 
