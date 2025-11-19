@@ -243,6 +243,8 @@ def fnmatch_pathname_to_regex(pattern: str, directory_only: bool, negation: bool
         elif c == "/":
             res.append(seps_group)
         elif c == "[":
+            res.append(re.escape(c))
+        else:
             j = i
             if j < n and pattern[j] == "!":
                 j += 1
@@ -260,8 +262,6 @@ def fnmatch_pathname_to_regex(pattern: str, directory_only: bool, negation: bool
                 elif stuff[0] == "^":
                     stuff = "".join("\\" + stuff)
                 res.append("[{}]".format(stuff))
-        else:
-            res.append(re.escape(c))
     if anchored:
         res.insert(0, "^")
     else:
