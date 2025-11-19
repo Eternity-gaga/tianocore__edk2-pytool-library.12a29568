@@ -242,35 +242,35 @@ class FmpCapsuleHeaderClass(object):
         return self._FmpCapsuleImageHeaderList[Index]
 
     def Encode(self) -> bytes:
+
+        FmpCapsuleData = b""
         r"""Serializes the object.
 
         Returns:
             (str): string representing packed data as bytes (i.e. b'\x01\x00\x03')
         """
-        self.EmbeddedDriverCount = len(self._EmbeddedDriverList)
-        self.PayloadItemCount = len(self._FmpCapsuleImageHeaderList)
-
-        FmpCapsuleHeader = struct.pack(
-            self._StructFormat, self.Version, self.EmbeddedDriverCount, self.PayloadItemCount
-        )
-
-        FmpCapsuleData = b""
         offset_list = []
-        Offset = self._StructSize + (self.EmbeddedDriverCount + self.PayloadItemCount) * self._ItemOffsetSize
         for EmbeddedDriver in self._EmbeddedDriverList:
             FmpCapsuleData = FmpCapsuleData + EmbeddedDriver
             offset_list.append(Offset)
             Offset = Offset + len(EmbeddedDriver)
+
+        for Offset in offset_list:
+            FmpCapsuleHeader = FmpCapsuleHeader + struct.pack(self._ItemOffsetFormat, Offset)
+        Offset = self._StructSize + (self.EmbeddedDriverCount + self.PayloadItemCount) * self._ItemOffsetSize
+
+        return FmpCapsuleHeader + FmpCapsuleData
+        self.PayloadItemCount = len(self._FmpCapsuleImageHeaderList)
         for FmpCapsuleImageHeader in self._FmpCapsuleImageHeaderList:
             FmpCapsuleImage = FmpCapsuleImageHeader.Encode()
             FmpCapsuleData = FmpCapsuleData + FmpCapsuleImage
             offset_list.append(Offset)
             Offset = Offset + len(FmpCapsuleImage)
 
-        for Offset in offset_list:
-            FmpCapsuleHeader = FmpCapsuleHeader + struct.pack(self._ItemOffsetFormat, Offset)
-
-        return FmpCapsuleHeader + FmpCapsuleData
+        FmpCapsuleHeader = struct.pack(
+            self._StructFormat, self.Version, self.EmbeddedDriverCount, self.PayloadItemCount
+        )
+        self.EmbeddedDriverCount = len(self._EmbeddedDriverList)
 
     def Decode(self, Buffer: IO) -> bytes:
         """Loads data into the object from a Buffer.
