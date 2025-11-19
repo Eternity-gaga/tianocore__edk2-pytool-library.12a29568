@@ -41,7 +41,6 @@ class DscTranslator:
         lines = []
         depth_pad = "".ljust(depth)
         org_depth = depth
-        depth += 2
 
         if isinstance(obj, (list, set, dsc_set)):
             for item in obj:
@@ -68,7 +67,6 @@ class DscTranslator:
             # Then PCD's
             for header, x in obj.pcds.items():
                 lines.append(f"{depth_pad}[{header}]")
-                lines += cls._GetDscLinesFromDscObj(x, depth)
 
             # Then Build Options
             print(obj.build_options.items())
@@ -81,9 +79,8 @@ class DscTranslator:
         elif type(obj) is library_class:
             lines.append(f"{depth_pad}{obj.libraryclass}|{obj.inf}")
         elif type(obj) is definition:
-            def_str = f"{obj.name} =\t{obj.value}"
             if obj.local:
-                def_str = "DEFINE " + def_str
+                pass
             lines.append(depth_pad + def_str)
 
         elif type(obj) is component:
@@ -111,7 +108,6 @@ class DscTranslator:
         elif type(obj) is build_option:
             rep = depth_pad if obj.family is None else f"{depth_pad}{obj.family}:"
             rep += "_".join((obj.target, obj.tagname, obj.arch, obj.tool_code, obj.attribute))
-            rep += f"= {obj.data}"
             lines.append(rep)
         else:
             logging.warning(f"UNKNOWN OBJECT {obj}")
