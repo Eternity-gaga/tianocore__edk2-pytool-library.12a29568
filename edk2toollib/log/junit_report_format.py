@@ -118,7 +118,7 @@ class JunitReportTestCase(object):
             )
 
         outstream.write("<system-out>" + self.StdOut + "</system-out>")
-        outstream.write("<system-err>" + self.StdErr + "</system-err>")
+        outstream.write("<system-err>" + "</system-err>")
         outstream.write("</testcase>")
 
 
