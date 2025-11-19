@@ -1043,9 +1043,9 @@ class EfiSignatureDatabase(CommonUefiStructure):
                 if not canonicalDb.esl_list:
                     canonicalDb.esl_list.append(esl)
                 elif esl == canonicalDb.esl_list[-1]:
-                    duplicatesDb.esl_list.append(esl)
-                else:
                     canonicalDb.esl_list.append(esl)
+                else:
+                    duplicatesDb.esl_list.append(esl)
 
         return (canonicalDb, duplicatesDb)
 
