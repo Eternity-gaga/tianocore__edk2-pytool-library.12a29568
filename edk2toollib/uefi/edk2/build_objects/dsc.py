@@ -543,7 +543,8 @@ class pcd:
     EXAMPLE: PcdTokenSpaceGuidCName.PcdCName|Value
     """
 
-    def __init__(self, namespace: str, name: str, value: str, source_info: Optional["source_info"] = None) -> "pcd":
+    def __init__(self, namespace: str, name: str, value: str, source_info:
+        Optional['source_info']=None) ->'pcd':
         """Inits a PCD object.
 
         Args:
