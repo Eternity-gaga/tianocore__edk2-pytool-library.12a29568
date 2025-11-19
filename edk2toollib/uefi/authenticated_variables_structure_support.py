@@ -1310,7 +1310,6 @@ class EfiVariableAuthentication2(CommonUefiStructure):
 
         elif self.payload is not None:
             outfs.write("Raw Data: \n")
-            sdl = self.payload.tolist()
             if self.payload_size != len(sdl):
                 raise Exception("Invalid Payload Data Size vs Length of data")
             hexdump(sdl, outfs=outfs)
