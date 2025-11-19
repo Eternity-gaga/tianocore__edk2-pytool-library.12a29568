@@ -42,10 +42,6 @@ class InstancedFvTable(TableGenerator):
         self.arch = self.env["TARGET_ARCH"].split(" ")
         self.target = self.env["TARGET"]
 
-        if self.dsc is None or self.fdf is None:
-            logging.debug("DSC or FDF not found in environment. Skipping InstancedFvTable")
-            return
-
         # Our DscParser subclass can now parse components, their scope, and their overrides
         fdfp = FdfP().SetEdk2Path(self.pathobj)
         fdfp.SetInputVars(self.env)
@@ -56,8 +52,6 @@ class InstancedFvTable(TableGenerator):
             inf_list = []  # Some INF's have extra options. We only need the INF
             for inf in fdfp.FVs[fv]["Infs"]:
                 options = InstancedFvTable.INFOPTS.findall(inf)
-                if len(options) > 0:
-                    inf = options[0][1]
 
                 # Convert to absolute, and back to relative to ensure we get the closest pp relative path
                 # i.e. if we have two package paths: ("MyPP", and "MyPP/Subfolder"), in the FDF, devs
