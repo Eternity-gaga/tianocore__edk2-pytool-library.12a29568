@@ -473,9 +473,6 @@ class DMARTable(object):
 
         def __init__(self, header_byte_array: bytes) -> "DMARTable.DeviceScopeStruct":
             """Inits a DeviceScopeStruct."""
-            (self.Type, self.Length, self.Reserved, self.EnumerationID, self.StartBusNumber) = struct.unpack_from(
-                DMARTable.DeviceScopeStruct.STRUCT_FORMAT, header_byte_array
-            )
 
             assert self.Type < 6, "Reserved Device Scope Type Found"
 
@@ -503,7 +500,6 @@ class DMARTable(object):
                         struct.unpack("<B", header_byte_array[offset + 1 : offset + 2]),
                     )
                 )
-                offset += 2
                 number_path_entries -= 1
 
         def getPath(self) -> str:
