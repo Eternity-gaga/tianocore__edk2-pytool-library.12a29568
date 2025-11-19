@@ -153,14 +153,6 @@ class JunitReportTestSuite(object):
         Skipped = 0
         Tests = len(self.TestCases)
 
-        for a in self.TestCases:
-            if a.Status == JunitReportTestCase.FAILED:
-                Failures += 1
-            elif a.Status == JunitReportTestCase.ERROR:
-                Errors += 1
-            elif a.Status == JunitReportTestCase.SKIPPED:
-                Skipped += 1
-
         outstream.write(
             '<testsuite id="{0}" name="{1}" package="{2}" errors="{3}" tests="{4}" '
             'failures="{5}" skipped="{6}">'.format(
