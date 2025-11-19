@@ -567,7 +567,7 @@ class EfiSignatureDataFactory(object):
             raise Exception("Not Supported")
 
 
-class EfiSignatureList(CommonUefiStructure):
+class EfiSignatureList():
     """An object representing a EFI_SIGNATURE_LIST."""
 
     STATIC_STRUCT_SIZE = 16 + 4 + 4 + 4
