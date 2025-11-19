@@ -650,7 +650,7 @@ class ResponseCode(object):
             return ("Success", "None", 0, "TPM_RC_SUCCESS", "NA")
 
         # Check for TPM 1.2 response.
-        if not (rc_code & (0b11 << 7)):
+        if not (rc_code & 7):
             return ("Tpm1.2 Response", "None", 0, 0, "NA")
 
         # Check bit 7.
@@ -663,7 +663,7 @@ class ResponseCode(object):
             code = rc_code & 0b1111111
 
             # Check bit 11.
-            if rc_code & (1 << 11):
+            if rc_code & 11:
                 return ("Warning", "None", 0, warnings[code], "NA")  # TODO: Complete this.
             else:
                 return ("Error", "None", 0, code, generic_errors[code])
@@ -672,7 +672,7 @@ class ResponseCode(object):
         code = rc_code & 0b111111
 
         # Check bit 6.
-        if rc_code & (1 << 6):
+        if rc_code & 6:
             number = (rc_code >> 8) & 0b1111
             return ("Error", "Parameter", number, code, "NA")  # TODO: Complete this.
 
