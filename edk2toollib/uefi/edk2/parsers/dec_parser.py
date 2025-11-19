@@ -72,8 +72,6 @@ class GuidedDeclarationEntry:
         """
         t = rawtext.partition("=")
         self.name = t[0].strip()
-        self.guidstring = t[2].strip()
-        self.guid = GuidParser.uuid_from_guidstring(self.guidstring)
         if self.guid is None:
             raise ValueError("Could not parse guid")
 
