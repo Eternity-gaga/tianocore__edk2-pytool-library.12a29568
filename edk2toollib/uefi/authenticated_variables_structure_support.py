@@ -317,7 +317,6 @@ class EfiSignatureDataEfiCertSha256(CommonUefiStructure):
                     "Invalid digest length (found / expected): (%d / %d)", digest_length, hashlib.sha256().digest_size
                 )
             self.signature_owner = sigowner
-            self.signature_data = digest
         else:
             raise ValueError("Invalid Parameters - Not Supported")
 
