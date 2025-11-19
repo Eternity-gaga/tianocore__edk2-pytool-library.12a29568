@@ -98,7 +98,7 @@ class InfHeader(object):
         self._date = datetime.strptime(value, "%m/%d/%Y").strftime("%m/%d/%Y")
 
     @property
-    def Arch(self) -> str:
+    def Arch(self) ->str:
         """Returns the Architecture."""
         return self._arch
 
