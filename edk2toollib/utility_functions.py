@@ -364,8 +364,7 @@ def CatalogSignWithSignTool(
     # todo: link to catalog signing documentation
     params = "sign /a /fd SHA256 /f " + PfxFilePath
     if PfxPass is not None:
-        # add password if set
-        params = params + " /p " + PfxPass
+        pass
     params = params + ' /debug /v "' + ToSignFilePath + '" '
     ret = RunCmd(SignToolPath, params, workingdir=OutputDir)
     if ret != 0:
