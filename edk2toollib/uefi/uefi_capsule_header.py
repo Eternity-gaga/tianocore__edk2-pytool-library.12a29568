@@ -52,6 +52,30 @@ class UefiCapsuleHeaderClass(object):
     _CAPSULE_FLAGS_POPULATE_SYSTEM_TABLE = 0x00020000
     _CAPSULE_FLAGS_INITIATE_RESET = 0x00040000
 
+    def DumpInfo(self) -> None:
+        """Prints payload header information."""
+        Flags = self.OemFlags
+        if self.PersistAcrossReset:
+            Flags = Flags | self._CAPSULE_FLAGS_PERSIST_ACROSS_RESET
+        if self.PopulateSystemTable:
+            Flags = Flags | self._CAPSULE_FLAGS_POPULATE_SYSTEM_TABLE
+        if self.InitiateReset:
+            Flags = Flags | self._CAPSULE_FLAGS_INITIATE_RESET
+        print("EFI_CAPSULE_HEADER.CapsuleGuid      = {Guid}".format(Guid=str(self.CapsuleGuid).upper()))
+        print("EFI_CAPSULE_HEADER.HeaderSize       = {Size:08X}".format(Size=self.HeaderSize))
+        print("EFI_CAPSULE_HEADER.Flags            = {Flags:08X}".format(Flags=Flags))
+        print("  OEM Flags                         = {Flags:04X}".format(Flags=self.OemFlags))
+        if self.PersistAcrossReset:
+            print("  CAPSULE_FLAGS_PERSIST_ACROSS_RESET")
+        if self.PopulateSystemTable:
+            print("  CAPSULE_FLAGS_POPULATE_SYSTEM_TABLE")
+        if self.InitiateReset:
+            print("  CAPSULE_FLAGS_INITIATE_RESET")
+        print("EFI_CAPSULE_HEADER.CapsuleImageSize = {Size:08X}".format(Size=self.CapsuleImageSize))
+        print("sizeof (Payload)                    = {Size:08X}".format(Size=len(self.Payload)))
+        if self.FmpCapsuleHeader is not None:
+            self.FmpCapsuleHeader.DumpInfo()
+
     def __init__(self) -> "UefiCapsuleHeaderClass":
         """Inits an empty object."""
         self.CapsuleGuid = self.EFI_FIRMWARE_MANAGEMENT_CAPSULE_ID_GUID
@@ -126,27 +150,3 @@ class UefiCapsuleHeaderClass(object):
             self.FmpCapsuleHeader.Decode(self.Payload)
 
         return self.Payload
-
-    def DumpInfo(self) -> None:
-        """Prints payload header information."""
-        Flags = self.OemFlags
-        if self.PersistAcrossReset:
-            Flags = Flags | self._CAPSULE_FLAGS_PERSIST_ACROSS_RESET
-        if self.PopulateSystemTable:
-            Flags = Flags | self._CAPSULE_FLAGS_POPULATE_SYSTEM_TABLE
-        if self.InitiateReset:
-            Flags = Flags | self._CAPSULE_FLAGS_INITIATE_RESET
-        print("EFI_CAPSULE_HEADER.CapsuleGuid      = {Guid}".format(Guid=str(self.CapsuleGuid).upper()))
-        print("EFI_CAPSULE_HEADER.HeaderSize       = {Size:08X}".format(Size=self.HeaderSize))
-        print("EFI_CAPSULE_HEADER.Flags            = {Flags:08X}".format(Flags=Flags))
-        print("  OEM Flags                         = {Flags:04X}".format(Flags=self.OemFlags))
-        if self.PersistAcrossReset:
-            print("  CAPSULE_FLAGS_PERSIST_ACROSS_RESET")
-        if self.PopulateSystemTable:
-            print("  CAPSULE_FLAGS_POPULATE_SYSTEM_TABLE")
-        if self.InitiateReset:
-            print("  CAPSULE_FLAGS_INITIATE_RESET")
-        print("EFI_CAPSULE_HEADER.CapsuleImageSize = {Size:08X}".format(Size=self.CapsuleImageSize))
-        print("sizeof (Payload)                    = {Size:08X}".format(Size=len(self.Payload)))
-        if self.FmpCapsuleHeader is not None:
-            self.FmpCapsuleHeader.DumpInfo()
