@@ -514,15 +514,14 @@ class IVRS_TABLE(object):
 
     class DEVICE_TABLE_ENTRY(object):
         """A Generic Device Table Entry."""
-
-        struct_format = "=BHB"
+        struct_format = '=BHB'
         struct_format_size = struct.calcsize(struct_format)
-        dte_var_ext_format = "=8s8sBB"
+        dte_var_ext_format = '=8s8sBB'
         dte_var_len = struct_format_size + struct.calcsize(dte_var_ext_format)
+
 
         class DTE_TYPE(IntEnum):
             """Enum for Device Table Entry Types."""
-
             RESERVED = 0
             ALL = 1
             SELECT = 2
@@ -536,33 +535,37 @@ class IVRS_TABLE(object):
             ACPI = 240
 
         @staticmethod
-        def Factory(data: bytes) -> Optional["IVRS_TABLE.DEVICE_TABLE_ENTRY_SPECIAL"]:
+        def Factory(data: bytes) -> Optional['IVRS_TABLE.DEVICE_TABLE_ENTRY_SPECIAL']:
             """Factory method to generate a specific table entry type."""
-            if data is None:
-                raise Exception("Invalid File stream")
-
-            RemapHeader = IVRS_TABLE.REMAPPING_STRUCT_HEADER(data)
-            Type = RemapHeader.Type
-
-            if Type == IVRS_TABLE.DEVICE_TABLE_ENTRY.DTE_TYPE.RESERVED:
+            if len(data) < DEVICE_TABLE_ENTRY.struct_format_size:
+                return None
+            
+            (entry_type, _, _) = struct.unpack(
+                DEVICE_TABLE_ENTRY.struct_format,
+                data[:DEVICE_TABLE_ENTRY.struct_format_size]
+            )
+        
+            if entry_type == DEVICE_TABLE_ENTRY.DTE_TYPE.RESERVED:
                 return IVRS_TABLE.DEVICE_TABLE_ENTRY_RESERVED(data)
-            elif Type == IVRS_TABLE.DEVICE_TABLE_ENTRY.DTE_TYPE.ALL:
+            elif entry_type == DEVICE_TABLE_ENTRY.DTE_TYPE.ALL:
                 return IVRS_TABLE.DEVICE_TABLE_ENTRY_ALL(data)
-            elif Type == IVRS_TABLE.DEVICE_TABLE_ENTRY.DTE_TYPE.SELECT:
+            elif entry_type == DEVICE_TABLE_ENTRY.DTE_TYPE.SELECT:
                 return IVRS_TABLE.DEVICE_TABLE_ENTRY_SELECT(data)
-            elif Type == IVRS_TABLE.DEVICE_TABLE_ENTRY.DTE_TYPE.RANGE_START:
+            elif entry_type == DEVICE_TABLE_ENTRY.DTE_TYPE.RANGE_START:
                 return IVRS_TABLE.DEVICE_TABLE_ENTRY_RANGE_START(data)
-            elif Type == IVRS_TABLE.DEVICE_TABLE_ENTRY.DTE_TYPE.ALIAS_SELECT:
+            elif entry_type == DEVICE_TABLE_ENTRY.DTE_TYPE.RANGE_END:
+                return IVRS_TABLE.DEVICE_TABLE_ENTRY_RESERVED(data)  # Same as reserved
+            elif entry_type == DEVICE_TABLE_ENTRY.DTE_TYPE.ALIAS_SELECT:
                 return IVRS_TABLE.DEVICE_TABLE_ENTRY_ALIAS_SELECT(data)
-            elif Type == IVRS_TABLE.DEVICE_TABLE_ENTRY.DTE_TYPE.ALIAS_RANGE_START:
+            elif entry_type == DEVICE_TABLE_ENTRY.DTE_TYPE.ALIAS_RANGE_START:
                 return IVRS_TABLE.DEVICE_TABLE_ENTRY_ALIAS_RANGE_START(data)
-            elif Type == IVRS_TABLE.DEVICE_TABLE_ENTRY.DTE_TYPE.EX_SELECT:
+            elif entry_type == DEVICE_TABLE_ENTRY.DTE_TYPE.EX_SELECT:
                 return IVRS_TABLE.DEVICE_TABLE_ENTRY_EX_SELECT(data)
-            elif Type == IVRS_TABLE.DEVICE_TABLE_ENTRY.DTE_TYPE.EX_RANGE_START:
+            elif entry_type == DEVICE_TABLE_ENTRY.DTE_TYPE.EX_RANGE_START:
                 return IVRS_TABLE.DEVICE_TABLE_ENTRY_EX_RANGE_START(data)
-            elif Type == IVRS_TABLE.DEVICE_TABLE_ENTRY.DTE_TYPE.SPECIAL:
+            elif entry_type == DEVICE_TABLE_ENTRY.DTE_TYPE.SPECIAL:
                 return IVRS_TABLE.DEVICE_TABLE_ENTRY_SPECIAL(data)
-            elif Type == IVRS_TABLE.DEVICE_TABLE_ENTRY.DTE_TYPE.ACPI:
+            elif entry_type == DEVICE_TABLE_ENTRY.DTE_TYPE.ACPI:
                 return IVRS_TABLE.DEVICE_TABLE_ENTRY_ACPI(data)
             else:
                 return None
