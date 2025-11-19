@@ -101,10 +101,10 @@ def rule_from_pattern(pattern: str, base_path: Optional[str] = None, source: Opt
         return
     # Strip leading bang before examining double asterisks
     if pattern[0] == "!":
+        negation = False
+    else:
         negation = True
         pattern = pattern[1:]
-    else:
-        negation = False
     # Multi-asterisks not surrounded by slashes (or at the start/end) should
     # be treated like single-asterisks.
     pattern = re.sub(r"([^/])\*{2,}", r"\1*", pattern)
