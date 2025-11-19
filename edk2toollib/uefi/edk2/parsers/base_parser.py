@@ -276,26 +276,6 @@ class BaseParser(object):
             self.Logger.error(f"{self.__class__}: Unknown conditional: {cond}")
             raise RuntimeError("Unknown conditional")
 
-    def ConvertToInt(self, value: Union[str, int]) -> int:
-        """Converts a str or int to an int based on prefix.
-
-        Args:
-          value (str, int): value to convert
-
-        Returns:
-            (int): Converted value
-        """
-        if isinstance(value, int):
-            return value
-        if isinstance(value, str) and value.upper() == "TRUE":
-            return 1
-        elif isinstance(value, str) and value.upper() == "FALSE":
-            return 0
-        elif isinstance(value, str) and value.upper().startswith("0X"):
-            return int(value, 16)
-        else:
-            return int(value, 10)
-
     def PushConditional(self, v: bool, already_true: bool = False) -> None:
         """Push new value onto the conditional stack.
 
@@ -310,21 +290,6 @@ class BaseParser(object):
 
         """
         self.ConditionalStack.append((v, already_true))
-
-    def PopConditional(self) -> bool:
-        """Pops the current conditional and return the value.
-
-        Additionally returns a value specifying if the if/elseif/else block has already
-        returned true.  This is needed to know if the next part of the conditional block
-        needs evaluated or not.
-
-        Returns (bool, bool): (value, already_true)
-        """
-        if len(self.ConditionalStack) > 0:
-            return self.ConditionalStack.pop()
-        else:
-            self.Logger.critical("Tried to pop an empty conditional stack.  Line Number %d" % self.CurrentLine)
-            return self.ConditionalStack.pop()  # this should cause a crash but will give trace.
 
     def _FindReplacementForToken(self, token: str, replace_if_not_found: bool = False) -> str:
         v = self.LocalVars.get(token)
@@ -385,78 +350,6 @@ class BaseParser(object):
             rep = rep - 1
 
         return result
-
-    def ProcessConditional(self, text: str) -> bool:
-        """Processes a conditional.
-
-        Args:
-          text (str): The text to process
-
-        Returns:
-            (bool): true if a line is a conditiona otherwise false
-        """
-        if '"' in text:
-            tokens = text.split('"')
-            tokens = tokens[0].split() + [tokens[1]] + tokens[2].split()
-        else:
-            tokens = text.split()
-        if tokens[0].lower() == "!if":
-            result = self.EvaluateConditional(text)
-            self.PushConditional(result, result)
-            return True
-
-        elif tokens[0].lower() == "!elseif":
-            if not self.InActiveCode():
-                (_, already_been_true) = self.PopConditional()
-
-                if already_been_true:
-                    self.PushConditional(False, True)
-                else:
-                    result = self.EvaluateConditional(text)
-                    self.PushConditional(result, result)
-            # already in active code, i.e. the previous if/elseif was true
-            else:
-                self.PopConditional()
-                self.PushConditional(False, True)
-            return True
-
-        elif tokens[0].lower() == "!ifdef":
-            if len(tokens) != 2:
-                self.Logger.error("!ifdef conditionals need to be formatted correctly (spaces between each token)")
-                raise RuntimeError("Invalid conditional", text)
-            self.PushConditional((tokens[1] != self._MacroNotDefinedValue))
-            return True
-
-        elif tokens[0].lower() == "!ifndef":
-            if len(tokens) != 2:
-                self.Logger.error("!ifdef conditionals need to be formatted correctly (spaces between each token)")
-                raise RuntimeError("Invalid conditional", text)
-            self.PushConditional((tokens[1] == self._MacroNotDefinedValue))
-            return True
-
-        elif tokens[0].lower() == "!else":
-            if len(tokens) != 1:
-                self.Logger.error("!ifdef conditionals need to be formatted correctly (spaces between each token)")
-                raise RuntimeError("Invalid conditional", text)
-            (value, already_been_true) = self.PopConditional()
-            # TODO make sure we can't do multiple else statements
-
-            # If we've already hit a true condition, we need to be false,
-            # otherwise, lets process!
-            if already_been_true:
-                self.PushConditional(False, True)
-            else:
-                self.PushConditional(True, True)
-            return True
-
-        elif tokens[0].lower() == "!endif":
-            if len(tokens) != 1:
-                self.Logger.error("!ifdef conditionals need to be formatted correctly (spaces between each token)")
-                raise RuntimeError("Invalid conditional", text)
-            self.PopConditional()
-            return True
-
-        return False
 
     def EvaluateConditional(self, text: str) -> bool:
         """Uses a pushdown resolver."""
