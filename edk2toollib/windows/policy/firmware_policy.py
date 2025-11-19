@@ -163,7 +163,7 @@ class Rule(object):
         )
 
     @classmethod
-    def FromFsAndVtBytes(cls: "Rule", fs: BinaryIO, vt: bytes) -> "Rule":
+    def FromFsAndVtBytes(cls: 'Rule', fs: BinaryIO, vt: bytes) ->'Rule':
         """Contstruct a Rule initialized from a deserialized stream and value table.
 
         Args:
@@ -174,13 +174,16 @@ class Rule(object):
             (Exception): Invalid File Stream or value table
         """
         if fs is None or vt is None:
-            raise Exception("Invalid File stream or Value Table offset")
+            raise Exception("Invalid File stream or Value Table")
         (RootKey, OffsetToSubKeyName, OffsetToValueName, OffsetToValue) = struct.unpack(
             cls.StructFormat, fs.read(cls.StructSize)
         )
-        SubKeyName = PolicyString.FromBytes(vt, OffsetToSubKeyName)
-        ValueName = PolicyString.FromBytes(vt, OffsetToValueName)
-        Value = PolicyValue.FromBytes(vt, OffsetToValue)
+
+        orig_offset = fs.tell()
+        SubKeyName = PolicyString.FromBytes(b=vt, bOffset=OffsetToSubKeyName)
+        ValueName = PolicyString.FromBytes(b=vt, bOffset=OffsetToValueName)
+        Value = PolicyValue.FromBytes(b=vt, bOffset=OffsetToValue)
+        fs.seek(orig_offset)
         return cls(
             RootKey=RootKey,
             OffsetToSubKeyName=OffsetToSubKeyName,
