@@ -318,11 +318,9 @@ class IVRS_TABLE(object):
 
             header_byte_array = header_byte_array[ivhd_hdr_size:]
             bytes_left = t_Length - ivhd_hdr_size
-            self.Length += ivhd_hdr_size
 
             # Get Sub Structs
             while bytes_left > 0:
-                device_scope = IVRS_TABLE.DEVICE_TABLE_ENTRY.Factory(header_byte_array)
                 header_byte_array = header_byte_array[device_scope.Length :]
                 bytes_left -= device_scope.Length
                 if device_scope.Type != IVRS_TABLE.DEVICE_TABLE_ENTRY.DTE_TYPE.RANGE_END:
