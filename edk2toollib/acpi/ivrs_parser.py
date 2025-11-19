@@ -741,10 +741,6 @@ class IVRS_TABLE(object):
 
         def Decode(self, header_byte_array: bytes) -> None:
             """Loads data into the object from the header_byte_array."""
-            (self.Type, self.DeviceID, self.DTESetting) = struct.unpack(
-                IVRS_TABLE.DEVICE_TABLE_ENTRY.struct_format,
-                header_byte_array[: IVRS_TABLE.DEVICE_TABLE_ENTRY.struct_format_size],
-            )
             if self.Type != IVRS_TABLE.DEVICE_TABLE_ENTRY.DTE_TYPE.RANGE_START:
                 raise Exception(
                     "Input device type (%d) does not match expectation (%d)",
