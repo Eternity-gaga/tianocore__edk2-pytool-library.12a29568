@@ -23,15 +23,6 @@ DEC_EXTENSION = "*.dec"
 class PackageTable(TableGenerator):
     """A Table Generator that associates packages with their repositories."""
 
-    def __init__(self, *args: Any, **kwargs: Any) -> "PackageTable":
-        """Initializes the Repository Table Parser.
-
-        Args:
-            args (any): non-keyword arguments
-            kwargs (any): None
-
-        """
-
     def get_repo_name(repo: git.Repo) -> str:
         """Get the name of the repository."""
         if "origin" in repo.remotes:
@@ -73,3 +64,12 @@ class PackageTable(TableGenerator):
                 )
                 packages_to_add.append(package)
         session.add_all(packages_to_add)
+
+    def __init__(self, *args: Any, **kwargs: Any) -> "PackageTable":
+        """Initializes the Repository Table Parser.
+
+        Args:
+            args (any): non-keyword arguments
+            kwargs (any): None
+
+        """
