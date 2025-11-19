@@ -186,7 +186,8 @@ def FindAllWithVsWhere(products: str = "*", vs_version: Optional[str] = None) ->
     return None
 
 
-def QueryVcVariables(keys: list, arch: str = None, product: str = None, vs_version: str = None) -> str:
+def QueryVcVariables(keys: list, arch: str=None, product: str=None,
+    vs_version: str=None) ->str:
     """Launch vcvarsall.bat and read the settings from its environment.
 
     This is a windows only function and Windows is case insensitive for the keys
@@ -200,89 +201,45 @@ def QueryVcVariables(keys: list, arch: str = None, product: str = None, vs_versi
     Returns:
         (dict): the appropriate environment variables
     """
-    if product is None:
-        product = "*"
-    if arch is None:
-        # TODO: look up host architecture?
-        arch = "amd64"
-    interesting = set(x.upper() for x in keys)
+    if GetHostInfo().os != "Windows":
+        raise EnvironmentError("This function is only supported on Windows")
+
+    # Find Visual Studio installation
+    vs_path = FindWithVsWhere(product, vs_version)
+    if vs_path is None:
+        raise RuntimeError("Unable to locate Visual Studio installation")
+
+    # Find vcvarsall.bat
+    vcvars_path = os.path.join(vs_path, "VC", "Auxiliary", "Build", "vcvarsall.bat")
+    if not os.path.isfile(vcvars_path):
+        raise RuntimeError(f"Unable to locate vcvarsall.bat at {vcvars_path}")
+
+    # Prepare the command
+    cmd = f'"{vcvars_path}"'
+    if arch is not None:
+        cmd += f" {arch}"
+    cmd += " && set"
+
+    # Run the command and capture the environment
+    process = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, shell=True)
+    stdout, _ = process.communicate()
+    if process.returncode != 0:
+        raise RuntimeError("Failed to run vcvarsall.bat")
+
+    # Parse the environment variables
+    env_vars = {}
+    for line in stdout.decode('utf-8').splitlines():
+        if '=' in line:
+            var_name, var_value = line.split('=', 1)
+            env_vars[var_name.upper()] = var_value
+
+    # Filter and return only the requested keys (case insensitive)
     result = {}
+    requested_keys = [k.upper() for k in keys]
+    for var_name, var_value in env_vars.items():
+        if var_name in requested_keys:
+            result[var_name] = var_value
 
-    # Handle failing to get the vs_path from FindWithVsWhere
-    try:
-        vs_path_list = FindAllWithVsWhere(product, vs_version)
-    except (EnvironmentError, ValueError, RuntimeError) as e:
-        logging.error(str(e))
-        raise
-    if vs_path_list is None:
-        err_msg = "VS path not found."
-        if vs_version is not None:
-            err_msg += f" Might need to verify {vs_version} install exists."
-        else:
-            err_msg += " Might need to specify VS version... i.e. vs2022."
-        logging.error(err_msg)
-        raise ValueError(err_msg)
-
-    if len(os.environ["PATH"]) > 8191:
-        w = (
-            "Win32 Command prompt ignores any environment variables longer then 8191 characters, but your path is "
-            f"{len(os.environ['PATH'])} characters. Due to this, PATH will not be used when searching for "
-            f"[{interesting}]. This could result in missing keys."
-        )
-        logging.warning(w)
-
-    # Attempt to find vcvarsall.bat from any of the found VS installations
-    vcvarsall_path = next(
-        (
-            Path(vs_path, "VC", "Auxiliary", "Build", "vcvarsall.bat")
-            for vs_path in vs_path_list
-            if Path(vs_path, "VC", "Auxiliary", "Build", "vcvarsall.bat").exists()
-        ),
-        None,
-    )
-
-    if vcvarsall_path is None:
-        e = f"Could not locate VC/Auxiliary/Build/vcvarsall.bat in [{vs_path_list}]"
-        logging.error(e)
-        raise ValueError(e)
-
-    logging.debug("Calling '%s %s'", vcvarsall_path, arch)
-    popen = subprocess.Popen('"%s" %s & set' % (vcvarsall_path, arch), stdout=subprocess.PIPE, stderr=subprocess.PIPE)
-    try:
-        stdout, stderr = popen.communicate()
-        if popen.wait() != 0:
-            stderr = stderr.decode("mbcs")
-            if stderr.startswith("The input line is too long"):
-                stderr = (
-                    ".bat cmd can not handle args greater than 8191 chars; your total ENV var len exceeds 8191. "
-                    "Reduce the total length of your ENV variables to resolve this (Typically your PATH is "
-                    "too long)."
-                )
-            logging.error(stderr)
-            raise RuntimeError(stderr)
-        stdout = stdout.decode("mbcs")
-        for line in stdout.split("\n"):
-            if "=" not in line:
-                continue
-            line = line.strip()
-            key, value = line.split("=", 1)
-            if key.upper() in interesting:
-                if value.endswith(os.pathsep):
-                    value = value[:-1]
-                result[key] = value
-    finally:
-        popen.stdout.close()
-        popen.stderr.close()
-
-    if len(result) != len(interesting):
-        logging.debug("Input: " + str(sorted(interesting)))
-        logging.debug("Result: " + str(sorted(list(result.keys()))))
-        result_set = set([key.upper() for key in result.keys()])
-        difference = list(interesting.difference(result_set))
-
-        logging.error("We were not able to find on the keys requested from vcvarsall.")
-        logging.error("We didn't find: %s" % str(difference))
-        raise ValueError("Missing keys when querying vcvarsall: " + str(difference))
     return result
 
 
