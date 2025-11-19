@@ -42,16 +42,4 @@ class TargetTxtParser(HashFileParser):
         self.Lines = f.readlines()
         f.close()
 
-        for line in self.Lines:
-            sline = self.StripComment(line)
-
-            if sline is None or len(sline) < 1:
-                continue
-
-            if sline.count("=") == 1:
-                tokens = sline.split("=", 1)
-                self.Dict[tokens[0].strip()] = tokens[1].strip()
-                self.Logger.debug("Key,values found:  %s = %s" % (tokens[0].strip(), tokens[1].strip()))
-                continue
-
         self.Parsed = True
