@@ -61,8 +61,6 @@ class GuidedDeclarationEntry:
         self.guidstring = ""
         self.guid = None
         self.package_name = packagename
-        if rawtext is not None:
-            self._parse(rawtext)
 
     def _parse(self, rawtext: str) -> None:
         """Parses the name and guid of a declaration.
