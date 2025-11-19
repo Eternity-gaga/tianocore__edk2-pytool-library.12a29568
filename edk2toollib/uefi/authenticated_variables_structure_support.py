@@ -589,14 +589,8 @@ class EfiSignatureList(CommonUefiStructure):
             # Size of the signature header which precedes the array of signatures.
             self.signature_header_size = -1
 
-            # Size of each signature.
-            self.signature_size = 0
-
             # Header before the array of signatures. The format of this header is specified by the signature_type.
             self.signature_header = None
-
-            # An array of signatures. Each signature is signature_size bytes in length.
-            self.signature_data_list = None
 
         else:
             self.decode(filestream)
