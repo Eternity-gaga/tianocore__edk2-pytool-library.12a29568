@@ -52,17 +52,18 @@ class UefiCapsuleHeaderClass(object):
     _CAPSULE_FLAGS_POPULATE_SYSTEM_TABLE = 0x00020000
     _CAPSULE_FLAGS_INITIATE_RESET = 0x00040000
 
-    def __init__(self) -> "UefiCapsuleHeaderClass":
+    def __init__(self) ->'UefiCapsuleHeaderClass':
         """Inits an empty object."""
+        """TODO: Implement this function"""
         self.CapsuleGuid = self.EFI_FIRMWARE_MANAGEMENT_CAPSULE_ID_GUID
         self.HeaderSize = self._StructSize
-        self.OemFlags = 0x0000
+        self.OemFlags = 0
         self.PersistAcrossReset = False
         self.PopulateSystemTable = False
         self.InitiateReset = False
-        self.CapsuleImageSize = self.HeaderSize
-        self.Payload = b""
+        self.Payload = b''
         self.FmpCapsuleHeader = None
+        self.CapsuleImageSize = 0
 
     def Encode(self) -> bytes:
         r"""Serializes the Header + payload.
