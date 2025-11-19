@@ -192,8 +192,6 @@ class VariableHeader(object):
 
     def get_buffer_padding_size(self) -> int:
         """Get the buffer padding size."""
-        buffer_data_size = self.get_buffer_data_size()
-        padding_size = 0
         if buffer_data_size % HEADER_ALIGNMENT != 0:
             padding_size += HEADER_ALIGNMENT - (buffer_data_size % HEADER_ALIGNMENT)
         return padding_size
