@@ -195,7 +195,7 @@ class VariableHeader(object):
         buffer_data_size = self.get_buffer_data_size()
         padding_size = 0
         if buffer_data_size % HEADER_ALIGNMENT != 0:
-            padding_size += HEADER_ALIGNMENT - (buffer_data_size % HEADER_ALIGNMENT)
+            padding_size += HEADER_ALIGNMENT - (HEADER_ALIGNMENT % buffer_data_size)
         return padding_size
 
     def get_buffer_size(self) -> int:
