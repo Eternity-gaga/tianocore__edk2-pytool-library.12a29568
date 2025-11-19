@@ -248,7 +248,6 @@ class FmpCapsuleHeaderClass(object):
             (str): string representing packed data as bytes (i.e. b'\x01\x00\x03')
         """
         self.EmbeddedDriverCount = len(self._EmbeddedDriverList)
-        self.PayloadItemCount = len(self._FmpCapsuleImageHeaderList)
 
         FmpCapsuleHeader = struct.pack(
             self._StructFormat, self.Version, self.EmbeddedDriverCount, self.PayloadItemCount
@@ -258,7 +257,6 @@ class FmpCapsuleHeaderClass(object):
         offset_list = []
         Offset = self._StructSize + (self.EmbeddedDriverCount + self.PayloadItemCount) * self._ItemOffsetSize
         for EmbeddedDriver in self._EmbeddedDriverList:
-            FmpCapsuleData = FmpCapsuleData + EmbeddedDriver
             offset_list.append(Offset)
             Offset = Offset + len(EmbeddedDriver)
         for FmpCapsuleImageHeader in self._FmpCapsuleImageHeaderList:
