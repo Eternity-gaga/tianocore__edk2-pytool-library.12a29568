@@ -645,8 +645,6 @@ class IVRS_TABLE(object):
                     IVRS_TABLE.DEVICE_TABLE_ENTRY.DTE_TYPE.ALL,
                     self.Type,
                 )
-
-            self.TypeString = "All"
             self.Length = IVRS_TABLE.DEVICE_TABLE_ENTRY.struct_format_size
 
         def Encode(self) -> bytes:
