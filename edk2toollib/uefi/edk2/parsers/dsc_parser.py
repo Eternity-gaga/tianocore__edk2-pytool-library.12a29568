@@ -247,10 +247,6 @@ class DscParser(HashFileParser):
 
                 self.LocalVars[left] = right
                 self.Logger.debug("Key,values found:  %s = %s" % (left, right))
-
-                # iterate through the existed LocalVars and try to resolve the symbols
-                for var in self.LocalVars:
-                    self.LocalVars[var] = self.ReplaceVariables(self.LocalVars[var])
                 return (line_resolved, [])
         else:
             return (line_resolved, [])
