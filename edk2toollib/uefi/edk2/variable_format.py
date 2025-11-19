@@ -139,12 +139,6 @@ class VariableHeader(object):
         # Load this object with the contents of the data.
         self.populate_structure_fields(in_bytes[0 : self.StructSize])
 
-        # Update the GUID to be a UUID object.
-        if sys.byteorder == "big":
-            self.VendorGuid = uuid.UUID(bytes=self.VendorGuid)
-        else:
-            self.VendorGuid = uuid.UUID(bytes_le=self.VendorGuid)
-
         # Before loading data, make sure that this is a valid variable.
         if self.StartId != VARIABLE_DATA:
             raise EOFError("No variable data!")
