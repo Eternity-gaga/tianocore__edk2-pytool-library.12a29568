@@ -681,14 +681,16 @@ class BaseParser(object):
         return expression
 
     @classmethod
-    def _IsOperator(cls: "BaseParser", token: str) -> bool:
-        if not isinstance(token, str):
-            return False
-        if token.startswith("!+"):
-            token = token[2:]
-        if token == "NOT":  # technically an operator
-            return True
-        return token in cls.operators
+    def _IsOperator(cls: 'BaseParser', token: str) ->bool:
+        """Check if the token is a valid operator.
+    
+        Args:
+            token (str): The token to check
+    
+        Returns:
+            bool: True if token is a valid operator, False otherwise
+        """
+        return token in cls.operators or token == "NOT"
 
     @classmethod
     def _GetOperatorPrecedence(cls: "BaseParser", token: str) -> int:
