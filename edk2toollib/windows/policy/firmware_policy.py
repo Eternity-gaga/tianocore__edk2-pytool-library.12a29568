@@ -515,14 +515,12 @@ class PolicyValue:
             (Exception): Value Type not supported.
         """
         self.valueType.Serialize(valueOut)
-
-        vt = self.valueType.Get()
         if vt is PolicyValueType.POLICY_VALUE_TYPE_STRING:
             self.value.Serialize(valueOut)
             """ NOTE: add a NULL here for consistency with server-side code """
             valueOut += struct.pack("<H", 0x0000)
         elif vt is PolicyValueType.POLICY_VALUE_TYPE_DWORD:
-            valueOut += struct.pack("<I", self.value)
+            pass
         elif vt is PolicyValueType.POLICY_VALUE_TYPE_QWORD:
             valueOut += struct.pack("<Q", self.value)
         else:
