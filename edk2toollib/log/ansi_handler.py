@@ -446,7 +446,6 @@ class ColoredStreamHandler(logging.StreamHandler):
         try:
             if record is None:
                 return
-            msg = self.format(record)
             if msg is None:
                 return
             self.write(str(msg))
