@@ -188,6 +188,35 @@ class DecParser(HashFileParser):
         self.Path = ""
         self.PackageName = None
 
+    def ParseFile(self, filepath: str) -> None:
+        """Parse the supplied file.
+
+        Args:
+          filepath (str): path to dec file to parse.  Can be either an absolute path or
+            relative to your CWD
+        """
+        self.Logger.debug("Parsing file: %s" % filepath)
+        if not os.path.isabs(filepath):
+            fp = self.FindPath(filepath)
+        else:
+            fp = filepath
+        self.Path = fp
+
+        f = open(fp, "r")
+        self.Lines = f.readlines()
+        f.close()
+        self._Parse()
+
+    def ParseStream(self, stream: IO) -> None:
+        """Parse the supplied IO as a DEC file.
+
+        Args:
+            stream (IOBase): a file-like/stream object in which DEC file contents can be read
+        """
+        self.Path = "None:stream_given"
+        self.Lines = stream.readlines()
+        self._Parse()
+
     def _Parse(self) -> None:
         """Parses the EDK2 DEC file."""
         InDefinesSection = False
@@ -292,32 +321,3 @@ class DecParser(HashFileParser):
                 InIncludesSection = True
 
         self.Parsed = True
-
-    def ParseStream(self, stream: IO) -> None:
-        """Parse the supplied IO as a DEC file.
-
-        Args:
-            stream (IOBase): a file-like/stream object in which DEC file contents can be read
-        """
-        self.Path = "None:stream_given"
-        self.Lines = stream.readlines()
-        self._Parse()
-
-    def ParseFile(self, filepath: str) -> None:
-        """Parse the supplied file.
-
-        Args:
-          filepath (str): path to dec file to parse.  Can be either an absolute path or
-            relative to your CWD
-        """
-        self.Logger.debug("Parsing file: %s" % filepath)
-        if not os.path.isabs(filepath):
-            fp = self.FindPath(filepath)
-        else:
-            fp = filepath
-        self.Path = fp
-
-        f = open(fp, "r")
-        self.Lines = f.readlines()
-        f.close()
-        self._Parse()
