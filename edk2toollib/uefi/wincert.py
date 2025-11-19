@@ -381,12 +381,6 @@ class WinCertUefiGuid(object):
         """
         if hasattr(in_data, "seek"):  # Filestream like object
             return self._from_filestream(in_data)
-        elif hasattr(in_data, "decode"):  # Bytes like object
-            return self._from_buffer(in_data)
-        else:
-            raise ValueError(
-                f"Invalid datatype provided: {type(in_data)}, data may only be of type filestream or bytes"
-            )
 
     def _from_buffer(self, buffer: BytesIO) -> bytes:
         """Loads the struct with values from a buffer.
