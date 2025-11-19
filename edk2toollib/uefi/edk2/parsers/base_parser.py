@@ -825,6 +825,18 @@ class BaseParser(object):
 class HashFileParser(BaseParser):
     """Base class for Edk2 build files that use # for comments."""
 
+    def ParseNewSection(self, line: str) -> tuple[bool, str]:
+        """Parses a new section line.
+
+        Args:
+          line (str): line representing a new section.
+        """
+        if line.count("[") == 1 and line.count("]") == 1:  # new section
+            section = line.strip().lstrip("[").split(".")[0].split(",")[0].rstrip("]").strip()
+            self.CurrentFullSection = line.strip().lstrip("[").split(",")[0].rstrip("]").strip()
+            return (True, section)
+        return (False, "")
+
     def __init__(self, log: str) -> "HashFileParser":
         """Inits an empty Parser for files that use # for comments.."""
         BaseParser.__init__(self, log)
@@ -861,15 +873,3 @@ class HashFileParser(BaseParser):
             result.append(char)
 
         return "".join(result).rstrip()
-
-    def ParseNewSection(self, line: str) -> tuple[bool, str]:
-        """Parses a new section line.
-
-        Args:
-          line (str): line representing a new section.
-        """
-        if line.count("[") == 1 and line.count("]") == 1:  # new section
-            section = line.strip().lstrip("[").split(".")[0].split(",")[0].rstrip("]").strip()
-            self.CurrentFullSection = line.strip().lstrip("[").split(",")[0].rstrip("]").strip()
-            return (True, section)
-        return (False, "")
