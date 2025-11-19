@@ -98,7 +98,6 @@ def GetHostInfo() -> namedtuple:
     processor_info = host_info.machine
 
     arch = None
-    bit = None
 
     # For backwards compatibility, platform.uname() returns Darwin for macs, which is the kernal rather then the OS.
     # Due to this, we manually fix it.
