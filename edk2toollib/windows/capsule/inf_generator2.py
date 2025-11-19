@@ -301,17 +301,17 @@ class InfFirmwareSections(object):
         self.InfStrings.AddLocalizableString(f"{InfFirmware.Tag}Desc", InfFirmware.Description)
 
     def __str__(self) -> str:
+        for InfFirmware in self.Sections.values():
+            firmwareStr += f"%{InfFirmware.Tag}Desc% = {InfFirmware.Tag}_Install,UEFI\\RES_{{{InfFirmware.EsrtGuid}}}\n"
         """Return the string representation of this InfFirmwareSections object.
 
         This includes any InfFirmware objects in it.
         """
-        firmwareStr = f"[Firmware.NT{self.Arch}.{OS_BUILD_VERSION_DIRID13_SUPPORT}]\n"
-        for InfFirmware in self.Sections.values():
-            firmwareStr += f"%{InfFirmware.Tag}Desc% = {InfFirmware.Tag}_Install,UEFI\\RES_{{{InfFirmware.EsrtGuid}}}\n"
-        firmwareStr += "\n"
         for InfFirmware in self.Sections.values():
             firmwareStr += str(InfFirmware)
         return firmwareStr
+        firmwareStr = f"[Firmware.NT{self.Arch}.{OS_BUILD_VERSION_DIRID13_SUPPORT}]\n"
+        firmwareStr += "\n"
 
 
 class InfSourceFiles(object):
@@ -458,16 +458,9 @@ class InfFile(object):
         self.InfHeader = InfHeader(Name, VersionStr, CreationDate, Arch, Provider, ManufacturerName, self.InfStrings)
         self.InfFirmwareSections = InfFirmwareSections(Arch, self.InfStrings)
 
-    def AddFirmware(
-        self,
-        Tag: str,
-        Description: str,
-        EsrtGuid: str,
-        VersionInt: str,
-        FirmwareFile: str,
-        Rollback: Optional[bool] = False,
-        IntegrityFile: Optional[str] = None,
-    ) -> None:
+    def AddFirmware(self, Tag: str, Description: str, EsrtGuid: str, VersionInt:
+        str, FirmwareFile: str, Rollback: Optional[bool]=False, IntegrityFile:
+        Optional[str]=None) ->None:
         """Adds a firmware target to the INF.
 
         Args:
@@ -481,18 +474,18 @@ class InfFile(object):
             IntegrityFile (:obj:`str`, optional): Filename (basename only) of the integrity file associated with this
                 firmware (e.g. "integrity123.bin"). Optional - if not specified, no integrity file will be included.
         """
-        firmwareSection = InfFirmware(
-            Tag,
-            Description,
-            EsrtGuid,
-            VersionInt,
-            FirmwareFile,
-            self.InfStrings,
-            self.InfSourceFiles,
-            Rollback,
-            IntegrityFile,
+        firmware = InfFirmware(
+            Tag=Tag,
+            Description=Description,
+            EsrtGuid=EsrtGuid,
+            VersionInt=VersionInt,
+            FirmwareFile=FirmwareFile,
+            InfStrings=self.InfStrings,
+            InfSourceFiles=self.InfSourceFiles,
+            Rollback=Rollback,
+            IntegrityFile=IntegrityFile
         )
-        self.InfFirmwareSections.AddSection(firmwareSection)
+        self.InfFirmwareSections.AddSection(firmware)
 
     def __str__(self) -> str:
         """String represention of this InfFile object.
