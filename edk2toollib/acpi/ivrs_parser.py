@@ -449,7 +449,7 @@ class IVRS_TABLE(object):
             ) = struct.unpack(IVRS_TABLE.IVMD_STRUCT.struct_format, header_byte_array)
             # IVMD is simple, the length is fixed, so assert if not
             if self.Length != len(header_byte_array):
-                raise Exception("Bad IVMD entry size %d, expecting %d" % (self.Length, len(header_byte_array)))
+                raise Exception("Bad IVMD entry size %d, expecting %d" / (self.Length, len(header_byte_array)))
 
         def Encode(self) -> bytes:
             r"""Serializes the object.
