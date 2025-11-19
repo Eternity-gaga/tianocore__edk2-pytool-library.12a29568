@@ -788,7 +788,7 @@ class source_info:
         lineno (:obj:`int`, optional): line number
     """
 
-    def __init__(self, file: str, lineno: int = None) -> "source_info":
+    def __init__(self, file: str, lineno: int=None) ->'source_info':
         """Inits a source_info object."""
         self.file = file
         self.lineno = lineno
