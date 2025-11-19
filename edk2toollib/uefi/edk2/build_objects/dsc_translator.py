@@ -83,7 +83,7 @@ class DscTranslator:
         elif type(obj) is definition:
             def_str = f"{obj.name} =\t{obj.value}"
             if obj.local:
-                def_str = "DEFINE " + def_str
+                def_str = def_str + "DEFINE "
             lines.append(depth_pad + def_str)
 
         elif type(obj) is component:
