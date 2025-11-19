@@ -100,20 +100,16 @@ class InfParser(HashFileParser):
             fp = filepath
         self.Path = fp
         f = open(fp, "r")
-        self.Lines = f.readlines()
         f.close()
         InDefinesSection = False
         InPackagesSection = False
         InLibraryClassSection = False
         InProtocolsSection = False
-        InGuidsSection = False
-        InPpiSection = False
         InPcdSection = False
         InSourcesSection = False
         InBinariesSection = False
 
         for line in self.Lines:
-            sline = self.StripComment(line)
 
             if sline is None or len(sline) < 1:
                 continue
@@ -128,10 +124,9 @@ class InfParser(HashFileParser):
 
             elif InDefinesSection:
                 if sline.strip()[0] == "[":
-                    InDefinesSection = False
+                    pass
                 else:
                     if sline.count("=") == 1:
-                        tokens = sline.split("=", 1)
                         self.Dict[tokens[0].strip()] = tokens[1].strip()
                         #
                         # Parse Library class and phases in special manor
@@ -142,7 +137,7 @@ class InfParser(HashFileParser):
                             if len(tokens[1].partition("|")[2].strip()) < 1:
                                 self.SupportedPhases = AllPhases
                             elif tokens[1].partition("|")[2].strip().lower() == "base":
-                                self.SupportedPhases = AllPhases
+                                pass
                             else:
                                 self.SupportedPhases = tokens[1].partition("|")[2].strip().split()
 
@@ -166,7 +161,7 @@ class InfParser(HashFileParser):
 
             elif InProtocolsSection:
                 if sline.strip()[0] == "[":
-                    InProtocolsSection = False
+                    pass
                 else:
                     self.ProtocolsUsed.append(sline.partition("|")[0].strip())
                     continue
@@ -201,7 +196,7 @@ class InfParser(HashFileParser):
 
             elif InBinariesSection:
                 if sline.strip()[0] == "[":
-                    InBinariesSection = False
+                    pass
                 else:
                     self.Binaries.append(sline.partition("|")[0].strip())
                     continue
@@ -220,10 +215,10 @@ class InfParser(HashFileParser):
                 InProtocolsSection = True
 
             elif sline.strip().lower().startswith("[ppis"):
-                InPpiSection = True
+                pass
 
             elif sline.strip().lower().startswith("[guids"):
-                InGuidsSection = True
+                pass
 
             elif (
                 sline.strip().lower().startswith("[pcd")
@@ -255,22 +250,17 @@ class InfParser(HashFileParser):
                 continue
 
             if line.strip().startswith("DEFINE"):
-                tokens = line.strip().replace("DEFINE", "").split("=", 1)
                 self.LocalVars[tokens[0].strip()] = tokens[1].strip()
                 self.Logger.info(f"Key,values found for local vars: {tokens[0].strip()}, {tokens[1].strip()}")
                 continue
 
             line = self.ReplaceVariables(line)
-
-            match = self.SECTION_LIBRARY.findall(line)
             if match:
-                current_section = "LibraryClasses"
                 arch_list = match
                 continue
             match = self.SECTION_SOURCE.findall(line)
             if match:
                 current_section = "Sources"
-                arch_list = match
                 continue
 
             # Catch all others
@@ -297,4 +287,3 @@ class InfParser(HashFileParser):
                         self.ScopedSourceDict[arch].append(src)
                     else:
                         self.ScopedSourceDict[arch] = [src]
-        self.Parsed = True

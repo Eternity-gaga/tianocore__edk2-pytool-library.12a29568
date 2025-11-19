@@ -28,9 +28,6 @@ class InstancedFvTable(TableGenerator):
 
     INFOPTS = re.compile(r"(RuleOverride|file_guid|version|ui|use)\s*=.+\s+(.+\.inf)", re.IGNORECASE)
 
-    def __init__(self, *args: Any, **kwargs: Any) -> "InstancedFvTable":
-        """Initialize the query with the specific settings."""
-
     def parse(self, session: Session, pathobj: Edk2Path, env_id: str, env: dict) -> None:
         """Parse the workspace and update the database."""
         self.pathobj = pathobj
@@ -79,3 +76,6 @@ class InstancedFvTable(TableGenerator):
             fv = Fv(env=env_id, name=fv, fdf=self.fdf, infs=[all_components.get(inf) for inf in filtered])
             session.add(fv)
             session.commit()
+
+    def __init__(self, *args: Any, **kwargs: Any) -> "InstancedFvTable":
+        """Initialize the query with the specific settings."""
