@@ -533,20 +533,6 @@ class WinCertUefiGuid(object):
 
         outfs.write("\n------------------- CERTIFICATE DATA ---------------------\n")
 
-        # Technically the signature could be wrapped in a ContentInfo
-        try:
-            content_info, _ = der_decode(self.cert_data, asn1Spec=rfc2315.ContentInfo())
-
-            outfs.write(str(content_info))
-        except Exception:
-            # But usually its not
-            try:
-                signed_data, _ = der_decode(self.cert_data, asn1Spec=rfc2315.SignedData())
-
-                outfs.write(str(signed_data))
-            except Exception as exc:
-                raise ValueError("Unable to decode cert_data") from exc
-
     def DumpInfo(self, outfs: StringIO = sys.stdout) -> None:
         """Prints struct to a file stream."""
         warn("DumpInfo is deprecated, use dump_info instead", DeprecationWarning, 2)
