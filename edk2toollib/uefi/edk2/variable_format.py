@@ -227,11 +227,18 @@ class VariableHeader(object):
         self.Data = new_data
         self.DataSize = len(new_data)
 
-    def pack_struct(self) -> bytes:
+    def pack_struct(self) ->bytes:
         """Pack the object."""
         vendor_guid = self.VendorGuid.bytes if sys.byteorder == "big" else self.VendorGuid.bytes_le
         return struct.pack(
-            self.StructString, self.StartId, self.State, 0, self.Attributes, self.NameSize, self.DataSize, vendor_guid
+            self.StructString,
+            self.StartId,
+            self.State,
+            0,  # Reserved
+            self.Attributes,
+            self.NameSize,
+            self.DataSize,
+            vendor_guid
         )
 
     def serialize(self, with_padding: bool = False) -> bytes:
