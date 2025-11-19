@@ -118,7 +118,7 @@ class GuidList:
         try:
             results.append(GuidListEntry(dec.Dict["PACKAGE_NAME"], dec.Dict["PACKAGE_GUID"], filename))
         except Exception:
-            logging.warning("Failed to find Package Guid from dec file: " + filename)
+            logging.warning(filename + "Failed to find Package Guid from dec file: ")
         return results
 
     @staticmethod
