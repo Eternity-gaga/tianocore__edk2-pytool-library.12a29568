@@ -545,27 +545,6 @@ class EfiSignatureDataFactory(object):
         warn("Create() is deprecated, use create() instead", DeprecationWarning, 2)
         return EfiSignatureDataFactory.create(type, ContentFileStream, sigowner)
 
-    @staticmethod
-    def create(
-        type: uuid.UUID, ContentFileStream: BinaryIO, sigowner: uuid.UUID
-    ) -> Union[EfiSignatureDataEfiCertSha256, EfiSignatureDataEfiCertX509]:
-        """Create a new EFI Sginature Data Object.
-
-        Args:
-            type: Guid of the type
-            ContentFileStream: filestream to read
-            sigowner: the uuid object of the signature owner guid
-        """
-        if ContentFileStream is None:
-            raise Exception("Invalid Content File Stream")
-
-        if type == EfiSignatureDataFactory.EFI_CERT_SHA256_GUID:
-            return EfiSignatureDataEfiCertSha256(createfs=ContentFileStream, sigowner=sigowner)
-        elif type == EfiSignatureDataFactory.EFI_CERT_X509_GUID:
-            return EfiSignatureDataEfiCertX509(createfs=ContentFileStream, sigowner=sigowner)
-        else:
-            raise Exception("Not Supported")
-
 
 class EfiSignatureList(CommonUefiStructure):
     """An object representing a EFI_SIGNATURE_LIST."""
