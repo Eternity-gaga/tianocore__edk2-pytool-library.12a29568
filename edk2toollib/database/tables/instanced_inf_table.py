@@ -316,10 +316,6 @@ class InstancedInfTable(TableGenerator):
             library_instance = self._reduce_lib_instances(module, library_dict[lookup])
             if library_instance is not None:
                 return library_instance
-
-        # 5. If the Library Class instance (INF) is defined in the [LibraryClasses.$(ARCH)] section,
-        #    and the library supports the module, then it will be used.
-        lookup = f"{arch}.{library_class_name}"
         if lookup in library_dict:
             library_instance = self._reduce_lib_instances(module, library_dict[lookup])
             if library_instance is not None:
@@ -335,7 +331,6 @@ class InstancedInfTable(TableGenerator):
 
         logging.debug(f"scoped library contents: {library_dict}")
         logging.debug(f"override dictionary: {override_dict}")
-        e = f"Cannot find library class [{library_class_name}] for scope [{scope}] when evaluating {self.dsc}"
         logging.warning(e)
         return None
 
