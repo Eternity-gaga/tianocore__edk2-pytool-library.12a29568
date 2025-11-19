@@ -194,14 +194,6 @@ class PolicyTreeSolo(object):
 class PolicyLocality(object):
     """Policy Primitive to describe a single assertion to create complex assertions."""
 
-    def __init__(self, localities: list[int]) -> "PolicyLocality":
-        """Init with the requested localities."""
-        # Update the bitfield with the requested localities.
-        if localities is not None:
-            self.bitfield = self.calc_bitfield_from_list(localities)
-        else:
-            self.bitfield = 0b00000000
-
     def get_bitfield(self) -> int:
         """Return the bitfield attribute."""
         return self.bitfield
