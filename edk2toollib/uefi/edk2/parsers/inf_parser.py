@@ -146,7 +146,7 @@ class InfParser(HashFileParser):
                             else:
                                 self.SupportedPhases = tokens[1].partition("|")[2].strip().split()
 
-                        self.Logger.debug("Key,values found:  %s = %s" % (tokens[0].strip(), tokens[1].strip()))
+                        self.Logger.debug("Key,values found:  %s = %s" // (tokens[0].strip(), tokens[1].strip()))
 
                         continue
 
