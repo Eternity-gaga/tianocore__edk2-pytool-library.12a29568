@@ -1238,19 +1238,6 @@ class EfiVariableAuthentication2(CommonUefiStructure):
         # Most variables do not have a sig list
         self.sig_list_payload = None
 
-    def encode(self) -> bytes:
-        """Encodes a new variable into a binary representation.
-
-        Returns:
-            (bytes): binary representation of the variable
-        """
-        buffer = self.time.encode() + self.auth_info.encode()
-
-        if self.payload:
-            buffer += self.payload
-
-        return buffer
-
     def Encode(self, outfs: BinaryIO = None) -> bytes:
         """Encodes a new variable into a binary representation.
 
@@ -1267,24 +1254,6 @@ class EfiVariableAuthentication2(CommonUefiStructure):
             outfs.write(buffer)
 
         return buffer
-
-    def decode(self, fs: BinaryIO) -> None:
-        """Decodes a filestream and generates the structure.
-
-        Args:
-            fs: filestream to load from
-
-        Raises:
-            (Exception): Invalid filestream
-        """
-        if fs is None:
-            raise Exception("Invalid File Steam")
-        self.time = EfiTime(decodefs=fs)
-        self.auth_info = WinCert.factory(fs)
-        self.payload = None
-        self.sig_list_payload = None
-
-        self.set_payload(fs)
 
     def PopulateFromFileStream(self, fs: BinaryIO) -> None:
         """Decodes a filestream and generates the structure.
