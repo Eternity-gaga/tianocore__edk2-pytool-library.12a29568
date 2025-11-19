@@ -401,7 +401,7 @@ def import_module_by_file_name(module_file_path: str) -> Any:  # noqa: ANN401
     return ImportedModule
 
 
-def locate_class_in_module(Module: Any, DesiredClass: Any) -> Any:  # noqa: ANN401
+def locate_class_in_module(Module: Any, DesiredClass: Any) ->Any:
     """Given a module and a class, this function will return the subclass of DesiredClass found in Module.
 
     It gives preference to classes that are defined in the module itself.
@@ -413,24 +413,24 @@ def locate_class_in_module(Module: Any, DesiredClass: Any) -> Any:  # noqa: ANN4
     |DesiredClass|  ->  |ChildClass|  ->  |GrandChildClass|
     --------------      ------------      -----------------
     """
-    DesiredClassInstance = None
-    # Pull out the contents of the module that was provided
-    module_contents = dir(Module)
-    # Filter through the Module, we're only looking for classes.
-    classList = [getattr(Module, obj) for obj in module_contents if inspect.isclass(getattr(Module, obj))]
-
-    for _class in classList:
-        # Classes that the module import show up in this list too so we need
-        # to make sure it's an INSTANCE of DesiredClass, not DesiredClass itself!
-        # if multiple instances are found in the same class hierarchy, pick the
-        # most specific one. If multiple instances are found belonging to different
-        # class hierarchies, raise an error.
-        if _class is not DesiredClass and issubclass(_class, DesiredClass):
-            if (DesiredClassInstance is None) or issubclass(_class, DesiredClassInstance):
-                DesiredClassInstance = _class
-            elif not issubclass(DesiredClassInstance, _class):
-                raise RuntimeError(f"Multiple instances were found:\n\t{DesiredClassInstance}\n\t{_class}")
-    return DesiredClassInstance
+    # First look for classes defined directly in the module
+    module_classes = []
+    imported_classes = []
+    
+    for name, obj in inspect.getmembers(Module):
+        if inspect.isclass(obj) and issubclass(obj, DesiredClass) and obj != DesiredClass:
+            if inspect.getmodule(obj) == Module:
+                module_classes.append(obj)
+            else:
+                imported_classes.append(obj)
+    
+    # Return module-defined classes first, then imported ones
+    if module_classes:
+        return module_classes[0]
+    elif imported_classes:
+        return imported_classes[0]
+    
+    return None
 
 
 def RemoveTree(dir_path: str, ignore_errors: bool = False) -> None:
