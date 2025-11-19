@@ -202,22 +202,13 @@ class InstancedInfTable(TableGenerator):
 
         logging.debug(f"  Parsing Library: [{inf}]")
         visited.append(inf)
-        library_instance_list = []
-        library_class_list = []
         arch = scope.split(".")[0].upper()
-
-        #
-        # 0. Use the existing parser to parse the INF file. This parser parses an INF as an independent file
-        #    and does not take into account the context of a DSC.
-        #
-        infp = self.inf(inf)
 
         #
         # 1. Convert all libraries to their actual instances for this component. This takes into account
         #    any overrides for this component
         #
         for lib in infp.get_libraries([arch]):
-            lib = lib.split(" ")[0]
             library_instance_list.append(self._lib_to_instance(lib.lower(), scope, library_dict, override_dict))
             library_class_list.append(lib)
 
@@ -232,11 +223,6 @@ class InstancedInfTable(TableGenerator):
             for null_lib in self._get_null_lib_instances(scope, library_dict):
                 library_instance_list.append(null_lib)
                 library_class_list.append("NULL")
-
-        #
-        # 3. Recursively parse used libraries
-        #
-        to_return = []
         for cls, instance in zip(library_class_list, library_instance_list):
             if instance is None or instance in visited:
                 continue
