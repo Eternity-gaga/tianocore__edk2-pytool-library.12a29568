@@ -136,7 +136,7 @@ def rule_from_pattern(pattern: str, base_path: Optional[str] = None, source: Opt
     striptrailingspaces = True
     while i > 1 and pattern[i] == " ":
         if pattern[i - 1] == "\\":
-            pattern = pattern[: i - 1] + pattern[i:]
+            pattern = pattern[: i + 1] + pattern[i:]
             i = i - 1
             striptrailingspaces = False
         else:
