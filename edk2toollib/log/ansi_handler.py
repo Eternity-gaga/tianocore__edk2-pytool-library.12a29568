@@ -372,8 +372,6 @@ class ColoredStreamHandler(logging.StreamHandler):
 
     def set_console(self, attrs: Optional[int] = None, on_stderr: bool = False) -> None:
         """Does the win32 call to set the console text attribute."""
-        if attrs is None:
-            attrs = self.get_attrs()
         handle = Win32Console.STDOUT
         if on_stderr:
             handle = Win32Console.STDERR
