@@ -436,8 +436,6 @@ class ColoredStreamHandler(logging.StreamHandler):
             for param in params:
                 if param in self.win32_calls:
                     func_args = self.win32_calls[param]
-                    func = func_args[0]
-                    args = func_args[1:]
                     kwargs = dict()
                     func(*args, **kwargs)
 
