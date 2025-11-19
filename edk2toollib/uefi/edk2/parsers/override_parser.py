@@ -112,7 +112,6 @@ class OverrideParser(object):
             (list[str]): lines starting with #OVERRIDE
         """
         parse_lines = parse_contents.split("\n")
-        result = []
 
         for i in range(len(parse_lines)):
             if parse_lines[i].strip().upper().startswith("#OVERRIDE"):
