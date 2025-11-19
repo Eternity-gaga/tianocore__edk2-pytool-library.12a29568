@@ -30,7 +30,7 @@ class Tpm2StreamPrimitive(Tpm2StreamElement):
         value: Value of primitive
     """
 
-    def __init__(self, size: int, value: str) -> "Tpm2StreamPrimitive":
+    def __init__(self, size: int, value: str) ->'Tpm2StreamPrimitive':
         """Init a primitive value.
 
         Args:
@@ -38,18 +38,23 @@ class Tpm2StreamPrimitive(Tpm2StreamElement):
             value: Value to stream.
         """
         super(Tpm2StreamPrimitive, self).__init__()
-
-        if size not in (1, 2, 4, 8):
-            raise ValueError("Size must be 1, 2, 4, or 8 bytes!")
-
-        self.pack_string = {1: ">B", 2: ">H", 4: ">L", 8: ">Q"}[size]
+        if size == 1:
+            self.pack_string = ">B"
+        elif size == 2:
+            self.pack_string = ">H"
+        elif size == 4:
+            self.pack_string = ">L"
+        elif size == 8:
+            self.pack_string = ">Q"
+        else:
+            raise ValueError("Invalid size for Tpm2StreamPrimitive - must be 1, 2, 4, or 8")
         self.value = value
 
-    def marshal(self) -> bytes:
-        r"""Serializes the Tpm2 primitive.
+    def marshal(self) ->bytes:
+        """Serializes the Tpm2 primitive.
 
         Returns:
-            (str): string representing packed data as bytes (i.e. b'\x01\x00\x03')
+            (str): string representing packed data as bytes (i.e. b'\\x01\\x00\\x03')
         """
         return struct.pack(self.pack_string, self.value)
 
