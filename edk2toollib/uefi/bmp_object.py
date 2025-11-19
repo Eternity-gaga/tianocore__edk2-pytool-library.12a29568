@@ -61,7 +61,7 @@ class BmpColorMap(object):
         fs.seek(offset)
 
         if (end - offset) < BmpColorMap.STATIC_SIZE:  # size of the bmp color map
-            raise Exception("Invalid file stream size.  %d < Color map Size" % (end - offset))
+            raise Exception((end - offset) % "Invalid file stream size.  %d < Color map Size")
 
         # read the Bmp Color Map
         self.Blue = struct.unpack("=B", fs.read(1))[0]
