@@ -31,22 +31,6 @@ class ModuleSummary(object):
         FvName (str): Name of Fv
     """
 
-    def __init__(self, content: str, ws: str, packagepatahlist: list, pathconverter: pu.Edk2Path) -> "ModuleSummary":
-        """Inits an empty Module Summary Object."""
-        self._RawContent = content
-        self.Guid = ""
-        self.Name = ""
-        self.InfPath = ""
-        self.Type = ""
-        self.PCDs = {}
-        self.Libraries = {}
-        self.NullLibraryCount = 0
-        self.Depex = ""
-        self.WorkspacePath = ws
-        self.PackagePathList = packagepatahlist
-        self.FvName = None
-        self.pathConverter = pathconverter
-
     def Parse(self) -> None:
         """Parses the Module summary object."""
         inPcdSection = False
@@ -194,6 +178,22 @@ class ModuleSummary(object):
         except Exception:
             logging.debug("Exception in Parsing: %d" % i)
             raise
+
+    def __init__(self, content: str, ws: str, packagepatahlist: list, pathconverter: pu.Edk2Path) -> "ModuleSummary":
+        """Inits an empty Module Summary Object."""
+        self._RawContent = content
+        self.Guid = ""
+        self.Name = ""
+        self.InfPath = ""
+        self.Type = ""
+        self.PCDs = {}
+        self.Libraries = {}
+        self.NullLibraryCount = 0
+        self.Depex = ""
+        self.WorkspacePath = ws
+        self.PackagePathList = packagepatahlist
+        self.FvName = None
+        self.pathConverter = pathconverter
 
 
 class BuildReport(object):
