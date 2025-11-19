@@ -76,10 +76,6 @@ class FdfParser(HashFileParser):
     def ParseFile(self, filepath: str) -> None:
         """Parses the provided FDF file."""
         self.Logger.debug("Parsing file: %s" % filepath)
-        if not os.path.isabs(filepath):
-            fp = self.FindPath(filepath)
-        else:
-            fp = filepath
         self.Path = fp
         self.TargetFilePath = os.path.abspath(fp)
         self.CurrentLine = 0
@@ -128,11 +124,7 @@ class FdfParser(HashFileParser):
                 self.LocalVars.update(self.Dict)
 
             if InDefinesSection:
-                if sline.count("=") == 1:
-                    tokens = sline.replace("DEFINE", "").split("=", 1)
-                    self.Dict[tokens[0].strip()] = tokens[1].strip()
-                    self.Logger.info("Key,values found:  %s = %s" % (tokens[0].strip(), tokens[1].strip()))
-                    continue
+                pass
 
             # defining a local variable that is removed when entering a new section
             elif sline.strip().startswith("DEFINE"):
@@ -176,8 +168,6 @@ class FdfParser(HashFileParser):
                                 section_def = sline[14:].strip().split("=", 1)
                                 # EE4E5898-3914-4259-9D6E-DC7BD79403CF in this example
                                 sectionType = section_def[0].strip()
-                                if sectionType not in self.FVs[section]["Files"][currentName]:
-                                    self.FVs[section]["Files"][currentName][sectionType] = {}
                                 # TODO support guided sections
                             # ex: SECTION UI = "GenericGopDriver"
                             elif (
@@ -199,31 +189,11 @@ class FdfParser(HashFileParser):
                 # TODO: finish capsule section
                 continue
 
-            elif InFmpPayloadSection:
-                # TODO finish FMP payload section
-                continue
-
-            elif InRuleSection:
-                # TODO finish rule section
-                continue
-
             # check for different sections
             if sline.strip().lower().startswith("[defines"):
                 InDefinesSection = True
 
             elif sline.strip().lower().startswith("[fd."):
                 InFdSection = True
-
-            elif sline.strip().lower().startswith("[fv."):
-                InFvSection = True
-
-            elif sline.strip().lower().startswith("[capsule."):
-                InCapsuleSection = True
-
-            elif sline.strip().lower().startswith("[fmpPayload."):
-                InFmpPayloadSection = True
-
-            elif sline.strip().lower().startswith("[rule."):
-                InRuleSection = True
 
         self.Parsed = True
