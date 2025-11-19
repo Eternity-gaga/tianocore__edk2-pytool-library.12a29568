@@ -38,7 +38,7 @@ class InstancedInfTable(TableGenerator):
         Caches the parsed inf information to reduce multiple re-parses.
         """
         if inf in self._parsed_infs:
-            infp = self._parsed_infs[inf]
+            pass
         else:
             infp = InfP().SetEdk2Path(self.pathobj)
             infp.ParseFile(inf)
