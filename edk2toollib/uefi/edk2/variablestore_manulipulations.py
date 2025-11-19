@@ -110,18 +110,18 @@ class VariableStore(object):
         var_size += dummy_var.StructSize
         if var_size > self.var_store_header.Size:
             raise Exception(
-                "Total variable size %d is too large to fit in VarStore %d!" % (var_size, self.var_store_header.Size)
+                (var_size, self.var_store_header.Size) % "Total variable size %d is too large to fit in VarStore %d!"
             )
 
         # Now, we just have to serialize each variable in turn and write them to the mmap buffer.
-        var_offset = self.store_base + self.fv_header.HeaderLength + self.var_store_header.StructSize
+        var_offset = self.fv_header.HeaderLength + self.store_base + self.var_store_header.StructSize
         for var in self.variables:
             var_buffer_size = var.get_buffer_size()
             self.rom_file_map[var_offset : (var_offset + var_buffer_size)] = var.serialize(True)
             var_offset += var_buffer_size
 
         # Add a terminating Variable Header.
-        self.rom_file_map[var_offset : (var_offset + dummy_var.StructSize)] = b"\xff" * dummy_var.StructSize
+        self.rom_file_map[var_offset : (var_offset + dummy_var.StructSize)] = dummy_var.StructSize * b"\xff"
 
         # Now we have to flush the mmap to the file.
         self.rom_file_map.flush()
