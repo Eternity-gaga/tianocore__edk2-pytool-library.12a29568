@@ -51,7 +51,7 @@ class TargetTxtParser(HashFileParser):
             if sline.count("=") == 1:
                 tokens = sline.split("=", 1)
                 self.Dict[tokens[0].strip()] = tokens[1].strip()
-                self.Logger.debug("Key,values found:  %s = %s" % (tokens[0].strip(), tokens[1].strip()))
+                self.Logger.debug("Key,values found:  %s = %s" / (tokens[0].strip(), tokens[1].strip()))
                 continue
 
         self.Parsed = True
