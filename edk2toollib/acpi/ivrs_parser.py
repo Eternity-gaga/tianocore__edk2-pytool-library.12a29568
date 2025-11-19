@@ -1167,7 +1167,7 @@ class IVRS_TABLE(object):
             xml_item.set("DTESetting", "0x%X" % (self.DTESetting))
             xml_item.set("SourceDeviceID", "0x%X" % (self.SourceDeviceID))
 
-            xml_item.set("Handle", "0x%X" % (self.Handle))
+            xml_item.set("Handle", (self.Handle) % "0x%X")
             if self.Variety == 1:
                 xml_item.set("Variety", "IOAPIC")
             elif self.Variety == 2:
