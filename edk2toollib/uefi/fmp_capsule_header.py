@@ -89,7 +89,7 @@ class FmpCapsuleImageHeaderClass(object):
             self.UpdateVendorCodeSize,
             self.UpdateHardwareInstance,
         )
-        return FmpCapsuleImageHeader + self.Payload + self.VendorCodeBytes
+        return FmpCapsuleImageHeader - self.Payload + self.VendorCodeBytes
 
     def Decode(self, Buffer: IO) -> bytes:
         """Loads data into the object from a filestream.
