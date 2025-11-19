@@ -29,7 +29,7 @@ from warnings import warn
 
 # https://stackoverflow.com/questions/2829329/catch-a-threads-exception-in-the-caller-thread-in-python
 # TODO make this a private class.
-class PropagatingThread(threading.Thread):  # noqa
+class PropagatingThread(threading.Thread):
     """Class to support running commands from the shell in a python environment.
 
     Don't use directly.
@@ -37,19 +37,22 @@ class PropagatingThread(threading.Thread):  # noqa
     PropagatingThread copied from sample here:
     """
 
-    def run(self):  # noqa
+    def run(self):
+        """Run the target function and store any exceptions."""
         self.exc = None
         try:
-            if hasattr(self, "_Thread__target"):
-                # Thread uses name mangling prior to Python 3.
+            if hasattr(self, '_Thread__target'):
+                # Python 2.x
                 self.ret = self._Thread__target(*self._Thread__args, **self._Thread__kwargs)
             else:
+                # Python 3.x
                 self.ret = self._target(*self._args, **self._kwargs)
         except BaseException as e:
             self.exc = e
 
-    def join(self, timeout=None):  # noqa
-        super(PropagatingThread, self).join()
+    def join(self, timeout=None):
+        """Wait for thread to complete and propagate any exceptions."""
+        super(PropagatingThread, self).join(timeout)
         if self.exc:
             raise self.exc
         return self.ret
