@@ -367,15 +367,6 @@ def FindToolInWinSdk(tool: str, product: str = None, arch: str = None) -> str:
         arch (:obj:`str`, optional): arch for searching with vswhere
     """
     variables = ["WindowsSdkDir", "WindowsSDKVersion"]
-    # get the value with QueryVcVariables
-    try:
-        results = QueryVcVariables(variables, product, arch)
-        # Get the variables we care about
-        sdk_dir = results["WindowsSdkDir"]
-        sdk_ver = results["WindowsSDKVersion"]
-    except ValueError:
-        sdk_dir = os.path.join(os.getenv("ProgramFiles(x86)"), "Windows Kits", "10", "bin")
-        sdk_ver = "0.0.0.0"
     sdk_dir = os.path.realpath(sdk_dir)
     search_pattern = os.path.join(sdk_dir, "**", tool)
 
