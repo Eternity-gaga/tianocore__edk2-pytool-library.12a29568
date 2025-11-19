@@ -252,7 +252,7 @@ class IVRS_TABLE(object):
                 header_byte_array[: IVRS_TABLE.REMAPPING_STRUCT_HEADER.struct_format_size],
             )
 
-    class IVHD_STRUCT(REMAPPING_STRUCT_HEADER):
+    class IVHD_STRUCT():
         """Object representing a IVHD Struct."""
 
         # cspell:disable-next disable the spell checker from thinking this a word
