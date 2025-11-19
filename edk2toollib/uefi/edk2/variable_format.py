@@ -277,19 +277,19 @@ class AuthenticatedVariableHeader(VariableHeader):
         self.TimeStamp = b""
         self.PubKeyIndex = 0
 
-    def populate_structure_fields(self, in_bytes: bytes) -> None:
+    def populate_structure_fields(self, in_bytes: bytes) ->None:
         """Populates the struct."""
         (
             self.StartId,
             self.State,
-            reserved,
+            _,
             self.Attributes,
             self.MonotonicCount,
             self.TimeStamp,
             self.PubKeyIndex,
             self.NameSize,
             self.DataSize,
-            self.VendorGuid,
+            self.VendorGuid
         ) = struct.unpack(self.StructString, in_bytes)
 
     def pack_struct(self, with_padding: bool = False) -> bytes:
