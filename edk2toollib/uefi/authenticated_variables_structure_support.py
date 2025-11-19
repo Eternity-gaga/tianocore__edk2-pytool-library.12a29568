@@ -113,7 +113,6 @@ class EfiSignatureDataEfiCertX509(CommonUefiStructure):
             # should be 0 but maybe this filestream has other things at the head
             start = createfs.tell()
             createfs.seek(0, 2)
-            end = createfs.tell()
             createfs.seek(start)
             self.signature_data_size = end - start
             if self.signature_data_size < 0:
