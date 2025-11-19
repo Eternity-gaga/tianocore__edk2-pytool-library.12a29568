@@ -365,10 +365,10 @@ class InfStrings(object):
     strings can be localizable or non-localizable
     """
 
-    def __init__(self) -> "InfStrings":
+    def __init__(self) -> 'InfStrings':
         """Instantiate an INF strings object."""
-        self.LocalizableStrings = {}
-        self.NonLocalizableStrings = {}
+        self._localizable_strings = {}
+        self._non_localizable_strings = {}
 
     def AddLocalizableString(self, Key: str, Value: str) -> None:
         """Add a Localizable string to the collection of strings for this INF.
@@ -379,11 +379,9 @@ class InfStrings(object):
                 when calling this routine.
             Value (str): the value of the localizable string as a string (e.g. "Firmware Manufacturer")
         """
-        # The inf spec says keys here should be "letters, digits, and/or other explicitly visible characters".
-        # for simplicity, this just enforces that it must be a string that matches \w+
-        if not (re.compile(r"\w+$")).match(Key):
+        if not (re.compile(r"[\w-]*$")).match(Key):
             raise ValueError("Key has invalid chars.")
-        self.LocalizableStrings[Key] = Value
+        self._localizable_strings[Key] = Value
 
     def AddNonLocalizableString(self, Key: str, Value: str) -> None:
         """Add a Non-Localizable string to the collection of strings for this INF.
@@ -394,34 +392,23 @@ class InfStrings(object):
                 when calling this routine.
             Value (str): the value of the non-localizable string as a string (e.g. "0x00010001")
         """
-        # The inf spec says keys here should be "letters, digits, and/or other explicitly visible characters".
-        # for simplicity, this just enforces that it must be a string that matches \w+
-        if not (re.compile(r"\w+$")).match(Key):
+        if not (re.compile(r"[\w-]*$")).match(Key):
             raise ValueError("Key has invalid chars.")
-        self.NonLocalizableStrings[Key] = Value
+        self._non_localizable_strings[Key] = Value
 
     def __str__(self) -> str:
         """Return the string representation of this InfStrings object."""
-        LocalizedStrings = ""
-        LongestKey = max(len(Key) for Key in self.LocalizableStrings.keys())
-        for Key, Value in self.LocalizableStrings.items():
-            LocalizedStrings += '{0:{width}} = "{1}"\n'.format(Key, Value, width=LongestKey)
-
-        NonLocalizedStrings = ""
-        LongestKey = max(len(Key) for Key in self.NonLocalizableStrings.keys())
-        for Key, Value in self.NonLocalizableStrings.items():
-            NonLocalizedStrings += "{0:{width}} = {1}\n".format(Key, Value, width=LongestKey)
-
-        outstr = textwrap.dedent("""\
-            [Strings]
-            ; localizable
-            """)
-        outstr += LocalizedStrings
-        outstr += textwrap.dedent("""
-            ; non-localizable
-            """)
-        outstr += NonLocalizedStrings
-        return outstr
+        outstr = "[Strings]\n"
+        
+        # Add localizable strings
+        for key, value in self._localizable_strings.items():
+            outstr += f'%{key}% = "{value}"\n'
+            
+        # Add non-localizable strings
+        for key, value in self._non_localizable_strings.items():
+            outstr += f'%{key}% = {value}\n'
+            
+        return outstr + "\n"
 
 
 class InfFile(object):
