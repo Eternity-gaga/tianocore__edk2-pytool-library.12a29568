@@ -75,11 +75,11 @@ class TPM2_COMMAND_HEADER(Tpm2StreamElement):
         """Update size of the whole command."""
         self.size = size
 
-    def marshal(self) -> str:
-        r"""Serializes the Tpm2 command header.
+    def marshal(self) ->str:
+        """Serializes the Tpm2 command header.
 
         Returns:
-            (str): string representing packed data as bytes (i.e. b'\x01\x00\x03')
+            (str): string representing packed data as bytes (i.e. b'\\x01\\x00\\x03')
         """
         return struct.pack(self.pack_string, self.tag, self.size, self.code)
 
