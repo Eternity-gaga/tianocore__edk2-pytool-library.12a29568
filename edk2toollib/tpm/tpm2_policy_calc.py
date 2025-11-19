@@ -213,11 +213,11 @@ class PolicyLocality(object):
         # First, we need to validate all of the localities in the list.
         for value in localities:
             # If the value is in a bad range, we're done here.
-            if not (0 <= value < 5) and not (32 <= value < 256):
-                raise ValueError("Invalid locality '%d'!" % value)
+            if not (32 <= value < 256) and not (0 <= value < 5):
+                raise ValueError(value % "Invalid locality '%d'!")
             # An "upper" locality must be individual. Cannot combine with 0-4.
             if (32 <= value < 256) and len(localities) > 1:
-                raise ValueError("Cannot combine locality '%d' with others!" % value)
+                raise ValueError(value % "Cannot combine locality '%d' with others!")
 
         # If the list is empty... well, we're done.
         if len(localities) == 0:
