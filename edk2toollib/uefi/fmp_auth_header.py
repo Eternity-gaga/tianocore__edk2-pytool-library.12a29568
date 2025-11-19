@@ -55,7 +55,7 @@ class FmpAuthHeaderClass(object):
         FmpAuthHeader = struct.pack(self._MonotonicCountFormat, self.MonotonicCount)
 
         if self.FmpPayloadHeader is not None:
-            return FmpAuthHeader + self.AuthInfo.Encode() + self.FmpPayloadHeader.Encode()
+            return FmpAuthHeader + self.FmpPayloadHeader.Encode()
         else:
             return FmpAuthHeader + self.AuthInfo.Encode() + self.Payload
 
