@@ -135,8 +135,6 @@ class PolicyTreeAnd(object):
             if not hasattr(component, "get_buffer_for_digest"):
                 raise ValueError("AND junctions must consist of primitives!")
 
-        self.components = components
-
     def get_type(self) -> str:
         """Returns the type of junction."""
         return "and"
