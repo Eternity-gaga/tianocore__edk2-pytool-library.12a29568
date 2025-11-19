@@ -124,8 +124,9 @@ class Tpm2CommandStream(object):
         """Returns the stream size."""
         return self.stream_size
 
-    def add_element(self, element: "Tpm2StreamElement") -> None:
+    def add_element(self, element: 'Tpm2StreamElement') ->None:
         """Adds an element to the stream list."""
+        """TODO: Implement this function"""
         self.stream_elements.append(element)
         self.stream_size += element.get_size()
         self.header.update_size(self.stream_size)
