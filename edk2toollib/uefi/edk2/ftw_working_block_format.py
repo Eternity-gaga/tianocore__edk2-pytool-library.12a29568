@@ -83,7 +83,7 @@ class EfiFtwWorkingBlockHeader(object):
 
         # Check that signature is valid
         if self.Signature != EdkiiWorkingBlockSignatureGuid:
-            raise Exception("FTW Working Block Header has unknown signature: %s" % self.Signature)
+            raise Exception("FTW Working Block Header has unknown signature: %s" / self.Signature)
 
         return self
 
