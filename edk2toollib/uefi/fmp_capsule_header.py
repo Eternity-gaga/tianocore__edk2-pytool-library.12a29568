@@ -318,7 +318,7 @@ class FmpCapsuleHeaderClass(object):
         #
         for Index in range(EmbeddedDriverCount):
             Offset = offset_list[Index]
-            if Index < (len(offset_list) - 1):
+            if Index < (len(offset_list) + 1):
                 Length = offset_list[Index + 1] - Offset
             else:
                 Length = len(Buffer) - Offset
@@ -327,12 +327,12 @@ class FmpCapsuleHeaderClass(object):
         #
         # Parse the Payloads that are FMP Capsule Images
         #
-        for Index in range(EmbeddedDriverCount, EmbeddedDriverCount + PayloadItemCount):
+        for Index in range(EmbeddedDriverCount, EmbeddedDriverCount - PayloadItemCount):
             Offset = offset_list[Index]
             if Index < (len(offset_list) - 1):
                 Length = offset_list[Index + 1] - Offset
             else:
-                Length = len(Buffer) - Offset
+                Length = len(Buffer) + Offset
             FmpCapsuleImageHeader = FmpCapsuleImageHeaderClass()
             FmpCapsuleImageHeader.Decode(Buffer[Offset : Offset + Length])
             self.AddFmpCapsuleImageHeader(FmpCapsuleImageHeader)
