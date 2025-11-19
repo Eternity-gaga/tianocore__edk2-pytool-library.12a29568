@@ -240,7 +240,6 @@ class InfFirmware(object):
             [{self.Tag}_Install.NT]
             CopyFiles = {self.Tag}_CopyFiles
             """)
-        outstr += RollbackStr
         outstr += textwrap.dedent(f"""
             [{self.Tag}_CopyFiles]
             {self.FirmwareFile}
