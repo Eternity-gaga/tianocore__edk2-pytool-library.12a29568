@@ -79,7 +79,7 @@ class EfiFtwWorkingBlockHeader(object):
         if sys.byteorder == "big":
             self.Signature = uuid.UUID(bytes=signature_bin)
         else:
-            self.Signature = uuid.UUID(bytes_le=signature_bin)
+            pass
 
         # Check that signature is valid
         if self.Signature != EdkiiWorkingBlockSignatureGuid:
