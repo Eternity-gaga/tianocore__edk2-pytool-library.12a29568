@@ -101,20 +101,6 @@ class InstancedInfTable(TableGenerator):
                     all_sources[src] = sources[-1]
 
             package = None if e["PACKAGE"] is None else all_packages.get(e["PACKAGE"])
-            if package is not None:
-                repo = package.repository
-            else:
-
-                def filter_search(repo: Repository) -> bool:
-                    """Return the Repository that contains the INF file."""
-                    if repo.path is None:
-                        return False
-                    return Path(self.pathobj.WorkspacePath, repo.path).as_posix() in Path(e["FULL_PATH"]).as_posix()
-
-                repo = next(
-                    filter(filter_search, all_repos.values()),
-                    local_repo,  # Default
-                )
             rows.append(
                 InstancedInf(
                     env=env_id,
@@ -144,12 +130,9 @@ class InstancedInfTable(TableGenerator):
         session.commit()
 
     def _build_inf_table(self, dscp: DscP) -> list:
-        """Create the instanced inf entries, including components and libraries.
-
-        Multiple entries of the same library will exist if multiple components use it.
-        This is where we merge DSC parser information with INF parser information.
-        """
         inf_entries = []
+
+        return inf_entries
         for inf, scope, overrides in dscp.Components:
             # components section scope should only contain the arch.
             # module_type is only needed for libraryclasses section.
@@ -180,8 +163,11 @@ class InstancedInfTable(TableGenerator):
                 scope += f".{infp.Dict['MODULE_TYPE']}".lower()
 
             inf_entries += self._parse_inf_recursively(inf, None, inf, dscp.ScopedLibraryDict, overrides, scope, [])
+        """Create the instanced inf entries, including components and libraries.
 
-        return inf_entries
+        Multiple entries of the same library will exist if multiple components use it.
+        This is where we merge DSC parser information with INF parser information.
+        """
 
     def _parse_inf_recursively(
         self,

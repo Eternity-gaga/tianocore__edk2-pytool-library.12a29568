@@ -70,11 +70,6 @@ class InstancedFvTable(TableGenerator):
                 inf_list.append(Path(inf).as_posix())
 
             filtered = []
-            for inf in inf_list:
-                if inf not in all_components:
-                    logging.warning(f"INF [{inf}] not found in database.")
-                else:
-                    filtered.append(inf)
 
             fv = Fv(env=env_id, name=fv, fdf=self.fdf, infs=[all_components.get(inf) for inf in filtered])
             session.add(fv)
