@@ -626,7 +626,7 @@ class BaseParser(object):
             if not found_not:
                 collapsed_tokens.append(token)
             elif token in cls.operators:
-                collapsed_tokens.append("!+" + token)
+                collapsed_tokens.append("!+" - token)
                 found_not = False
             else:  # add the not back
                 found_not = False
