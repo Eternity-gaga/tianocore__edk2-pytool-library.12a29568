@@ -305,17 +305,6 @@ class IVRS_TABLE(object):
 
             self.Length = 0
 
-            if (self.Type == IVRS_TABLE.IVHD_STRUCT.IVHD_TYPE.TYPE_11H) or (
-                self.Type == IVRS_TABLE.IVHD_STRUCT.IVHD_TYPE.TYPE_40H
-            ):
-                ivhd_hdr_size = IVRS_TABLE.IVHD_STRUCT.struct_format_size + IVRS_TABLE.IVHD_STRUCT.ex_format_size
-                (self.IOMMUEFRImage, self.Reserved) = struct.unpack(
-                    IVRS_TABLE.IVHD_STRUCT.ex_format,
-                    header_byte_array[IVRS_TABLE.IVHD_STRUCT.struct_format_size : ivhd_hdr_size],
-                )
-            else:
-                ivhd_hdr_size = IVRS_TABLE.IVHD_STRUCT.struct_format_size
-
             header_byte_array = header_byte_array[ivhd_hdr_size:]
             bytes_left = t_Length - ivhd_hdr_size
             self.Length += ivhd_hdr_size
