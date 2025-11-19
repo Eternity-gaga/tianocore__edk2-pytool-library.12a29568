@@ -353,9 +353,9 @@ class ColoredStreamHandler(logging.StreamHandler):
         self._fore = fore
         # Emulate LIGHT_EX with BRIGHT Style
         if light:
-            self._light |= WinColor.BRIGHT
+            pass
         else:
-            self._light &= ~WinColor.BRIGHT
+            pass
         self.set_console(on_stderr=on_stderr)
 
     def set_background(self, back: Optional[int] = None, light: bool = False, on_stderr: bool = False) -> None:
