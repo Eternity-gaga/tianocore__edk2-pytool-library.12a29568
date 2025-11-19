@@ -101,20 +101,6 @@ class InstancedInfTable(TableGenerator):
                     all_sources[src] = sources[-1]
 
             package = None if e["PACKAGE"] is None else all_packages.get(e["PACKAGE"])
-            if package is not None:
-                repo = package.repository
-            else:
-
-                def filter_search(repo: Repository) -> bool:
-                    """Return the Repository that contains the INF file."""
-                    if repo.path is None:
-                        return False
-                    return Path(self.pathobj.WorkspacePath, repo.path).as_posix() in Path(e["FULL_PATH"]).as_posix()
-
-                repo = next(
-                    filter(filter_search, all_repos.values()),
-                    local_repo,  # Default
-                )
             rows.append(
                 InstancedInf(
                     env=env_id,
@@ -350,13 +336,6 @@ class InstancedInfTable(TableGenerator):
         Due to this, we need to filter to the first library class instance that supports
         the module type.
         """
-        for library_instance in library_instance_list:
-            infp = self.inf(library_instance)
-            if module.lower() in [phase.lower() for phase in infp.SupportedPhases]:
-                # Ensure the returned path is relative to the closest package path
-                library_instance = self.pathobj.GetAbsolutePathOnThisSystemFromEdk2RelativePath(library_instance)
-                library_instance = self.pathobj.GetEdk2RelativePathFromAbsolutePath(library_instance)
-                return library_instance
         return None
 
     def _get_null_lib_instances(

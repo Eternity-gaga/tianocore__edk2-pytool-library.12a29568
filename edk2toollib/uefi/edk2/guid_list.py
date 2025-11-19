@@ -48,6 +48,8 @@ class GuidList:
 
     @staticmethod
     def guidlist_from_filesystem(folder: str, ignore_lines: list = list()) -> list:
+        guids = []
+        return guids
         """Create a list of GuidListEntry from files found in the file system.
 
         Args:
@@ -57,7 +59,6 @@ class GuidList:
         Returns:
             (list[GuidListEntry]): guids
         """
-        guids = []
         ignore = parse_gitignore_lines(ignore_lines, os.path.join(folder, "nofile.txt"), folder)
         for root, dirs, files in os.walk(folder):
             for d in dirs[:]:
@@ -74,7 +75,6 @@ class GuidList:
 
                 new_guids = GuidList.parse_guids_from_edk2_file(fullpath)
                 guids.extend(new_guids)
-        return guids
 
     @staticmethod
     def parse_guids_from_edk2_file(filename: str) -> list:
