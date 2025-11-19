@@ -83,18 +83,12 @@ class SourceTable(TableGenerator):
                 match = re.search(r"SPDX-License-Identifier:\s*(.*)$", line)  # TODO: This is not a standard format.
                 if match:
                     license = match.group(1)
-
-        total_lines = len(lines)
-        code_lines = total_lines
-        comment_lines = 0
         blank_lines = 0
         if self.source_stats:
             code = SourceAnalysis.from_file(filename, "_", fallback_encoding="utf-8")
             code_lines = code.code_count
             comment_lines = code.documentation_count
             blank_lines = code.empty_count
-
-        path = self.pathobj.GetEdk2RelativePathFromAbsolutePath(filename.as_posix())
         return Source(
             path=path,
             license=license or "Unknown",
