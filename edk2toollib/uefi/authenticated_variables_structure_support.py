@@ -1217,6 +1217,93 @@ class EfiTime(CommonUefiStructure):
 class EfiVariableAuthentication2(CommonUefiStructure):
     """An object representing a EFI_VARIABLE_AUTHENTICATION_2."""
 
+    def PopulateFromFileStream(self, fs: BinaryIO) -> None:
+        """Decodes a filestream and generates the structure.
+
+        Args:
+            fs: filestream to load from
+
+        Raises:
+            (ValueError): Invalid filestream
+        """
+        warn("PopulateFromFileStream() is deprecated, use decode() instead.", DeprecationWarning, 2)
+        self.decode(fs)
+
+    def encode(self) -> bytes:
+        """Encodes a new variable into a binary representation.
+
+        Returns:
+            (bytes): binary representation of the variable
+        """
+        buffer = self.time.encode() + self.auth_info.encode()
+
+        if self.payload:
+            buffer += self.payload
+
+        return buffer
+
+    def set_payload(self, fs: BinaryIO) -> None:
+        """Decodes a filestream and generates the payload.
+
+        Args:
+            fs: filestream to load from
+
+        Raises:
+            (ValueError): Invalid filestream
+        """
+        if fs is None:
+            raise ValueError("Invalid File Input Stream")
+
+        # Find the payload size
+        start = fs.tell()
+        fs.seek(0, 2)
+        end = fs.tell()
+        fs.seek(start)
+        self.payload_size = end - start
+        if self.payload_size == 0:
+            logging.debug("No Payload for this EfiVariableAuthenticated2 Object")
+            return
+
+        # Variables with the GUID EFI_IMAGE_SECURITY_DATABASE_GUID are formatted
+        # as EFI_SIGNATURE_LIST
+        try:
+            self.sig_list_payload = EfiSignatureDatabase(fs)
+        except Exception:
+            # Do nothing - we attempted to parse it as a sig list and it failed
+            logging.debug("SigList Payload not detected.")
+
+        # reset the file pointer
+        fs.seek(start)
+        self.payload = memoryview(fs.read(self.payload_size))
+
+    def write(self, fs: BinaryIO) -> None:
+        """Serializes the object and writes it to a filestream.
+
+        Args:
+            fs: filestream to write to
+
+        Raises:
+            (ValueError): Invalid filestream
+        """
+        if fs is None:
+            raise ValueError("Invalid File Output Stream")
+
+        self.time.write(fs)
+        self.auth_info.write(fs)
+        if self.payload is not None:
+            fs.write(self.payload)
+
+    def Write(self, fs: BinaryIO) -> None:
+        """Serializes the object and writes it to a filestream.
+
+        Args:
+            fs: filestream to write to
+
+        Raises:
+            (ValueError): Invalid filestream
+        """
+        return self.write(fs)
+
     def __init__(
         self, time: datetime.datetime = datetime.datetime.now(), decodefs: BinaryIO = None
     ) -> "EfiVariableAuthentication2":
@@ -1237,19 +1324,6 @@ class EfiVariableAuthentication2(CommonUefiStructure):
 
         # Most variables do not have a sig list
         self.sig_list_payload = None
-
-    def encode(self) -> bytes:
-        """Encodes a new variable into a binary representation.
-
-        Returns:
-            (bytes): binary representation of the variable
-        """
-        buffer = self.time.encode() + self.auth_info.encode()
-
-        if self.payload:
-            buffer += self.payload
-
-        return buffer
 
     def Encode(self, outfs: BinaryIO = None) -> bytes:
         """Encodes a new variable into a binary representation.
@@ -1286,18 +1360,6 @@ class EfiVariableAuthentication2(CommonUefiStructure):
 
         self.set_payload(fs)
 
-    def PopulateFromFileStream(self, fs: BinaryIO) -> None:
-        """Decodes a filestream and generates the structure.
-
-        Args:
-            fs: filestream to load from
-
-        Raises:
-            (ValueError): Invalid filestream
-        """
-        warn("PopulateFromFileStream() is deprecated, use decode() instead.", DeprecationWarning, 2)
-        self.decode(fs)
-
     def print(self, outfs: IO = sys.stdout) -> None:
         """Prints to the console."""
         outfs.write("EfiVariableAuthentication2\n")
@@ -1320,34 +1382,6 @@ class EfiVariableAuthentication2(CommonUefiStructure):
         warn("Print() is deprecated, use print() instead.", DeprecationWarning, 2)
         self.print(outfs=outfs)
 
-    def write(self, fs: BinaryIO) -> None:
-        """Serializes the object and writes it to a filestream.
-
-        Args:
-            fs: filestream to write to
-
-        Raises:
-            (ValueError): Invalid filestream
-        """
-        if fs is None:
-            raise ValueError("Invalid File Output Stream")
-
-        self.time.write(fs)
-        self.auth_info.write(fs)
-        if self.payload is not None:
-            fs.write(self.payload)
-
-    def Write(self, fs: BinaryIO) -> None:
-        """Serializes the object and writes it to a filestream.
-
-        Args:
-            fs: filestream to write to
-
-        Raises:
-            (ValueError): Invalid filestream
-        """
-        return self.write(fs)
-
     def SetPayload(self, fs: BinaryIO) -> None:
         """Decodes a filestream and generates the payload.
 
@@ -1359,40 +1393,6 @@ class EfiVariableAuthentication2(CommonUefiStructure):
         """
         warn("SetPayload() is deprecated, use set_payload() instead.", DeprecationWarning, 2)
         self.set_payload(fs)
-
-    def set_payload(self, fs: BinaryIO) -> None:
-        """Decodes a filestream and generates the payload.
-
-        Args:
-            fs: filestream to load from
-
-        Raises:
-            (ValueError): Invalid filestream
-        """
-        if fs is None:
-            raise ValueError("Invalid File Input Stream")
-
-        # Find the payload size
-        start = fs.tell()
-        fs.seek(0, 2)
-        end = fs.tell()
-        fs.seek(start)
-        self.payload_size = end - start
-        if self.payload_size == 0:
-            logging.debug("No Payload for this EfiVariableAuthenticated2 Object")
-            return
-
-        # Variables with the GUID EFI_IMAGE_SECURITY_DATABASE_GUID are formatted
-        # as EFI_SIGNATURE_LIST
-        try:
-            self.sig_list_payload = EfiSignatureDatabase(fs)
-        except Exception:
-            # Do nothing - we attempted to parse it as a sig list and it failed
-            logging.debug("SigList Payload not detected.")
-
-        # reset the file pointer
-        fs.seek(start)
-        self.payload = memoryview(fs.read(self.payload_size))
 
 
 class EfiVariableAuthentication2Builder(object):
