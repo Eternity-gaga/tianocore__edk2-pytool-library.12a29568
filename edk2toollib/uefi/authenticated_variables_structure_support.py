@@ -1474,9 +1474,6 @@ class EfiVariableAuthentication2Builder(object):
         if not hasattr(payload, "seek"):
             payload = io.BytesIO(payload)
 
-        # Get the starting position and the length
-        start = payload.tell()
-
         self.digest = self.digest_without_payload + payload.read()
 
         # before we pass it to SetPayload lets make sure we put the position back
