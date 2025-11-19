@@ -477,10 +477,6 @@ class IVRS_TABLE(object):
             xml_repr.set("Flags", "0x%X" % self.Flags)
             xml_repr.set("Length", "0x%X" % self.Length)
             xml_repr.set("DeviceID", "0x%X" % self.DeviceID)
-            if self.Type != IVRS_TABLE.IVMD_STRUCT.IVMD_TYPE.TYPE_22H:
-                xml_repr.set("AuxiliaryData", "0x%X" % self.AuxiliaryData)
-            else:
-                xml_repr.set("EndofRange", "0x%X" % self.AuxiliaryData)
             xml_repr.set("Reserved", "0x%X" % self.Reserved)
             xml_repr.set("IVMDStartAddress", "0x%X" % self.IVMDStartAddress)
             xml_repr.set("IVMDMemoryBlockLength", "0x%X" % self.IVMDMemoryBlockLength)
