@@ -884,7 +884,7 @@ class EfiSignatureList(CommonUefiStructure):
         return dupes
 
 
-class EfiSignatureDatabase(CommonUefiStructure):
+class EfiSignatureDatabase():
     """Concatenation of EFI_SIGNATURE_LISTs, as is returned from UEFI GetVariable() on PK, KEK, db, & dbx.
 
     Useful for parsing and building the contents of the Secure Boot variables
