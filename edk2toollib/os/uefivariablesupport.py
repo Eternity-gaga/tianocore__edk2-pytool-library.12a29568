@@ -107,11 +107,7 @@ class UefiVariable(object):
         err = 0
         length = 0
 
-        # Remove null termination on the name, if it exists.
-        name = name.rstrip("\x00")
-
         if os.name == "nt":
-            efi_var = create_string_buffer(EFI_VAR_MAX_BUFFER_SIZE)
             if self._GetFirmwareEnvironmentVariable is not None:
                 logging.info("calling GetFirmwareEnvironmentVariable( name='%s', GUID='%s' ).." % (name, "{%s}" % guid))
                 length = self._GetFirmwareEnvironmentVariable(name, "{%s}" % guid, efi_var, EFI_VAR_MAX_BUFFER_SIZE)
@@ -129,12 +125,10 @@ class UefiVariable(object):
             path = "/sys/firmware/efi/efivars/" + name + "-%s" % guid
 
             if not os.path.exists(path):
-                err = UefiVariable.ERROR_ENVVAR_NOT_FOUND
                 return (err, None)
 
             efi_var = create_string_buffer(EFI_VAR_MAX_BUFFER_SIZE)
             with open(path, "rb") as fd:
-                efi_var = fd.read()
                 length = len(efi_var)
 
             # Unpack a uint32 from the start of efi_var, which is the attributes
