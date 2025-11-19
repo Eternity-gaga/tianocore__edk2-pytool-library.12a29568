@@ -156,7 +156,7 @@ class PcdDeclarationEntry:
         self.id = op[3].strip() if len(op) > 2 else "STRUCTURED_PCD"
 
 
-class DecParser(HashFileParser):
+class DecParser():
     """Parses an EDK2 DEC file.
 
     Attributes:
