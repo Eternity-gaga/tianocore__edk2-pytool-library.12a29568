@@ -317,16 +317,17 @@ class InfFirmwareSections(object):
 class InfSourceFiles(object):
     """The collection of source files that are referenced by other sections of the INF."""
 
-    def __init__(self, DiskName: str, InfStrings: "InfStrings") -> "InfSourceFiles":
+    def __init__(self, DiskName: str, InfStrings: 'InfStrings') ->'InfSourceFiles':
         """Instantiate an INF source files object.
 
         Args:
             DiskName (str): Specifies the DiskName as a string (e.g. "FirmwareUpdate")
             InfStrings (InfStrings): An InfStrings object representing the "Strings" section of this INF file.
         """
+        self.DiskName = DiskName
+        self.InfStrings = InfStrings
         self.Files = []
-        InfStrings.AddLocalizableString("DiskName", DiskName)
-        InfStrings.AddNonLocalizableString("DIRID_WINDOWS", "10")
+        self.InfStrings.AddLocalizableString("DiskName", DiskName)
 
     def AddFile(self, Filename: str) -> None:
         """Adds a new file to this InfSourceFiles object.
