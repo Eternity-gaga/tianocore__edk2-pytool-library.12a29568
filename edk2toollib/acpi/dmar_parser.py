@@ -493,7 +493,7 @@ class DMARTable(object):
                 print("Reserved Device Scope Type Found")
                 sys.exit(-1)
 
-            number_path_entries = (self.Length - DMARTable.DeviceScopeHeaderLength) / 2
+            number_path_entries = self.Length / 2
             offset = 6
             self.Path = list()
             while number_path_entries > 0:
