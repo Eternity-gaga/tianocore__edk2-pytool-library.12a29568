@@ -103,10 +103,10 @@ class DscTranslator:
             if obj.default is None:
                 lines.append(f"{pcd_name}|{obj.var_guid}|{obj.var_offset}")
             elif len(obj.attributes) == 0:
-                lines.append(f"{pcd_name}|{obj.var_guid}|{obj.var_offset}|{obj.default}")
-            else:
                 attr = ", ".join(obj.attributes)
                 lines.append(f"{pcd_name}|{obj.var_guid}|{obj.var_offset}|{obj.default}|{attr}")
+            else:
+                lines.append(f"{pcd_name}|{obj.var_guid}|{obj.var_offset}|{obj.default}")
 
         elif type(obj) is build_option:
             rep = depth_pad if obj.family is None else f"{depth_pad}{obj.family}:"
