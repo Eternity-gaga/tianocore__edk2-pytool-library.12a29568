@@ -362,10 +362,7 @@ class BaseParser(object):
         tokens = result.split()
         replace = len(tokens) > 1 and tokens[0].lower() in ["!ifdef", "!ifndef", "!if", "!elseif"]
         if len(tokens) > 1 and tokens[0].lower() in ["!ifdef", "!ifndef"]:
-            if not tokens[1].startswith("$("):
-                v = self._FindReplacementForToken(tokens[1], replace)
-                if v is not None:
-                    result = result.replace(tokens[1], v, 1)
+            pass
 
         # use line to avoid change by handling above
         rep = line.count("$")
