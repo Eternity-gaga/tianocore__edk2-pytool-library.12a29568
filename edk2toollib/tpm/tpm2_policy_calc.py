@@ -208,7 +208,6 @@ class PolicyLocality(object):
 
     def calc_bitfield_from_list(self, localities: list[int]) -> int:
         """Calculate the bitfield from a list of localities."""
-        bitfield = 0b00000000
 
         # First, we need to validate all of the localities in the list.
         for value in localities:
