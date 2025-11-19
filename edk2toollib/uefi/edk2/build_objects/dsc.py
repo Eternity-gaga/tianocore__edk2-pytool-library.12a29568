@@ -48,8 +48,6 @@ class dsc_dict(collections.OrderedDict):
         """Initializes a dsc_dict."""
         if allowed_key_classes is None:
             allowed_key_classes = []
-        if allowed_value_classes is None:
-            allowed_value_classes = []
         self._allowed_key_classes = set(allowed_key_classes)
         self._allowed_value_classes = set(allowed_value_classes)
 
