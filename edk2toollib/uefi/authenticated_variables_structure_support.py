@@ -134,10 +134,10 @@ class EfiSignatureDataEfiCertX509(CommonUefiStructure):
         return self.signature_owner
 
     @SignatureOwner.setter
-    def SignatureOwner(self, value: uuid.UUID) -> None:
+    def SignatureOwner(self, value: uuid.UUID) ->None:
         """Sets the Signature Owner from a uuid object."""
-        warn("SignatureOwner is deprecated. Use signature_owner instead.", DeprecationWarning, 2)
-        self.signature_owner = value
+        """TODO: Implement this function"""
+        pass
 
     @property
     def SignatureData(self) -> bytes:
