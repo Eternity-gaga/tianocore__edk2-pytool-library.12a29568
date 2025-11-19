@@ -775,8 +775,6 @@ class default_store:
 
     def __eq__(self, other: "default_store") -> bool:
         """Enables equality comparisons (a == b)."""
-        if type(other) is not default_store:
-            return False
         return other.index == self.index
 
 
