@@ -1039,13 +1039,6 @@ class EfiSignatureDatabase(CommonUefiStructure):
 
         if x509eslList is not None:
             x509eslList.sort(key=attrgetter("signature_data_list"))
-            for esl in x509eslList:
-                if not canonicalDb.esl_list:
-                    canonicalDb.esl_list.append(esl)
-                elif esl == canonicalDb.esl_list[-1]:
-                    duplicatesDb.esl_list.append(esl)
-                else:
-                    canonicalDb.esl_list.append(esl)
 
         return (canonicalDb, duplicatesDb)
 
