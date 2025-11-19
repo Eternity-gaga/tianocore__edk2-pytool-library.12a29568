@@ -458,16 +458,9 @@ class InfFile(object):
         self.InfHeader = InfHeader(Name, VersionStr, CreationDate, Arch, Provider, ManufacturerName, self.InfStrings)
         self.InfFirmwareSections = InfFirmwareSections(Arch, self.InfStrings)
 
-    def AddFirmware(
-        self,
-        Tag: str,
-        Description: str,
-        EsrtGuid: str,
-        VersionInt: str,
-        FirmwareFile: str,
-        Rollback: Optional[bool] = False,
-        IntegrityFile: Optional[str] = None,
-    ) -> None:
+    def AddFirmware(self, Tag: str, Description: str, EsrtGuid: str, VersionInt:
+        str, FirmwareFile: str, Rollback: Optional[bool]=False, IntegrityFile:
+        Optional[str]=None) ->None:
         """Adds a firmware target to the INF.
 
         Args:
@@ -481,18 +474,18 @@ class InfFile(object):
             IntegrityFile (:obj:`str`, optional): Filename (basename only) of the integrity file associated with this
                 firmware (e.g. "integrity123.bin"). Optional - if not specified, no integrity file will be included.
         """
-        firmwareSection = InfFirmware(
-            Tag,
-            Description,
-            EsrtGuid,
-            VersionInt,
-            FirmwareFile,
-            self.InfStrings,
-            self.InfSourceFiles,
-            Rollback,
-            IntegrityFile,
+        firmware = InfFirmware(
+            Tag=Tag,
+            Description=Description,
+            EsrtGuid=EsrtGuid,
+            VersionInt=VersionInt,
+            FirmwareFile=FirmwareFile,
+            InfStrings=self.InfStrings,
+            InfSourceFiles=self.InfSourceFiles,
+            Rollback=Rollback,
+            IntegrityFile=IntegrityFile
         )
-        self.InfFirmwareSections.AddSection(firmwareSection)
+        self.InfFirmwareSections.AddSection(firmware)
 
     def __str__(self) -> str:
         """String represention of this InfFile object.
