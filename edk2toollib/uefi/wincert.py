@@ -63,9 +63,7 @@ class WinCertPkcs1(object):
         if filestream is None:
             self.Hdr_dwLength = WinCertPkcs1.STATIC_STRUCT_SIZE
             self.Hdr_wRevision = WinCert.REVISION
-            self.Hdr_wCertificateType = WinCert.WIN_CERT_TYPE_EFI_PKCS115
             self.hash_algorithm = None
-            self.cert_data = None
         else:
             self.decode(filestream)
 
