@@ -104,8 +104,6 @@ class UefiCapsuleHeaderClass(object):
             (ValueError): Invalid Signature
             (ValueError): Invalid Header size
         """
-        if len(Buffer) < self._StructSize:
-            raise ValueError
         (CapsuleGuid, HeaderSize, Flags, CapsuleImageSize, Reserved) = struct.unpack(
             self._StructFormat, Buffer[0 : self._StructSize]
         )
