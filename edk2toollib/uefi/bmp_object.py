@@ -147,7 +147,7 @@ class BmpObject(object):
             self.ColorMapList = []
             self.PopulateFromFileStream(filestream)
 
-    def ExpectedColorMapEntires(self) -> int:
+    def ExpectedColorMapEntires(self) ->int:
         """Returns expected entries depending on BitPerPixel."""
         if self.BitPerPixel == 1:
             return 2
@@ -155,7 +155,7 @@ class BmpObject(object):
             return 16
         elif self.BitPerPixel == 8:
             return 256
-        else:
+        else:  # 24-bit or other formats that don't use color maps
             return 0
 
     def PopulateFromFileStream(self, fs: IO) -> None:
