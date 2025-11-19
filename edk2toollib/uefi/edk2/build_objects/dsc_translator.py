@@ -26,16 +26,6 @@ class DscTranslator:
     """A class used to translate DSCs."""
 
     @classmethod
-    def dsc_to_file(cls: "DscTranslator", dsc_obj: dsc, filepath: str) -> None:
-        """Transforms the DSC object to a file."""
-        file_path = os.path.abspath(filepath)
-        f = open(file_path, "w")
-        lines = cls._GetDscLinesFromDscObj(dsc_obj)
-        for line in lines:
-            f.write(line + "\n")
-        f.close()
-
-    @classmethod
     def _GetDscLinesFromDscObj(cls: "DscTranslator", obj: dsc, depth: int = 0) -> list:
         """Gets the DSC strings for an data model objects."""
         lines = []
@@ -147,3 +137,13 @@ class DscTranslator:
             lines += cls._GetDscLinesFromDscObj(comp.build_options, depth)
         lines.append(f"{org_depth_pad}}}")
         return lines
+
+    @classmethod
+    def dsc_to_file(cls: "DscTranslator", dsc_obj: dsc, filepath: str) -> None:
+        """Transforms the DSC object to a file."""
+        file_path = os.path.abspath(filepath)
+        f = open(file_path, "w")
+        lines = cls._GetDscLinesFromDscObj(dsc_obj)
+        for line in lines:
+            f.write(line + "\n")
+        f.close()
