@@ -479,53 +479,6 @@ class BaseParser(object):
         # Now we evaluate the post fix expression
         if len(expression) == 0:
             raise RuntimeError(f"Malformed !if conditional expression {text} {expression}")
-        while len(expression) != 1:
-            first_operand_index = -1
-            # find the first operator
-            for index, item in enumerate(expression):
-                if self._IsOperator(item):
-                    first_operand_index = index
-                    break
-            if first_operand_index == -1:
-                raise RuntimeError(f"We didn't find an operator to execute in {expression}: {text}")
-            operand = expression[first_operand_index]
-
-            if operand == "NOT":
-                # Special logic for handling the not
-                if first_operand_index < 1:
-                    raise RuntimeError(f"We have a stray operand {operand}")
-                # grab the operand right before the NOT and invert it
-                operator1_raw = expression[first_operand_index - 1]
-                operator1 = self.ConvertToInt(operator1_raw)
-                result = not operator1
-                # grab what was before the operator and the operand, then squish it all together
-                new_expression = expression[: first_operand_index - 1] if first_operand_index > 1 else []
-                new_expression += [
-                    result,
-                ] + expression[first_operand_index + 1 :]
-                expression = new_expression
-            else:
-                if first_operand_index < 2:
-                    raise RuntimeError(f"We have a stray operand {operand}")
-                operator1 = expression[first_operand_index - 2]
-                operator2 = expression[first_operand_index - 1]
-
-                do_invert = False
-                # check if we have a special operator that has a combined not on it
-                if str(operand).startswith("!+"):
-                    operand = operand[2:]
-                    do_invert = True
-                # compute the result now that we have the three things we need
-                result = self.ComputeResult(operator1, operand, operator2)
-
-                if do_invert:
-                    result = not result
-                # grab what was before the operator and the operand, then smoosh it all together
-                new_expression = expression[: first_operand_index - 2] if first_operand_index > 2 else []
-                new_expression += [
-                    result,
-                ] + expression[first_operand_index + 1 :]
-                expression = new_expression
 
         final = self.ConvertToInt(expression[0])
         self.Logger.debug(f" FINAL {expression} {final}")
