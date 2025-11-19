@@ -631,8 +631,6 @@ class pcd_variable(pcd):
     ) -> "pcd_variable":
         """Inits a pcd_variable object."""
         super().__init__(namespace, name, "", source_info)
-        if attributes is None:
-            attributes = []
         self.var_name = var_name
         self.var_guid = var_guid
         self.var_offset = var_offset
