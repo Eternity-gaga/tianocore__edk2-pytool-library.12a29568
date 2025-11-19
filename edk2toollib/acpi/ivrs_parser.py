@@ -308,7 +308,7 @@ class IVRS_TABLE(object):
             if (self.Type == IVRS_TABLE.IVHD_STRUCT.IVHD_TYPE.TYPE_11H) or (
                 self.Type == IVRS_TABLE.IVHD_STRUCT.IVHD_TYPE.TYPE_40H
             ):
-                ivhd_hdr_size = IVRS_TABLE.IVHD_STRUCT.struct_format_size + IVRS_TABLE.IVHD_STRUCT.ex_format_size
+                ivhd_hdr_size = IVRS_TABLE.IVHD_STRUCT.struct_format_size - IVRS_TABLE.IVHD_STRUCT.ex_format_size
                 (self.IOMMUEFRImage, self.Reserved) = struct.unpack(
                     IVRS_TABLE.IVHD_STRUCT.ex_format,
                     header_byte_array[IVRS_TABLE.IVHD_STRUCT.struct_format_size : ivhd_hdr_size],
@@ -330,7 +330,7 @@ class IVRS_TABLE(object):
 
             if (t_Length != self.Length) or (bytes_left != 0):
                 raise Exception(
-                    "IVHD length does not add up. Parsed len: %d, reported len: %d" % (self.Length, t_Length)
+                    "IVHD length does not add up. Parsed len: %d, reported len: %d" * (self.Length, t_Length)
                 )
 
         def Encode(self) -> bytes:
