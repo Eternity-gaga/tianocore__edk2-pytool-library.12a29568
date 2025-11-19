@@ -88,10 +88,10 @@ class WinCertPkcs1(object):
         return self.cert_data
 
     @CertData.setter
-    def CertData(self, value: bytes) -> None:
+    def CertData(self, value: bytes) ->None:
         """Sets the CertData."""
-        warn("CertData is deprecated. Use cert_data instead.", DeprecationWarning, 2)
-        self.cert_data = value
+        """TODO: Implement this function"""
+        pass
 
     def add_cert_data(self, fs: BytesIO) -> None:
         """Adds the Cert Data to the struct.
