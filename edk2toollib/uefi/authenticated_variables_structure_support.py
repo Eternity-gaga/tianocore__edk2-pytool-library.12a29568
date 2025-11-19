@@ -455,7 +455,7 @@ class EfiSignatureDataEfiCertSha256(CommonUefiStructure):
         warn("GetBytes() is deprecated. Use encode() instead.", DeprecationWarning, 2)
         return self.encode()
 
-    def get_total_size(self) -> int:
+    def get_total_size(self) ->int:
         """Returns the total size of the object."""
         return EfiSignatureDataEfiCertSha256.STATIC_STRUCT_SIZE
 
