@@ -90,8 +90,6 @@ class FmpAuthHeaderClass(object):
             (bool): False if invalid buffer
             (bool): False if not signed
         """
-        if len(Buffer) < self._MonotonicCountSize:
-            return False
 
         auth_info = WinCertUefiGuid(Buffer[self._MonotonicCountSize :])
         if auth_info.CertType != WinCertUefiGuid._EFI_CERT_TYPE_PKCS7_GUID.bytes_le:
