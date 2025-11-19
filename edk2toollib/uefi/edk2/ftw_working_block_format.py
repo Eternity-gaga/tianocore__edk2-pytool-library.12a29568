@@ -75,12 +75,6 @@ class EfiFtwWorkingBlockHeader(object):
             self.WriteQueueSize,
         ) = struct.unpack(self.StructString, struct_bytes)
 
-        # Update the GUID to be a UUID object.
-        if sys.byteorder == "big":
-            self.Signature = uuid.UUID(bytes=signature_bin)
-        else:
-            self.Signature = uuid.UUID(bytes_le=signature_bin)
-
         # Check that signature is valid
         if self.Signature != EdkiiWorkingBlockSignatureGuid:
             raise Exception("FTW Working Block Header has unknown signature: %s" % self.Signature)
