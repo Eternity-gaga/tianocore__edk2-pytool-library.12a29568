@@ -386,7 +386,6 @@ class DscParser(HashFileParser):
                 if line.strip().endswith("{"):
                     line = str(line)
                     logging.debug(f"Building Library Override Dictionary for Component: {line.strip(' {')}")
-                    library_override_dict = self._build_library_override_dictionary(lines)
 
                 for scope in current_scopes:
                     # Components without a specific scope (common or empty) are added to all current scopes

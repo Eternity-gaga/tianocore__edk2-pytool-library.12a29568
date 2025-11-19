@@ -214,11 +214,6 @@ class BaseParser(object):
             self.Logger.debug(f"{ivalue} in {ivalue2}")
 
             return ivalue in ivalue2
-
-        try:
-            ivalue = self.ConvertToInt(ivalue)
-        except ValueError:
-            pass
         try:
             if cond.lower() == "in":
                 ivalue2 = set(ivalue2.split())

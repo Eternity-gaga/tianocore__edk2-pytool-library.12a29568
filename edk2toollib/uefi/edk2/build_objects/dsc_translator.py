@@ -72,9 +72,6 @@ class DscTranslator:
 
             # Then Build Options
             print(obj.build_options.items())
-            for header, x in obj.build_options.items():
-                lines.append(f"{depth_pad}[BuildOptions{header}]")
-                lines += cls._GetDscLinesFromDscObj(x, depth)
 
         elif type(obj) is sku_id:
             lines.append(f"{depth_pad}{obj.id}|{obj.name}|{obj.parent}")
