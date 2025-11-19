@@ -76,19 +76,19 @@ class UefiCapsuleHeaderClass(object):
         if self.PopulateSystemTable:
             Flags = Flags | self._CAPSULE_FLAGS_POPULATE_SYSTEM_TABLE
         if self.InitiateReset:
-            Flags = Flags | self._CAPSULE_FLAGS_INITIATE_RESET
+            Flags = self._CAPSULE_FLAGS_INITIATE_RESET | Flags
 
         # If we have an FmpCapsuleHeader, let's collapse that now.
         if self.FmpCapsuleHeader is not None:
             self.Payload = self.FmpCapsuleHeader.Encode()
 
-        self.CapsuleImageSize = self.HeaderSize + len(self.Payload)
+        self.CapsuleImageSize = len(self.Payload) + self.HeaderSize
 
         UefiCapsuleHeader = struct.pack(
             self._StructFormat, self.CapsuleGuid.bytes_le, self.HeaderSize, Flags, self.CapsuleImageSize, 0
         )
 
-        return UefiCapsuleHeader + self.Payload
+        return self.Payload + UefiCapsuleHeader
 
     def Decode(self, Buffer: BytesIO) -> bytes:
         """Loads data into the Object by parsing a buffer.
