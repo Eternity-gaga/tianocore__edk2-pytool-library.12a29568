@@ -47,53 +47,6 @@ class UefiVariable(object):
 
     ERROR_ENVVAR_NOT_FOUND = 0xCB
 
-    def __init__(self) -> None:
-        """Initialize Class."""
-        if os.name == "nt":
-            # enable required SeSystemEnvironmentPrivilege privilege
-            privilege = win32security.LookupPrivilegeValue(None, "SeSystemEnvironmentPrivilege")
-            token = win32security.OpenProcessToken(
-                win32process.GetCurrentProcess(),
-                win32security.TOKEN_READ | win32security.TOKEN_ADJUST_PRIVILEGES,
-            )
-            win32security.AdjustTokenPrivileges(token, False, [(privilege, win32security.SE_PRIVILEGE_ENABLED)])
-            win32api.CloseHandle(token)
-
-            # import firmware variable API
-            try:
-                self._GetFirmwareEnvironmentVariable = windll.kernel32.GetFirmwareEnvironmentVariableW
-                self._GetFirmwareEnvironmentVariable.restype = c_int
-                self._GetFirmwareEnvironmentVariable.argtypes = [
-                    c_wchar_p,
-                    c_wchar_p,
-                    c_void_p,
-                    c_int,
-                ]
-                self._EnumerateFirmwareEnvironmentVariable = windll.ntdll.NtEnumerateSystemEnvironmentValuesEx
-                self._EnumerateFirmwareEnvironmentVariable.restype = c_int
-                self._EnumerateFirmwareEnvironmentVariable.argtypes = [c_int, c_void_p, c_void_p]
-                self._SetFirmwareEnvironmentVariable = windll.kernel32.SetFirmwareEnvironmentVariableW
-                self._SetFirmwareEnvironmentVariable.restype = c_int
-                self._SetFirmwareEnvironmentVariable.argtypes = [
-                    c_wchar_p,
-                    c_wchar_p,
-                    c_void_p,
-                    c_int,
-                ]
-                self._SetFirmwareEnvironmentVariableEx = windll.kernel32.SetFirmwareEnvironmentVariableExW
-                self._SetFirmwareEnvironmentVariableEx.restype = c_int
-                self._SetFirmwareEnvironmentVariableEx.argtypes = [
-                    c_wchar_p,
-                    c_wchar_p,
-                    c_void_p,
-                    c_int,
-                    c_int,
-                ]
-            except Exception:
-                logging.warn("Collecting windll Variable functions encountered an error.")
-        else:
-            pass
-
     def GetUefiVar(self, name: str, guid: str) -> tuple[int, str]:
         """Get a Uefi Variable from the system.
 
@@ -146,6 +99,79 @@ class UefiVariable(object):
             efi_var = efi_var[4:length]
 
             return (err, efi_var)
+
+    def SetUefiVar(self, name: str, guid: str, var: str = None, attrs: int = None) -> int:
+        """Set a Uefi Variable into the system.
+
+        Args:
+            name (str): Unicode name of variable to set
+            guid (str): Guid to use when setting the variable
+            var (Optional[bytes]): Bytes to set to the variable. Defaults to None.
+            attrs (Optional[int]): Attributes to use when setting the variable. Defaults to None.
+
+        Returns:
+            int: 0 for a failure, non-zero for success
+        """
+        success = 0  # Fail
+
+        # Remove null termination on the name, if it exists.
+        name = name.rstrip("\x00")
+
+        if os.name == "nt":
+            var_len = 0
+            err = 0
+            if var is None:
+                var = bytes(0)
+            else:
+                var_len = len(var)
+            success = 0  # Fail
+            if attrs is None:
+                if self._SetFirmwareEnvironmentVariable is not None:
+                    logging.info(
+                        "Calling SetFirmwareEnvironmentVariable (name='%s', Guid='%s')..."
+                        % (
+                            name,
+                            "{%s}" % guid,
+                        )
+                    )
+                    success = self._SetFirmwareEnvironmentVariable(name, "{%s}" % guid, var, var_len)
+            else:
+                attrs = int(attrs)
+                if self._SetFirmwareEnvironmentVariableEx is not None:
+                    logging.info(
+                        f"SetFirmwareEnvironmentVariableEx( name={name},"
+                        + f"GUID={guid}, length={var_len}, attributes={attrs} )"
+                    )
+                    success = self._SetFirmwareEnvironmentVariableEx(name, "{%s}" % guid, var, var_len, attrs)
+
+            if 0 == success:
+                err = windll.kernel32.GetLastError()
+                logging.error("SetFirmwareEnvironmentVariable failed (GetLastError = 0x%x)" % err)
+                logging.error(WinError())
+            return success
+        else:
+            path = "/sys/firmware/efi/efivars/" + name + "-" + str(guid)
+            if var is None:
+                # we are deleting the variable
+                if os.path.exists(path):
+                    os.remove(path)
+                    success = 1  # expect non-zero success
+                return success
+
+            if attrs is None:
+                attrs = 0x7
+
+            # if the file exists, remove the immutable flag
+            if os.path.exists(path):
+                os.system("sudo chattr -i " + path)
+
+            with open(path, "wb") as fd:
+                # var data is attribute (UINT32) followed by data
+                packed = struct.pack("=I", attrs)
+                packed += var
+                fd.write(packed)
+
+        return 1
 
     def GetUefiAllVarNames(self) -> tuple[int, bytes]:
         """Get all Uefi Variables in the system, and return a byte packed byte string.
@@ -238,75 +264,49 @@ class UefiVariable(object):
 
             return (status, efi_var_names)
 
-    def SetUefiVar(self, name: str, guid: str, var: str = None, attrs: int = None) -> int:
-        """Set a Uefi Variable into the system.
-
-        Args:
-            name (str): Unicode name of variable to set
-            guid (str): Guid to use when setting the variable
-            var (Optional[bytes]): Bytes to set to the variable. Defaults to None.
-            attrs (Optional[int]): Attributes to use when setting the variable. Defaults to None.
-
-        Returns:
-            int: 0 for a failure, non-zero for success
-        """
-        success = 0  # Fail
-
-        # Remove null termination on the name, if it exists.
-        name = name.rstrip("\x00")
-
+    def __init__(self) -> None:
+        """Initialize Class."""
         if os.name == "nt":
-            var_len = 0
-            err = 0
-            if var is None:
-                var = bytes(0)
-            else:
-                var_len = len(var)
-            success = 0  # Fail
-            if attrs is None:
-                if self._SetFirmwareEnvironmentVariable is not None:
-                    logging.info(
-                        "Calling SetFirmwareEnvironmentVariable (name='%s', Guid='%s')..."
-                        % (
-                            name,
-                            "{%s}" % guid,
-                        )
-                    )
-                    success = self._SetFirmwareEnvironmentVariable(name, "{%s}" % guid, var, var_len)
-            else:
-                attrs = int(attrs)
-                if self._SetFirmwareEnvironmentVariableEx is not None:
-                    logging.info(
-                        f"SetFirmwareEnvironmentVariableEx( name={name},"
-                        + f"GUID={guid}, length={var_len}, attributes={attrs} )"
-                    )
-                    success = self._SetFirmwareEnvironmentVariableEx(name, "{%s}" % guid, var, var_len, attrs)
+            # enable required SeSystemEnvironmentPrivilege privilege
+            privilege = win32security.LookupPrivilegeValue(None, "SeSystemEnvironmentPrivilege")
+            token = win32security.OpenProcessToken(
+                win32process.GetCurrentProcess(),
+                win32security.TOKEN_READ | win32security.TOKEN_ADJUST_PRIVILEGES,
+            )
+            win32security.AdjustTokenPrivileges(token, False, [(privilege, win32security.SE_PRIVILEGE_ENABLED)])
+            win32api.CloseHandle(token)
 
-            if 0 == success:
-                err = windll.kernel32.GetLastError()
-                logging.error("SetFirmwareEnvironmentVariable failed (GetLastError = 0x%x)" % err)
-                logging.error(WinError())
-            return success
+            # import firmware variable API
+            try:
+                self._GetFirmwareEnvironmentVariable = windll.kernel32.GetFirmwareEnvironmentVariableW
+                self._GetFirmwareEnvironmentVariable.restype = c_int
+                self._GetFirmwareEnvironmentVariable.argtypes = [
+                    c_wchar_p,
+                    c_wchar_p,
+                    c_void_p,
+                    c_int,
+                ]
+                self._EnumerateFirmwareEnvironmentVariable = windll.ntdll.NtEnumerateSystemEnvironmentValuesEx
+                self._EnumerateFirmwareEnvironmentVariable.restype = c_int
+                self._EnumerateFirmwareEnvironmentVariable.argtypes = [c_int, c_void_p, c_void_p]
+                self._SetFirmwareEnvironmentVariable = windll.kernel32.SetFirmwareEnvironmentVariableW
+                self._SetFirmwareEnvironmentVariable.restype = c_int
+                self._SetFirmwareEnvironmentVariable.argtypes = [
+                    c_wchar_p,
+                    c_wchar_p,
+                    c_void_p,
+                    c_int,
+                ]
+                self._SetFirmwareEnvironmentVariableEx = windll.kernel32.SetFirmwareEnvironmentVariableExW
+                self._SetFirmwareEnvironmentVariableEx.restype = c_int
+                self._SetFirmwareEnvironmentVariableEx.argtypes = [
+                    c_wchar_p,
+                    c_wchar_p,
+                    c_void_p,
+                    c_int,
+                    c_int,
+                ]
+            except Exception:
+                logging.warn("Collecting windll Variable functions encountered an error.")
         else:
-            path = "/sys/firmware/efi/efivars/" + name + "-" + str(guid)
-            if var is None:
-                # we are deleting the variable
-                if os.path.exists(path):
-                    os.remove(path)
-                    success = 1  # expect non-zero success
-                return success
-
-            if attrs is None:
-                attrs = 0x7
-
-            # if the file exists, remove the immutable flag
-            if os.path.exists(path):
-                os.system("sudo chattr -i " + path)
-
-            with open(path, "wb") as fd:
-                # var data is attribute (UINT32) followed by data
-                packed = struct.pack("=I", attrs)
-                packed += var
-                fd.write(packed)
-
-        return 1
+            pass
