@@ -1110,18 +1110,18 @@ class IVRS_TABLE(object):
     class DEVICE_TABLE_ENTRY_SPECIAL(object):
         """Object representing a Device Table Entry Special."""
 
-        def __init__(self, data: Optional[bytes] = None) -> "IVRS_TABLE.DEVICE_TABLE_ENTRY_SPECIAL":
+        def __init__(self, data: Optional[bytes]=None
+            ) ->'IVRS_TABLE.DEVICE_TABLE_ENTRY_SPECIAL':
             """Inits an empty object."""
             self.Type = 0
             self.DeviceID = 0
             self.DTESetting = 0
-            self.ExtendedDTESetting = 0
-            self.TypeString = None
-            self.Length = 0
+            self.TypeString = "Special"
+            self.Length = IVRS_TABLE.DEVICE_TABLE_ENTRY.struct_format_size
             if data is not None:
                 self.Decode(data)
 
-        def Decode(self, header_byte_array: bytes) -> None:
+        def Decode(self, header_byte_array: bytes) ->None:
             """Loads data into the object from the header_byte_array."""
             (self.Type, self.DeviceID, self.DTESetting) = struct.unpack(
                 IVRS_TABLE.DEVICE_TABLE_ENTRY.struct_format,
@@ -1134,65 +1134,34 @@ class IVRS_TABLE(object):
                     self.Type,
                 )
 
-            self.TypeString = "Special Device"
-            # First half for standard DTE setting, second half for special DevID and its variety (APIC, HPET, etc.)
-            self.Length = (
-                IVRS_TABLE.DEVICE_TABLE_ENTRY.struct_format_size + IVRS_TABLE.DEVICE_TABLE_ENTRY.struct_format_size
-            )
-            (self.Handle, self.SourceDeviceID, self.Variety) = struct.unpack(
-                IVRS_TABLE.DEVICE_TABLE_ENTRY.struct_format,
-                header_byte_array[IVRS_TABLE.DEVICE_TABLE_ENTRY.struct_format_size : self.Length],
-            )
-
-        def Encode(self) -> bytes:
-            r"""Serializes the object.
+        def Encode(self) ->bytes:
+            """Serializes the object.
 
             Returns:
-                (str): string representing packed data as bytes (i.e. b'\x01\x00\x03')
+                (str): string representing packed data as bytes (i.e. b'\\x01\\x00\\x03')
             """
-            byte_str = struct.pack(
-                IVRS_TABLE.DEVICE_TABLE_ENTRY.struct_format, self.Type, self.DeviceID, self.DTESetting
+            return struct.pack(
+                IVRS_TABLE.DEVICE_TABLE_ENTRY.struct_format,
+                self.Type,
+                self.DeviceID,
+                self.DTESetting
             )
-            # First half for standard DTE setting, second half for special DevID and its variety (APIC, HPET, etc.)
-            byte_str += struct.pack(
-                IVRS_TABLE.DEVICE_TABLE_ENTRY.struct_format, self.Handle, self.SourceDeviceID, self.Variety
-            )
-            return byte_str
 
-        def ToXmlElementTree(self) -> ET.Element:
+        def ToXmlElementTree(self) ->ET.Element:
             """Transforms the object into an xml item and returns it."""
             xml_item = ET.Element(self.TypeString.replace(" ", ""))
             xml_item.set("Type", "0x%X" % self.Type)
             xml_item.set("DeviceID", "0x%X" % (self.DeviceID))
             xml_item.set("DTESetting", "0x%X" % (self.DTESetting))
-            xml_item.set("SourceDeviceID", "0x%X" % (self.SourceDeviceID))
-
-            xml_item.set("Handle", "0x%X" % (self.Handle))
-            if self.Variety == 1:
-                xml_item.set("Variety", "IOAPIC")
-            elif self.Variety == 2:
-                xml_item.set("Variety", "HPET")
-            else:
-                xml_item.set("Variety", "Reserved %X" % (self.Variety))
             return xml_item
 
-        def DumpInfo(self) -> None:
+        def DumpInfo(self) ->None:
             """Prints internal information to the console."""
             print("\t\t  {TypeString:s}".format(TypeString=self.TypeString))
             print("\t\t--------------------------------------------------")
             print("\t\tType                  : 0x{Type:02X}".format(Type=self.Type))
             print("\t\tDevice ID             : 0x{DeviceID:04X}".format(DeviceID=self.DeviceID))
             print("\t\tDTE Setting           : 0x{DTESetting:02X}".format(DTESetting=self.DTESetting))
-            print("\t\tSource Device ID      : 0x{SourceDeviceID:04X}".format(SourceDeviceID=self.SourceDeviceID))
-
-            if self.Variety == 1:
-                var_str = "IOAPIC"
-            elif self.Variety == 2:
-                var_str = "HPET"
-            else:
-                var_str = "Reserved 0x%02X" % (self.Variety)
-            print("\t\tHandle                : 0x{Handle:02X}".format(Handle=self.Handle))
-            print("\t\tVariety               : {Variety:s}".format(Variety=var_str))
 
     class DEVICE_TABLE_ENTRY_ACPI(object):
         """Object representing a Device Table Entry ACPI."""
