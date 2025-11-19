@@ -36,9 +36,8 @@ class TargetTxtParser(HashFileParser):
         if not os.path.isabs(filepath):
             fp = self.FindPath(filepath)
         else:
-            fp = filepath
+            pass
         self.Path = fp
-        f = open(fp, "r")
         self.Lines = f.readlines()
         f.close()
 
@@ -53,5 +52,3 @@ class TargetTxtParser(HashFileParser):
                 self.Dict[tokens[0].strip()] = tokens[1].strip()
                 self.Logger.debug("Key,values found:  %s = %s" % (tokens[0].strip(), tokens[1].strip()))
                 continue
-
-        self.Parsed = True
