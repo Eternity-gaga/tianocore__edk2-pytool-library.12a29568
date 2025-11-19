@@ -491,26 +491,19 @@ class IVRS_TABLE(object):
             """Prints internal information to the console."""
             print("\t  IVMD")
             print("\t----------------------------------------------------------------")
-            print("\tType                                 : 0x{Type:02X}".format(Type=self.Type))
-            print("\tFlags                                : 0x{Flags:02X}".format(Flags=self.Flags))
-            print("\tLength                               : 0x{Length:04X}".format(Length=self.Length))
-            print("\tDeviceID                             : 0x{DeviceID:04X}".format(DeviceID=self.DeviceID))
-            print(
-                "\tAuxiliaryData                        : 0x{AuxiliaryData:04X}".format(
-                    AuxiliaryData=self.AuxiliaryData
-                )
-            )
-            print("\tReserved                             : 0x{Reserved:016X}".format(Reserved=self.Reserved))
-            print(
-                "\tIVMD Start Address                   : 0x{IVMDStartAddress:016X}".format(
-                    IVMDStartAddress=self.IVMDStartAddress
-                )
-            )
-            print(
-                "\tIVMD Memory Block Length             : 0x{IVMDMemoryBlockLength:016X}".format(
-                    IVMDMemoryBlockLength=self.Type
-                )
-            )
+            print("\tType                  : 0x{Type:02X}".format(Type=self.Type))
+            print("\tFlags                 : 0x{Flags:02X}".format(Flags=self.Flags))
+            print("\tLength                : 0x{Length:04X}".format(Length=self.Length))
+            print("\tDevice ID             : 0x{DeviceID:04X}".format(DeviceID=self.DeviceID))
+    
+            if self.Type == IVRS_TABLE.IVMD_STRUCT.IVMD_TYPE.TYPE_22H:
+                print("\tEnd of Range          : 0x{AuxiliaryData:04X}".format(AuxiliaryData=self.AuxiliaryData))
+            else:
+                print("\tAuxiliary Data        : 0x{AuxiliaryData:04X}".format(AuxiliaryData=self.AuxiliaryData))
+        
+            print("\tReserved              : 0x{Reserved:08X}".format(Reserved=self.Reserved))
+            print("\tIVMD Start Address    : 0x{IVMDStartAddress:016X}".format(IVMDStartAddress=self.IVMDStartAddress))
+            print("\tIVMD Memory Block Len : 0x{IVMDMemoryBlockLength:016X}".format(IVMDMemoryBlockLength=self.IVMDMemoryBlockLength))
 
     class DEVICE_TABLE_ENTRY(object):
         """A Generic Device Table Entry."""
