@@ -400,27 +400,22 @@ class InfStrings(object):
             raise ValueError("Key has invalid chars.")
         self.NonLocalizableStrings[Key] = Value
 
-    def __str__(self) -> str:
+    def __str__(self) ->str:
         """Return the string representation of this InfStrings object."""
-        LocalizedStrings = ""
-        LongestKey = max(len(Key) for Key in self.LocalizableStrings.keys())
-        for Key, Value in self.LocalizableStrings.items():
-            LocalizedStrings += '{0:{width}} = "{1}"\n'.format(Key, Value, width=LongestKey)
-
-        NonLocalizedStrings = ""
-        LongestKey = max(len(Key) for Key in self.NonLocalizableStrings.keys())
-        for Key, Value in self.NonLocalizableStrings.items():
-            NonLocalizedStrings += "{0:{width}} = {1}\n".format(Key, Value, width=LongestKey)
-
-        outstr = textwrap.dedent("""\
-            [Strings]
-            ; localizable
-            """)
-        outstr += LocalizedStrings
-        outstr += textwrap.dedent("""
-            ; non-localizable
-            """)
-        outstr += NonLocalizedStrings
+        outstr = "[Strings]\n"
+    
+        # Add non-localizable strings first
+        for key in sorted(self.NonLocalizableStrings.keys()):
+            outstr += f"{key}={self.NonLocalizableStrings[key]}\n"
+    
+        # Add separator if we have both types of strings
+        if self.NonLocalizableStrings and self.LocalizableStrings:
+            outstr += "\n"
+    
+        # Add localizable strings
+        for key in sorted(self.LocalizableStrings.keys()):
+            outstr += f"{key}={self.LocalizableStrings[key]}\n"
+    
         return outstr
 
 

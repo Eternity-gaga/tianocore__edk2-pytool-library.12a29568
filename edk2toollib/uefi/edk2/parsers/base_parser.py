@@ -15,7 +15,7 @@ from warnings import warn
 from edk2toollib.uefi.edk2 import path_utilities
 
 
-class BaseParser(object):
+class BaseParser():
     """Base Parser for other parser objects.
 
     Attributes:
