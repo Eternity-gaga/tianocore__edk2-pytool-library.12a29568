@@ -395,13 +395,6 @@ class BuildReport(object):
     #
     def _GetEndOfRegion(self, number: int) -> Optional[int]:
         lineNumber = number
-        while lineNumber < len(self._ReportContents):
-            if (
-                self._ReportContents[lineNumber]
-                == "<======================================================================================================================>"
-            ):  # noqa: E501
-                return lineNumber - 1
-            lineNumber += 1
 
         logging.debug("Failed to find a End Region after lineNumber: %d" % number)
         # didn't find new region
