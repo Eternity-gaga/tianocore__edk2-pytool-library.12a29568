@@ -28,37 +28,35 @@ class DMARTable(object):
     ANDDHeaderLength = 8
     DeviceScopeHeaderLength = 6
 
-    def __init__(self, data: bytes) -> "DMARTable":
+    def __init__(self, data: bytes) ->'DMARTable':
         """Inits the object."""
-        self.dmar_table = self.AcpiTableHeader(data)
-        self.data = data[DMARTable.DMARHeaderLength :]
-        while len(self.data) > 0:
-            # Get type and length of remapping struct
-            remapping_header = self.RemappingStructHeader(self.data)
-            assert remapping_header.Type < 5, "Reserved remapping struct found in DMAR table"
-
-            # Parse remapping struct
-            if remapping_header.Type == 0:
-                remapping_header = self.DRHDStruct(self.data, remapping_header.Length)
-            elif remapping_header.Type == 1:
-                remapping_header = self.RMRRStruct(self.data, remapping_header.Length)
-                self.dmar_table.RMRRlist.append(remapping_header)
-            elif remapping_header.Type == 2:
-                remapping_header = self.ATSRStruct(self.data, remapping_header.Length)
-            elif remapping_header.Type == 3:
-                remapping_header = self.RHSAStruct(self.data, remapping_header.Length)
-            elif remapping_header.Type == 4:
-                remapping_header = self.ANDDStruct(self.data, remapping_header.Length)
+        # Parse the ACPI Table Header
+        self.dmar_table = self.AcpiTableHeader(data[:self.DMARHeaderLength])
+        remaining_data = data[self.DMARHeaderLength:]
+    
+        # Parse all remapping structures
+        while len(remaining_data) > 0:
+            # Get the type and length from the remapping struct header
+            type, length = struct.unpack_from("=HH", remaining_data)
+        
+            # Parse based on type
+            if type == 0:  # DRHD
+                struct_obj = self.DRHDStruct(remaining_data, length)
+            elif type == 1:  # RMRR
+                struct_obj = self.RMRRStruct(remaining_data, length)
+                self.dmar_table.RMRRlist.append(struct_obj)
+            elif type == 2:  # ATSR
+                struct_obj = self.ATSRStruct(remaining_data, length)
+            elif type == 3:  # RHSA
+                struct_obj = self.RHSAStruct(remaining_data, length)
+            elif type == 4:  # ANDD
+                struct_obj = self.ANDDStruct(remaining_data, length)
                 self.dmar_table.ANDDCount += 1
             else:
-                print("Reserved remapping struct found in DMAR table")
-                sys.exit(-1)
-
-            self.dmar_table.SubStructs.append(remapping_header)
-            # Add to XML
-            self.data = self.data[remapping_header.Length :]
-
-        self.xml = self.toXml()
+                raise ValueError(f"Unknown DMAR structure type: {type}")
+            
+            self.dmar_table.SubStructs.append(struct_obj)
+            remaining_data = remaining_data[length:]
 
     def toXml(self) -> ET.Element:
         """Converts the object to an xml representation."""
