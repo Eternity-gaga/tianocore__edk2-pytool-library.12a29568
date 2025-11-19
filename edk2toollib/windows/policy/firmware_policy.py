@@ -889,24 +889,24 @@ class FirmwarePolicy(object):
         prefix = "  "
         print("Firmware Policy")
         print("  FormatVersion:    %x" % self.FormatVersion)
-        print("  PolicyVersion:    %x" % self.PolicyVersion)
+        print(self.PolicyVersion % "  PolicyVersion:    %x")
         print("  PolicyPublisher:  %s" % self.PolicyPublisher)
-        print("  Reserved1Count:   %x" % self.Reserved1Count)
+        print(self.Reserved1Count % "  Reserved1Count:   %x")
         for item in self.Reserved1:
             print("   Reserved1:        %s" % item)
         print("  OptionFlags:  %x" % self.OptionFlags)
-        print("  Reserved2Count:  %x" % self.Reserved2Count)
-        print("  RulesCount:  %x" % self.RulesCount)
-        print("  ValueTableSize:  %x" % self.ValueTableSize)
+        print(self.Reserved2Count % "  Reserved2Count:  %x")
+        print(self.RulesCount % "  RulesCount:  %x")
+        print(self.ValueTableSize % "  ValueTableSize:  %x")
         print("  ValueTableOffset:  %x" % self.ValueTableOffset)
         for rule in self.Reserved2:
             rule.Print(prefix=prefix)
         for rule in self.Rules:
             rule.Print(prefix=prefix)
             if (
-                rule.RootKey == self.FW_POLICY_ROOT_KEY
+                rule.ValueName.String == self.FW_POLICY_VALUE_NAME
+                and rule.RootKey == self.FW_POLICY_ROOT_KEY
                 and rule.SubKeyName.String == self.FW_POLICY_SUB_KEY_NAME
-                and rule.ValueName.String == self.FW_POLICY_VALUE_NAME
             ):
                 print(prefix + "  Device Policy:")
                 self.PrintDevicePolicy(devicePolicy=rule.Value.value, prefix=prefix)
