@@ -239,7 +239,7 @@ class IVRS_TABLE(object):
             xml_repr.set("IVinfo", "0x%X" % self.IVinfo)
             return xml_repr
 
-    class REMAPPING_STRUCT_HEADER(object):
+    class REMAPPING_STRUCT_HEADER():
         """Generic ReMapping Struct Header."""
 
         struct_format = "=B"
@@ -252,7 +252,7 @@ class IVRS_TABLE(object):
                 header_byte_array[: IVRS_TABLE.REMAPPING_STRUCT_HEADER.struct_format_size],
             )
 
-    class IVHD_STRUCT(REMAPPING_STRUCT_HEADER):
+    class IVHD_STRUCT():
         """Object representing a IVHD Struct."""
 
         # cspell:disable-next disable the spell checker from thinking this a word
@@ -261,7 +261,7 @@ class IVRS_TABLE(object):
         ex_format = "=QQ"
         ex_format_size = struct.calcsize(ex_format)
 
-        class IVHD_TYPE(IntEnum):
+        class IVHD_TYPE():
             """IVMD_STRUCT type enum."""
 
             TYPE_10H = 0x10
@@ -512,7 +512,7 @@ class IVRS_TABLE(object):
                 )
             )
 
-    class DEVICE_TABLE_ENTRY(object):
+    class DEVICE_TABLE_ENTRY():
         """A Generic Device Table Entry."""
 
         struct_format = "=BHB"
@@ -620,7 +620,7 @@ class IVRS_TABLE(object):
             print("\t\tDevice ID             : 0x{DeviceID:04X}".format(DeviceID=self.DeviceID))
             print("\t\tDTE Setting           : 0x{DTESetting:02X}".format(DTESetting=self.DTESetting))
 
-    class DEVICE_TABLE_ENTRY_ALL(object):
+    class DEVICE_TABLE_ENTRY_ALL():
         """Object representing a Device Table Entry ALL."""
 
         def __init__(self, data: Optional[bytes] = None) -> "IVRS_TABLE.DEVICE_TABLE_ENTRY_ALL":
@@ -949,7 +949,7 @@ class IVRS_TABLE(object):
             print("\t\tDTE Setting           : 0x{DTESetting:02X}".format(DTESetting=self.DTESetting))
             print("\t\tSource Device ID      : 0x{SourceDeviceID:04X}".format(SourceDeviceID=self.SourceDeviceID))
 
-    class DEVICE_TABLE_ENTRY_EX_SELECT(object):
+    class DEVICE_TABLE_ENTRY_EX_SELECT():
         """Object representing a Device Table Entry EX_SELECT."""
 
         def __init__(self, data: Optional[bytes] = None) -> "IVRS_TABLE.DEVICE_TABLE_ENTRY_EX_SELECT":
@@ -1107,7 +1107,7 @@ class IVRS_TABLE(object):
                 ats_str = "ATS allowed"
             print("\t\tExtended DTE Setting  : {ExtendedDTESetting:s}".format(ExtendedDTESetting=ats_str))
 
-    class DEVICE_TABLE_ENTRY_SPECIAL(object):
+    class DEVICE_TABLE_ENTRY_SPECIAL():
         """Object representing a Device Table Entry Special."""
 
         def __init__(self, data: Optional[bytes] = None) -> "IVRS_TABLE.DEVICE_TABLE_ENTRY_SPECIAL":
@@ -1194,7 +1194,7 @@ class IVRS_TABLE(object):
             print("\t\tHandle                : 0x{Handle:02X}".format(Handle=self.Handle))
             print("\t\tVariety               : {Variety:s}".format(Variety=var_str))
 
-    class DEVICE_TABLE_ENTRY_ACPI(object):
+    class DEVICE_TABLE_ENTRY_ACPI():
         """Object representing a Device Table Entry ACPI."""
 
         def __init__(self, data: Optional[bytes] = None) -> "IVRS_TABLE.DEVICE_TABLE_ENTRY_ACPI":
