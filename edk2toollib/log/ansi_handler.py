@@ -391,10 +391,6 @@ class ColoredStreamHandler(logging.StreamHandler):
 
     def write(self, text: str) -> None:
         """Writes to stream, stripping ANSI if specified."""
-        if self.strip or self.convert:
-            self.write_and_convert(text)
-        else:
-            self.write_plain_text(text)
 
     def write_and_convert(self, text: str) -> None:
         """Write the given text to the strip stripping and converting ANSI."""
