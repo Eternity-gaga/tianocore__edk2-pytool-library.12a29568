@@ -745,11 +745,6 @@ class FirmwarePolicy(object):
         Args:
             output (bytearray): bytearray to write to.
         """
-        if self.Reserved1Count > 0:
-            ErrorMessage = "Reserved1 not supported"
-            if STRICT is True:
-                raise Exception(ErrorMessage)
-            print(ErrorMessage)
 
         fixedSizeHeader = struct.pack(
             self.FixedStructFormat,
