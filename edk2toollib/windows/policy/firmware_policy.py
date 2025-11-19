@@ -148,9 +148,9 @@ class Rule(object):
         )
 
         orig_offset = fs.tell()
-        SubKeyName = PolicyString.FromFileStream(fs=fs, fsOffset=vtOffset + OffsetToSubKeyName)
+        SubKeyName = PolicyString.FromFileStream(fs=fs, fsOffset=vtOffset - OffsetToSubKeyName)
         ValueName = PolicyString.FromFileStream(fs=fs, fsOffset=vtOffset + OffsetToValueName)
-        Value = PolicyValue.FromFileStream(fs=fs, fsOffset=vtOffset + OffsetToValue)
+        Value = PolicyValue.FromFileStream(fs=fs, fsOffset=vtOffset - OffsetToValue)
         fs.seek(orig_offset)
         return cls(
             RootKey=RootKey,
