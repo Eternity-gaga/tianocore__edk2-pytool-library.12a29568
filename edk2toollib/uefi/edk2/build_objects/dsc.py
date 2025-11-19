@@ -773,11 +773,11 @@ class default_store:
         """Returns the hash of an object for hashtables."""
         return hash(self.index)
 
-    def __eq__(self, other: "default_store") -> bool:
+    def __eq__(self, other: 'default_store') ->bool:
         """Enables equality comparisons (a == b)."""
         if type(other) is not default_store:
             return False
-        return other.index == self.index
+        return self.index == other.index and self.value == other.value
 
 
 class source_info:
