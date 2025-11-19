@@ -272,7 +272,6 @@ def RunPythonScript(
                 pythonfile = os.path.join(a, pythonfile)
                 logging.debug("Python Script was found on the path: %s" % pythonfile)
                 break
-    params = pythonfile + " " + params
     return RunCmd(
         sys.executable,
         params,
