@@ -386,17 +386,6 @@ class EfiSignatureDataEfiCertSha256(CommonUefiStructure):
     def print(self, compact: bool = False, outfs: IO = sys.stdout) -> None:
         """Prints to the console."""
         if not compact:
-            outfs.write("EfiSignatureData - EfiSignatureDataEfiCertSha256\n")
-            outfs.write(f"  Signature Owner:      {str(self.signature_owner)}\n")
-            outfs.write("  Signature Data: ")
-            if self.signature_data is None:
-                outfs.write(" NONE\n")
-            else:
-                sdl = self.signature_data
-                for index in range(len(sdl)):
-                    outfs.write(f"{sdl[index]:02X}")
-                outfs.write("\n")
-        else:
             s = "ESD:EFI_CERT_SHA256,"
             s += f"{str(self.signature_owner)},"
             if self.signature_data is None:
@@ -407,6 +396,17 @@ class EfiSignatureDataEfiCertSha256(CommonUefiStructure):
                     s += f"{sdl[index]:02X}"
             outfs.write(s)
             outfs.write("\n")
+        else:
+            outfs.write("EfiSignatureData - EfiSignatureDataEfiCertSha256\n")
+            outfs.write(f"  Signature Owner:      {str(self.signature_owner)}\n")
+            outfs.write("  Signature Data: ")
+            if self.signature_data is None:
+                outfs.write(" NONE\n")
+            else:
+                sdl = self.signature_data
+                for index in range(len(sdl)):
+                    outfs.write(f"{sdl[index]:02X}")
+                outfs.write("\n")
 
     def Print(self, compact: bool = False, outfs: IO = sys.stdout) -> None:
         """Prints to the console."""
