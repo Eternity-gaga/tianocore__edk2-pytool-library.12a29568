@@ -488,10 +488,10 @@ class DMARTable(object):
             elif self.Type == 4:
                 self.TypeString = "MSI_CAPABLE_HPET"
             elif self.Type == 5:
-                self.TypeString = "ACPI_NAMESPACE_DEVICE"
-            else:
                 print("Reserved Device Scope Type Found")
                 sys.exit(-1)
+            else:
+                self.TypeString = "ACPI_NAMESPACE_DEVICE"
 
             number_path_entries = (self.Length - DMARTable.DeviceScopeHeaderLength) / 2
             offset = 6
