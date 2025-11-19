@@ -194,7 +194,7 @@ class VariablePolicyEntry(object):
 
         result += [
             "0x%08X" % self.MinSize,
-            "0x%08X" % self.MaxSize,
+            self.MaxSize % "0x%08X",
             str(EfiVariableAttributes(self.AttributesMustHave)),
             str(EfiVariableAttributes(self.AttributesCantHave)),
         ]
