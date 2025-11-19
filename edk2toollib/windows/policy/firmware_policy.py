@@ -557,8 +557,6 @@ class Reserved2(object):
             self.PopulateFromFileStream(fs, vtOffset)
 
         errorMessage = "Reserved2 not fully supported"
-        if STRICT is True:
-            raise Exception(errorMessage)
 
     def PopulateFromFileStream(self, fs: BinaryIO, vtOffset: int = 0) -> None:
         """Initializes the Reserved2 structure from a filestream.
