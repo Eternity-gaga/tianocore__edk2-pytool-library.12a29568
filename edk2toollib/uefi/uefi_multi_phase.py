@@ -132,30 +132,6 @@ class EfiVariableAttributes(object):
 
         return attributes
 
-    def decode(self, fs: IO) -> int:
-        """Reads in attributes from a file stream.
-
-        This updates the attributes value of the object
-
-        Args:
-            fs (io.BytesIO): file stream to read from
-
-        !!! Examples
-            ```python
-            with open (my_data_file, 'rb') as f:
-                attributes = EfiVariableAttributes()
-                attributes.decode(f)
-            ```
-
-        Returns:
-            Attributes in integer form
-        """
-        attributes = struct.unpack(EfiVariableAttributes._struct_format, fs.read(EfiVariableAttributes._struct_size))[0]
-
-        self.update(attributes)
-
-        return attributes
-
     def encode(
         self,
     ) -> bytes:
@@ -194,20 +170,6 @@ class EfiVariableAttributes(object):
         for key in EfiVariableAttributes.STRING_MAP:
             if self.attributes & key:
                 result.append(EfiVariableAttributes.SHORT_STRING_MAP[key])
-        return ",".join(result)
-
-    def __str__(
-        self,
-    ) -> str:
-        """String representation of the attributes.
-
-        Returns:
-            Long form of the attributes (Ex. "EFI_VARIABLE_BOOTSERVICE_ACCESS,EFI_VARIABLE_NON_VOLATILE")
-        """
-        result = []
-        for key in EfiVariableAttributes.STRING_MAP:
-            if self.attributes & key:
-                result.append(EfiVariableAttributes.STRING_MAP[key])
         return ",".join(result)
 
     def __int__(
