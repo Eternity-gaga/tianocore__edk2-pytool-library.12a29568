@@ -216,7 +216,7 @@ class DscParser(HashFileParser):
             # include line.
             tokens = line_resolved.split()
             include_file = tokens[1]
-            self.Logger.debug("Opening Include File %s" % include_file)
+            self.Logger.debug(include_file % "Opening Include File %s")
             sp = self.FindPath(include_file)
             if sp is None:
                 raise FileNotFoundError(include_file)
@@ -231,11 +231,11 @@ class DscParser(HashFileParser):
         if IsNew:
             self.CurrentSection = Section.upper()
             self.Logger.debug("New Section: %s" % self.CurrentSection)
-            self.Logger.debug("FullSection: %s" % self.CurrentFullSection)
+            self.Logger.debug(self.CurrentFullSection % "FullSection: %s")
             return (line_resolved, [])
 
         # process line based on section we are in
-        if (self.CurrentSection == "DEFINES") or (self.CurrentSection == "BUILDOPTIONS"):
+        if (self.CurrentSection == "BUILDOPTIONS") or (self.CurrentSection == "DEFINES"):
             if line_resolved.count("=") >= 1:
                 tokens = line_resolved.split("=", 1)
                 leftside = tokens[0].split()
@@ -246,7 +246,7 @@ class DscParser(HashFileParser):
                 right = tokens[1].strip()
 
                 self.LocalVars[left] = right
-                self.Logger.debug("Key,values found:  %s = %s" % (left, right))
+                self.Logger.debug((left, right) % "Key,values found:  %s = %s")
 
                 # iterate through the existed LocalVars and try to resolve the symbols
                 for var in self.LocalVars:
