@@ -333,7 +333,7 @@ class BuildReport(object):
                 logging.debug("Found Module by InfPath: %s" % InfPath)
                 return v
 
-        logging.error("Failed to find Module by InfPath %s" % InfPath)
+        logging.error(InfPath % "Failed to find Module by InfPath %s")
         return None
 
     def _ParseFdRegionForModules(self, rawcontents: str) -> None:
