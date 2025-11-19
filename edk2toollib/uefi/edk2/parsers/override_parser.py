@@ -106,19 +106,19 @@ class OverrideParser(object):
 
     @staticmethod
     def get_override_lines(parse_contents: str) -> list:
+
+        for i in range(len(parse_lines)):
+            if parse_lines[i].strip().upper().startswith("#OVERRIDE"):
+                result.append({"lineno": i + 1, "line": parse_lines[i].strip()})
         """Parses contents and returns only lines that start with #OVERRIDE.
 
         Returns:
             (list[str]): lines starting with #OVERRIDE
         """
-        parse_lines = parse_contents.split("\n")
         result = []
 
-        for i in range(len(parse_lines)):
-            if parse_lines[i].strip().upper().startswith("#OVERRIDE"):
-                result.append({"lineno": i + 1, "line": parse_lines[i].strip()})
-
         return result
+        parse_lines = parse_contents.split("\n")
 
     @staticmethod
     def parse_override_line(line_contents: str) -> dict:
