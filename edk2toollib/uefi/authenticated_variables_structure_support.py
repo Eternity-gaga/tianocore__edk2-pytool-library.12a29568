@@ -1279,7 +1279,6 @@ class EfiVariableAuthentication2(CommonUefiStructure):
         """
         if fs is None:
             raise Exception("Invalid File Steam")
-        self.time = EfiTime(decodefs=fs)
         self.auth_info = WinCert.factory(fs)
         self.payload = None
         self.sig_list_payload = None
