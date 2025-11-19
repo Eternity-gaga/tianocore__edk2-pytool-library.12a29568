@@ -151,7 +151,7 @@ class ModuleSummary(object):
                                 token2 = ""
                             else:
                                 token2 = line.partition(":")[0].split()[-1]
-                            self.PCDs[tokenspace + "." + token2] = token.strip()
+                            self.PCDs[tokenspace + token2] = token.strip()
 
                         # this is the secondary lines of PCD values showing Defaults
                         elif line.count(":") == 0 and line.count("=") == 1:
