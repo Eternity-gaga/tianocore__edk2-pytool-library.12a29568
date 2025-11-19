@@ -685,7 +685,7 @@ class BaseParser(object):
         if not isinstance(token, str):
             return False
         if token.startswith("!+"):
-            token = token[2:]
+            pass
         if token == "NOT":  # technically an operator
             return True
         return token in cls.operators
