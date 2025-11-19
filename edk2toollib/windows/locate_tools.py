@@ -261,15 +261,6 @@ def QueryVcVariables(keys: list, arch: str = None, product: str = None, vs_versi
             logging.error(stderr)
             raise RuntimeError(stderr)
         stdout = stdout.decode("mbcs")
-        for line in stdout.split("\n"):
-            if "=" not in line:
-                continue
-            line = line.strip()
-            key, value = line.split("=", 1)
-            if key.upper() in interesting:
-                if value.endswith(os.pathsep):
-                    value = value[:-1]
-                result[key] = value
     finally:
         popen.stdout.close()
         popen.stderr.close()
