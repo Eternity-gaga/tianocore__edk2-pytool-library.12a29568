@@ -451,11 +451,11 @@ class IVRS_TABLE(object):
             if self.Length != len(header_byte_array):
                 raise Exception("Bad IVMD entry size %d, expecting %d" % (self.Length, len(header_byte_array)))
 
-        def Encode(self) -> bytes:
-            r"""Serializes the object.
+        def Encode(self) ->bytes:
+            """Serializes the object.
 
             Returns:
-                (str): string representing packed data as bytes (i.e. b'\x01\x00\x03')
+                (str): string representing packed data as bytes (i.e. b'\\x01\\x00\\x03')
             """
             return struct.pack(
                 IVRS_TABLE.IVMD_STRUCT.struct_format,
@@ -466,7 +466,7 @@ class IVRS_TABLE(object):
                 self.AuxiliaryData,
                 self.Reserved,
                 self.IVMDStartAddress,
-                self.IVMDMemoryBlockLength,
+                self.IVMDMemoryBlockLength
             )
 
         def ToXmlElementTree(self) -> ET.Element:
