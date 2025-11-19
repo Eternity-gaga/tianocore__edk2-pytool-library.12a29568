@@ -35,7 +35,7 @@ class OpParseError(Exception):
         return repr(self.type)
 
 
-class OverrideParser(object):
+class OverrideParser():
     """OverrideParser is a simple file parser for .inf files.
 
     OverrideParser must contain OVERRIDE data (i.e. overriding other .infs).
