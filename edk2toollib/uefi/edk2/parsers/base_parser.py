@@ -598,40 +598,9 @@ class BaseParser(object):
         if len(token) > 0:
             tokens.append(token)
 
-        # then we do the lexer and convert operands as necessary
-        for index in range(len(tokens)):
-            token = tokens[index]
-            token_upper = token.upper()
-            if token_upper in cls.operators:
-                token = token_upper
-            elif token_upper == "||":
-                token = "OR"
-            elif token_upper == "&&":
-                token = "AND"
-            elif token_upper == "EQ":
-                token = "=="
-            elif token_upper == "NE":
-                token = "!="
-            elif token == "!":
-                token = "NOT"
-            tokens[index] = token
-
         # collapse the not
         collapsed_tokens = []
         found_not = False
-        for token in tokens:
-            if str(token).upper() == "NOT":
-                found_not = True
-                continue
-            if not found_not:
-                collapsed_tokens.append(token)
-            elif token in cls.operators:
-                collapsed_tokens.append("!+" + token)
-                found_not = False
-            else:  # add the not back
-                found_not = False
-                collapsed_tokens.append("NOT")
-                collapsed_tokens.append(token)
 
         return collapsed_tokens
 
