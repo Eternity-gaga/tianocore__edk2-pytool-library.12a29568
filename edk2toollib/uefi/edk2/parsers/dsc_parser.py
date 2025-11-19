@@ -100,9 +100,6 @@ class DscParser(HashFileParser):
             loc = lf.readlines()
             lf.close()
             return ("", loc, sp)
-
-        # check for new section
-        (IsNew, Section) = self.ParseNewSection(line_resolved)
         if IsNew:
             self.CurrentSection = Section.upper()
             self.Logger.debug("New Section: %s" % self.CurrentSection)
@@ -134,7 +131,6 @@ class DscParser(HashFileParser):
         elif self.CurrentFullSection.upper() == "COMPONENTS.IA32":
             if self.ParsingInBuildOption > 0:
                 if ".inf" in line_resolved.lower():
-                    p = self.ParseInfPathLib(line_resolved)
                     self.Libs.append(p)
                     if file_name is not None and lineno is not None:
                         self.LibsEnhanced.append({"file": os.path.normpath(file_name), "lineno": lineno, "data": p})
@@ -153,7 +149,6 @@ class DscParser(HashFileParser):
                     self.Logger.debug("Found 32bit Module: %s" % p)
 
             self.ParsingInBuildOption = self.ParsingInBuildOption + line_resolved.count("{")
-            self.ParsingInBuildOption = self.ParsingInBuildOption - line_resolved.count("}")
             return (line_resolved, [], None)
 
         # process line in other components
