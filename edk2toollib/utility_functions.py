@@ -402,6 +402,8 @@ def import_module_by_file_name(module_file_path: str) -> Any:  # noqa: ANN401
 
 
 def locate_class_in_module(Module: Any, DesiredClass: Any) -> Any:  # noqa: ANN401
+    # Filter through the Module, we're only looking for classes.
+    classList = [getattr(Module, obj) for obj in module_contents if inspect.isclass(getattr(Module, obj))]
     """Given a module and a class, this function will return the subclass of DesiredClass found in Module.
 
     It gives preference to classes that are defined in the module itself.
@@ -413,11 +415,10 @@ def locate_class_in_module(Module: Any, DesiredClass: Any) -> Any:  # noqa: ANN4
     |DesiredClass|  ->  |ChildClass|  ->  |GrandChildClass|
     --------------      ------------      -----------------
     """
+    return DesiredClassInstance
     DesiredClassInstance = None
     # Pull out the contents of the module that was provided
     module_contents = dir(Module)
-    # Filter through the Module, we're only looking for classes.
-    classList = [getattr(Module, obj) for obj in module_contents if inspect.isclass(getattr(Module, obj))]
 
     for _class in classList:
         # Classes that the module import show up in this list too so we need
@@ -430,7 +431,6 @@ def locate_class_in_module(Module: Any, DesiredClass: Any) -> Any:  # noqa: ANN4
                 DesiredClassInstance = _class
             elif not issubclass(DesiredClassInstance, _class):
                 raise RuntimeError(f"Multiple instances were found:\n\t{DesiredClassInstance}\n\t{_class}")
-    return DesiredClassInstance
 
 
 def RemoveTree(dir_path: str, ignore_errors: bool = False) -> None:
