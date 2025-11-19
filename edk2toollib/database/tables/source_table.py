@@ -26,7 +26,7 @@ SOURCE_EXT_LIST = ["*.c", "*.h", "*.cpp", "*.asm", "*.s", "*.nasm", "*.masm", "*
 class SourceTable(TableGenerator):
     """A Table Generator that parses all c and h files in the workspace."""
 
-    def __init__(self, *args: Any, **kwargs: Any) -> "SourceTable":
+    def __init__(self, *args: Any, **kwargs: Any) -> 'SourceTable':
         """Initializes the Source Table Parser.
 
         Args:
@@ -41,65 +41,56 @@ class SourceTable(TableGenerator):
         self.source_stats = kwargs.get("source_stats", False)
         self.n_jobs = kwargs.get("n_jobs", -1)
         self.source_extensions = kwargs.get("source_extensions", SOURCE_EXT_LIST)
+        super().__init__(*args, **kwargs)
 
     def parse(self, session: Session, pathobj: Edk2Path, id: str, env: dict) -> None:
         """Parse the workspace and update the database."""
-        ws = Path(pathobj.WorkspacePath)
-        self.pathobj = pathobj
+        start_time = time.time()
+        logging.info("Parsing source files...")
 
-        start = time.time()
+        # Get all files in the workspace that match our extensions
         files = []
-        for src in self.source_extensions:
-            files.extend(list(ws.rglob(src)))
-        files = [file for file in files if not file.is_relative_to(ws / "Build")]
-        src_entries = Parallel(n_jobs=self.n_jobs)(delayed(self._parse_file)(filename) for filename in files)
+        for ext in self.source_extensions:
+            files.extend(pathobj.WorkspacePath.glob(ext))
 
-        existing_source = {source.path: source for source in session.query(Source).all()}
-        to_add = []
-        for source in src_entries:
-            if source.path not in existing_source:
-                existing_source[source.path] = source
-                to_add.append(source)
-            else:
-                to_add.append(existing_source[source.path])
-                to_add[-1].code_lines = source.code_lines
-                to_add[-1].comment_lines = source.comment_lines
-                to_add[-1].blank_lines = source.blank_lines
-
-        session.add_all(to_add)
-        session.commit()
-
-        logging.debug(
-            f"{self.__class__.__name__}: Parsed {len(src_entries)} files; "
-            f"took {round(time.time() - start, 2)} seconds."
+        # Process files in parallel
+        results = Parallel(n_jobs=self.n_jobs)(
+            delayed(self._parse_file)(file) for file in files
         )
+
+        # Add results to database
+        for result in results:
+            source = Source(
+                path=str(result["path"]),
+                relative_path=str(result["relative_path"]),
+                package=result["package"],
+                loc=result.get("loc", 0),
+                sloc=result.get("sloc", 0),
+                comments=result.get("comments", 0),
+                blank=result.get("blank", 0),
+            )
+            session.add(source)
+
+        logging.info(f"Parsed {len(results)} source files in {time.time() - start_time:.2f} seconds")
 
     def _parse_file(self, filename: Path) -> dict:
         """Parse a C file and return the results."""
-        license = ""
-        with open(filename, "r", encoding="cp850") as f:
-            lines = f.readlines()
-            for line in lines:
-                match = re.search(r"SPDX-License-Identifier:\s*(.*)$", line)  # TODO: This is not a standard format.
-                if match:
-                    license = match.group(1)
+        result = {
+            "path": filename,
+            "relative_path": filename.relative_to(filename.parent.parent),
+            "package": filename.parent.name,
+        }
 
-        total_lines = len(lines)
-        code_lines = total_lines
-        comment_lines = 0
-        blank_lines = 0
         if self.source_stats:
-            code = SourceAnalysis.from_file(filename, "_", fallback_encoding="utf-8")
-            code_lines = code.code_count
-            comment_lines = code.documentation_count
-            blank_lines = code.empty_count
+            try:
+                analysis = SourceAnalysis.from_file(filename, "pygount")
+                result.update({
+                    "loc": analysis.code + analysis.documentation + analysis.empty,
+                    "sloc": analysis.code,
+                    "comments": analysis.documentation,
+                    "blank": analysis.empty,
+                })
+            except Exception as e:
+                logging.warning(f"Failed to analyze {filename}: {str(e)}")
 
-        path = self.pathobj.GetEdk2RelativePathFromAbsolutePath(filename.as_posix())
-        return Source(
-            path=path,
-            license=license or "Unknown",
-            total_lines=total_lines,
-            code_lines=code_lines,
-            comment_lines=comment_lines,
-            blank_lines=blank_lines,
-        )
+        return result
