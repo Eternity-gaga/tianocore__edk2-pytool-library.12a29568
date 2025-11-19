@@ -79,15 +79,6 @@ class VariableStore(object):
         # Finally, reset the file cursor to the beginning of the VarStore FV.
         self.rom_file.seek(self.store_base)
 
-    def __del__(self) -> None:
-        """Flushes and closes files."""
-        if self.rom_file_map is not None:
-            self.rom_file_map.flush()
-            self.rom_file_map.close()
-
-        if self.rom_file is not None:
-            self.rom_file.close()
-
     def get_new_var_class(self) -> VF.VariableHeader | VF.AuthenticatedVariableHeader:
         """Var class builder method depending on var type."""
         if self.var_store_header.Type == "Var":
