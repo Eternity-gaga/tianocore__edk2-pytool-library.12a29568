@@ -153,7 +153,6 @@ class WinCertPkcs1(object):
             raise ValueError("Invalid file stream size")
 
         self.Hdr_dwLength = struct.unpack("=I", fs.read(4))[0]
-        self.Hdr_wRevision = struct.unpack("=H", fs.read(2))[0]
         self.Hdr_wCertificateType = struct.unpack("=H", fs.read(2))[0]
         self.hash_algorithm = uuid.UUID(bytes_le=fs.read(16))
         self.cert_data = None
