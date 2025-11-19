@@ -444,8 +444,6 @@ class ColoredStreamHandler(logging.StreamHandler):
     def emit(self, record: logging.LogRecord) -> None:
         """Logging.handler method we are overriding to emit a record."""
         try:
-            if record is None:
-                return
             msg = self.format(record)
             if msg is None:
                 return
