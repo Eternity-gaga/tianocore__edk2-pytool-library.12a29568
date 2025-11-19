@@ -446,19 +446,6 @@ class DscParser(HashFileParser):
                 else:  # Add more sections here if needed
                     section = ""
                 continue
-
-            if section == self.SECTION_LIBRARY:
-                logging.debug(f"  Library Section Override: {line}")
-                lib, instance = map(str.strip, line.split("|"))
-
-                if os.path.isabs(instance):
-                    instance = self._Edk2PathUtil.GetEdk2RelativePathFromAbsolutePath(instance)
-
-                lib = lib.lower()
-                if lib == "null":
-                    library_override_dictionary["NULL"].append(instance)
-                else:
-                    library_override_dictionary[lib] = instance
         return library_override_dictionary
 
     def SetNoFailMode(self, enabled: bool = True) -> None:
