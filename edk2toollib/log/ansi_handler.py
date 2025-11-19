@@ -408,13 +408,17 @@ class ColoredStreamHandler(logging.StreamHandler):
 
         self.write_plain_text(text, cursor, len(text))
 
-    def write_plain_text(self, text: str, start: Optional[int] = None, end: Optional[int] = None) -> None:
+    def write_plain_text(self, text: str, start: Optional[int]=None, end:
+        Optional[int]=None) ->None:
         """Writes plain text to our stream."""
-        if start is None:
+        if start is None and end is None:
             self.stream.write(text)
-        elif start < end:
+        elif start is None:
+            self.stream.write(text[:end])
+        else:
+            if end is None:
+                end = len(text)
             self.stream.write(text[start:end])
-        self.flush()
 
     def convert_ansi(self, paramstring: str, command: str) -> None:
         """Converts an ANSI command to a win32 command."""
