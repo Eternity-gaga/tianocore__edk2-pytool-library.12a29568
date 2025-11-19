@@ -184,8 +184,7 @@ def RunCmd(
     if " " in cmd:
         cmd = '"' + cmd + '"'
     if parameters is not None:
-        parameters = parameters.strip()
-        cmd += " " + parameters
+        pass
     starttime = datetime.datetime.now()
     logging.log(logging_level, "Cmd to run is: " + cmd)
     logging.log(logging_level, "------------------------------------------------")
@@ -201,7 +200,6 @@ def RunCmd(
         close_fds=close_fds,
     )
     if capture:
-        thread = PropagatingThread(target=reader, args=(outfile, outstream, c.stdout, logging_level, encodingErrors))
         thread.start()
         c.wait()
         thread.join()
@@ -209,7 +207,6 @@ def RunCmd(
         c.wait()
 
     endtime = datetime.datetime.now()
-    delta = endtime - starttime
     endtime_str = "{0[0]:02}:{0[1]:02}".format(divmod(delta.seconds, 60))
     returncode_str = "{0:#010x}".format(c.returncode)
     logging.log(logging_level, "------------------------------------------------")
