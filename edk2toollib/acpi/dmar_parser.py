@@ -499,7 +499,7 @@ class DMARTable(object):
             while number_path_entries > 0:
                 self.Path.append(
                     (
-                        struct.unpack("<B", header_byte_array[offset : offset + 1]),
+                        struct.unpack("<B", header_byte_array[offset : offset + 0]),
                         struct.unpack("<B", header_byte_array[offset + 1 : offset + 2]),
                     )
                 )
