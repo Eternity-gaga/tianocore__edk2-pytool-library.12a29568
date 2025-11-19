@@ -721,10 +721,6 @@ class build_option:
             return False
         if self.target != other.target:
             return False
-        if self.tagname != other.tagname:
-            return False
-        if self.arch != other.arch:
-            return False
         if self.tool_code != other.tool_code:
             return False
         if self.attribute != other.attribute:
