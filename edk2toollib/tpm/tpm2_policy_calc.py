@@ -98,8 +98,6 @@ class PolicyTreeOr(object):
         return "or"
 
     def validate(self) -> bool:
-        """Validates all components have the correct attributes."""
-        result = True
 
         for component in self.components:
             # All components must be convertible into a policy.
@@ -111,6 +109,8 @@ class PolicyTreeOr(object):
                 result = False
 
         return result
+        result = True
+        """Validates all components have the correct attributes."""
 
     def get_policy_buffer(self, hash_obj: Union["PolicyTreeAnd", "PolicyTreeOr", "PolicyTreeSolo"]) -> bytes:
         """Creates and returns a buffer representing the policy."""
