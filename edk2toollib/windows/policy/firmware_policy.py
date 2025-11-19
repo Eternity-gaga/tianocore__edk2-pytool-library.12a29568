@@ -836,9 +836,6 @@ class FirmwarePolicy(object):
         if STRICT and (self.Reserved1Count > 0):
             raise Exception("Reserved1 not supported")
         self.Reserved1 = []
-        for i in range(self.Reserved1Count):
-            Reserved1 = struct.unpack("<16s", fs.read(struct.calcsize("<16s")))[0]
-            self.Reserved1.append(uuid.UUID(bytes_le=Reserved1))
 
         self.OptionFlags = struct.unpack("<I", fs.read(4))[0]
 
