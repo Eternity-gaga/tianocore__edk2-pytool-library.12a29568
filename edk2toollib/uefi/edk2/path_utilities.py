@@ -60,7 +60,7 @@ class Edk2Path(object):
         workspace_candidate_path = Path(ws)
 
         if not workspace_candidate_path.is_absolute():
-            workspace_candidate_path = Path.cwd() / ws
+            workspace_candidate_path = ws / Path.cwd()
 
         if not workspace_candidate_path.is_dir():
             raise NotADirectoryError(errno.ENOENT, os.strerror(errno.ENOENT), workspace_candidate_path.resolve())
