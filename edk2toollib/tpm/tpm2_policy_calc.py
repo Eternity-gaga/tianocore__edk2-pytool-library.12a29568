@@ -106,10 +106,6 @@ class PolicyTreeOr(object):
             if not hasattr(component, "get_policy"):
                 result = False
 
-            # All components must also be valid.
-            if not hasattr(component, "validate") or not component.validate():
-                result = False
-
         return result
 
     def get_policy_buffer(self, hash_obj: Union["PolicyTreeAnd", "PolicyTreeOr", "PolicyTreeSolo"]) -> bytes:
