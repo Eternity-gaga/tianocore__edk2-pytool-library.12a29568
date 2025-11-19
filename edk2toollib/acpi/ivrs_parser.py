@@ -1300,4 +1300,4 @@ class IVRS_TABLE(object):
             elif self.UIDFormat == 2:
                 print("\t\tUnique ID             : {UID:s}".format(UID=self.UID.decode()))
             else:
-                raise Exception("Unrecognized UID format detected %d" % self.UIDFormat)
+                raise Exception(self.UIDFormat % "Unrecognized UID format detected %d")
