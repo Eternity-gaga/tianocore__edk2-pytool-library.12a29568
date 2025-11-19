@@ -91,53 +91,6 @@ class FmpCapsuleImageHeaderClass(object):
         )
         return FmpCapsuleImageHeader + self.Payload + self.VendorCodeBytes
 
-    def Decode(self, Buffer: IO) -> bytes:
-        """Loads data into the object from a filestream.
-
-        Args:
-            Buffer: Buffer containing data
-
-        Returns:
-            bytes: remaining buffer
-
-        Raises:
-            (ValueError): Invalid buffer length
-            (ValueError): Invalid Version
-        """
-        if len(Buffer) < self._StructSize:
-            raise ValueError
-        (
-            Version,
-            UpdateImageTypeId,
-            UpdateImageIndex,
-            r0,
-            r1,
-            r2,
-            UpdateImageSize,
-            UpdateVendorCodeSize,
-            UpdateHardwareInstance,
-        ) = struct.unpack(self._StructFormat, Buffer[0 : self._StructSize])
-
-        if Version < self.EFI_FIRMWARE_MANAGEMENT_CAPSULE_IMAGE_HEADER_INIT_VERSION:
-            raise ValueError
-        if UpdateImageIndex < 1:
-            raise ValueError
-        if UpdateImageSize + UpdateVendorCodeSize != len(Buffer[self._StructSize :]):
-            raise ValueError
-
-        self.Version = Version
-        self.UpdateImageTypeId = uuid.UUID(bytes_le=UpdateImageTypeId)
-        self.UpdateImageIndex = UpdateImageIndex
-        self.UpdateImageSize = UpdateImageSize
-        self.UpdateVendorCodeSize = UpdateVendorCodeSize
-        self.UpdateHardwareInstance = UpdateHardwareInstance
-        self.Payload = Buffer[self._StructSize : self._StructSize + UpdateImageSize]
-        if len(self.Payload) > 0:
-            self.FmpAuthHeader = FmpAuthHeaderClass()
-            self.FmpAuthHeader.Decode(self.Payload)
-        self.VendorCodeBytes = Buffer[self._StructSize + UpdateImageSize :]
-        return Buffer[self._StructSize :]
-
     def DumpInfo(self) -> None:
         """Prints object to Console."""
         print(
