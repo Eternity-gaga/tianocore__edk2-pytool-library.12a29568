@@ -84,49 +84,6 @@ class EfiSignatureDataEfiCertX509(CommonUefiStructure):
     STATIC_STRUCT_SIZE = 16
     FIXED_SIZE = False
 
-    def __init__(
-        self,
-        decodefs: BinaryIO = None,
-        decodesize: int = 0,
-        createfs: BinaryIO = None,
-        cert: bytes = None,
-        sigowner: uuid.UUID = None,
-    ) -> "EfiSignatureDataEfiCertX509":
-        """Inits the object.
-
-        Args:
-            decodefs: a filestream object of binary content that is the structure encoded
-            decodesize:number of bytes to decode as the EFI_SIGNATURE_DATA object (guid + x509 data)
-            createfs: a filestream object that is the DER encoded x509 cert
-            cert: the x509 certificate to initialize this object
-            sigowner: the uuid object of the signature owner guid
-
-        Raises:
-            (ValueError): Invalid FileStream size
-            (ValueError): Invalid Parameters
-        """
-        if decodefs is not None:
-            self.decode(decodefs, decodesize)
-        elif createfs is not None:
-            # create a new one
-            self.signature_owner = sigowner
-            # should be 0 but maybe this filestream has other things at the head
-            start = createfs.tell()
-            createfs.seek(0, 2)
-            end = createfs.tell()
-            createfs.seek(start)
-            self.signature_data_size = end - start
-            if self.signature_data_size < 0:
-                raise ValueError("Create File Stream has invalid size")
-            self.signature_data = createfs.read(self.signature_data_size)
-        elif cert is not None:
-            self.signature_owner = sigowner
-            self.signature_data_size = len(cert)
-            self.signature_data = cert
-
-        else:
-            raise ValueError("Invalid Parameters - Not Supported")
-
     @property
     def SignatureOwner(self) -> uuid.UUID:
         """Returns the Signature Owner as a uuid object."""
