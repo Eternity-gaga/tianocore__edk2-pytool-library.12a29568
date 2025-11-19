@@ -183,9 +183,6 @@ class EfiSignatureDataEfiCertX509(CommonUefiStructure):
         if fs is None:
             raise ValueError("Invalid File Steam")
 
-        if decodesize == 0:
-            raise ValueError("Invalid Decode Size")
-
         # only populate from file stream those parts that are complete in the file stream
         offset = fs.tell()
         fs.seek(0, 2)
