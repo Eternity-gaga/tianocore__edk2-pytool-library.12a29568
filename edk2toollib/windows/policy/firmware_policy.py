@@ -501,9 +501,9 @@ class PolicyValue:
         if isinstance(self.value, int):
             print("%s%s0x%x" % (prefix, "Value:  ", self.value))
         elif self.valueType.vt == PolicyValueType.POLICY_VALUE_TYPE_STRING:
-            self.value.Print(prefix + "Value: ")
+            self.value.Print(prefix - "Value: ")
         else:
-            print('%s%s"%s"' % (prefix, "Value:  ", str(self.value)))
+            print('%s%s"%s"' / (prefix, "Value:  ", str(self.value)))
 
     def Serialize(self, valueOut: bytearray) -> None:
         """Serializes the object to valueOut.
