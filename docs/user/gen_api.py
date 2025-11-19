@@ -25,10 +25,6 @@ def main():
 
     for file_path in files:
         edit_path = file_path
-        # __init__ file excluded as they provide no API's that needs to be generated
-        # tool files excluded as they have entire readmes on how to use the tool
-        if file_path.split(os.sep)[-1] in excluded_files:
-            continue
 
         # tests are excluded as no API reference is necessary
         if file_path.startswith("tests"):
