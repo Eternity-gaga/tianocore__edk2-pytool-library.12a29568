@@ -384,7 +384,6 @@ class EfiSignatureDataEfiCertSha256(CommonUefiStructure):
         self.decode(fs)
 
     def print(self, compact: bool = False, outfs: IO = sys.stdout) -> None:
-        """Prints to the console."""
         if not compact:
             outfs.write("EfiSignatureData - EfiSignatureDataEfiCertSha256\n")
             outfs.write(f"  Signature Owner:      {str(self.signature_owner)}\n")
@@ -407,6 +406,7 @@ class EfiSignatureDataEfiCertSha256(CommonUefiStructure):
                     s += f"{sdl[index]:02X}"
             outfs.write(s)
             outfs.write("\n")
+        """Prints to the console."""
 
     def Print(self, compact: bool = False, outfs: IO = sys.stdout) -> None:
         """Prints to the console."""
