@@ -169,10 +169,6 @@ IGNORE_RULE_FIELDS = [
 class IgnoreRule(collections.namedtuple("IgnoreRule_", IGNORE_RULE_FIELDS)):
     """Class representing a single rule parsed from a .ignore file."""
 
-    def __str__(self) -> str:
-        """String representation (user friendly) of the rule."""
-        return self.pattern
-
     def __repr__(self) -> str:
         """String representation (developer friendly) of the rule."""
         return "".join(["IgnoreRule('", self.pattern, "')"])
