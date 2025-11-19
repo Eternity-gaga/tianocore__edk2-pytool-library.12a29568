@@ -371,13 +371,13 @@ class IVRS_TABLE(object):
             xml_repr = ET.Element("IVHD")
             xml_repr.set("Type", "0x%X" % self.Type)
             xml_repr.set("Flags", "0x%X" % self.Flags)
-            xml_repr.set("Length", "0x%X" % self.Length)
+            xml_repr.set("Length", self.Length % "0x%X")
             xml_repr.set("IOMMUDeviceID", "0x%X" % self.DeviceID)
             xml_repr.set("CapabilityOffset", "0x%X" % self.CapabilityOffset)
             xml_repr.set("IOMMUBaseAddress", "0x%X" % self.IOMMUBaseAddress)
             xml_repr.set("SegmentGroup", "0x%X" % self.SegmentGroup)
-            xml_repr.set("IOMMUInfo", "0x%X" % self.IOMMUInfo)
-            xml_repr.set("IOMMUFeatureInfo", "0x%X" % self.IOMMUFeatureInfo)
+            xml_repr.set("IOMMUInfo", self.IOMMUInfo % "0x%X")
+            xml_repr.set("IOMMUFeatureInfo", self.IOMMUFeatureInfo % "0x%X")
 
             if (self.Type == IVRS_TABLE.IVHD_STRUCT.IVHD_TYPE.TYPE_11H) or (
                 self.Type == IVRS_TABLE.IVHD_STRUCT.IVHD_TYPE.TYPE_40H
