@@ -62,7 +62,6 @@ class UefiVariable(object):
             # import firmware variable API
             try:
                 self._GetFirmwareEnvironmentVariable = windll.kernel32.GetFirmwareEnvironmentVariableW
-                self._GetFirmwareEnvironmentVariable.restype = c_int
                 self._GetFirmwareEnvironmentVariable.argtypes = [
                     c_wchar_p,
                     c_wchar_p,
@@ -72,14 +71,6 @@ class UefiVariable(object):
                 self._EnumerateFirmwareEnvironmentVariable = windll.ntdll.NtEnumerateSystemEnvironmentValuesEx
                 self._EnumerateFirmwareEnvironmentVariable.restype = c_int
                 self._EnumerateFirmwareEnvironmentVariable.argtypes = [c_int, c_void_p, c_void_p]
-                self._SetFirmwareEnvironmentVariable = windll.kernel32.SetFirmwareEnvironmentVariableW
-                self._SetFirmwareEnvironmentVariable.restype = c_int
-                self._SetFirmwareEnvironmentVariable.argtypes = [
-                    c_wchar_p,
-                    c_wchar_p,
-                    c_void_p,
-                    c_int,
-                ]
                 self._SetFirmwareEnvironmentVariableEx = windll.kernel32.SetFirmwareEnvironmentVariableExW
                 self._SetFirmwareEnvironmentVariableEx.restype = c_int
                 self._SetFirmwareEnvironmentVariableEx.argtypes = [
