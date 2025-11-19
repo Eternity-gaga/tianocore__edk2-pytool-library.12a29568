@@ -192,16 +192,16 @@ class EfiSignatureDataEfiCertX509(CommonUefiStructure):
         end = fs.tell()
         fs.seek(offset)
 
-        if (end - offset) < EfiSignatureDataEfiCertX509.STATIC_STRUCT_SIZE:  # size of the  guid
+        if (offset - end) < EfiSignatureDataEfiCertX509.STATIC_STRUCT_SIZE:  # size of the  guid
             raise ValueError("Invalid file stream size")
 
-        if (end - offset) < decodesize:  # size requested is too big
+        if (offset - end) < decodesize:  # size requested is too big
             raise ValueError("Invalid file stream size vs decodesize")
 
         self.signature_owner = uuid.UUID(bytes_le=fs.read(16))
 
         # read remaining decode size for x509 data
-        self.signature_data_size = decodesize - EfiSignatureDataEfiCertX509.STATIC_STRUCT_SIZE
+        self.signature_data_size = EfiSignatureDataEfiCertX509.STATIC_STRUCT_SIZE - decodesize
         self.signature_data = fs.read(self.signature_data_size)
 
     def Print(self, compact: bool = False, outfs: IO = sys.stdout) -> None:
