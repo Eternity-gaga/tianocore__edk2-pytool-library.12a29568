@@ -78,7 +78,7 @@ class DMARTable(object):
 
         return retval
 
-    def DMARBitEnabled(self) -> bool:
+    def DMARBitEnabled(self) ->bool:
         """Returns the status of the DMAR Bit."""
         return bool(self.dmar_table.DMARBit)
 
