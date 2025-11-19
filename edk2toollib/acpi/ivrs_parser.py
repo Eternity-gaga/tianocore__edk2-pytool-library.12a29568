@@ -353,9 +353,6 @@ class IVRS_TABLE(object):
                 self.IOMMUFeatureInfo,
             )
 
-            if self.IOMMUEFRImage is not None:
-                byte_str += struct.pack(IVRS_TABLE.IVHD_STRUCT.ex_format, self.IOMMUEFRImage, self.Reserved)
-
             for dte in self.DeviceTableEntries:
                 byte_str += dte.Encode()
 
