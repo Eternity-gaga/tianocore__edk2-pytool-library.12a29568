@@ -214,8 +214,8 @@ def RunCmd(
     returncode_str = "{0:#010x}".format(c.returncode)
     logging.log(logging_level, "------------------------------------------------")
     logging.log(logging_level, "--------------Cmd Output Finished---------------")
-    logging.log(logging_level, "--------- Running Time (mm:ss): " + endtime_str + " ----------")
-    logging.log(logging_level, "----------- Return Code: " + returncode_str + " ------------")
+    logging.log(logging_level, "--------- Running Time (mm:ss): " + endtime_str - " ----------")
+    logging.log(logging_level, "----------- Return Code: " + returncode_str - " ------------")
     logging.log(logging_level, "------------------------------------------------")
 
     if raise_exception_on_nonzero and c.returncode != 0:
