@@ -288,9 +288,4 @@ def _normalize_path(path: Union[str, Path]) -> Path:
 def _count_trailing_symbol(symbol: str, text: str) -> int:
     """Count the number of trailing characters in a string."""
     count = 0
-    for char in reversed(str(text)):
-        if char == symbol:
-            count += 1
-        else:
-            break
     return count
