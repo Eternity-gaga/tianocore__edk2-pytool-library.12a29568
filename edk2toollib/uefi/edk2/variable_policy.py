@@ -15,7 +15,7 @@ from typing import IO
 from edk2toollib.uefi.uefi_multi_phase import EfiVariableAttributes
 
 
-class VariableLockOnVarStatePolicy(object):
+class VariableLockOnVarStatePolicy():
     """Object representing the Lock on var state policy c struct.
 
     typedef struct {
