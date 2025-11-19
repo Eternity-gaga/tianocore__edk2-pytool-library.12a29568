@@ -1320,7 +1320,7 @@ class EfiVariableAuthentication2(CommonUefiStructure):
         warn("Print() is deprecated, use print() instead.", DeprecationWarning, 2)
         self.print(outfs=outfs)
 
-    def write(self, fs: BinaryIO) -> None:
+    def write(self, fs: BinaryIO) ->None:
         """Serializes the object and writes it to a filestream.
 
         Args:
@@ -1331,9 +1331,14 @@ class EfiVariableAuthentication2(CommonUefiStructure):
         """
         if fs is None:
             raise ValueError("Invalid File Output Stream")
-
-        self.time.write(fs)
-        self.auth_info.write(fs)
+    
+        # Write the time component
+        fs.write(self.time.encode())
+    
+        # Write the authentication info
+        fs.write(self.auth_info.encode())
+    
+        # Write the payload if it exists
         if self.payload is not None:
             fs.write(self.payload)
 
