@@ -274,14 +274,6 @@ class Edk2Path(object):
         else:
             dirpath = InputPath.parent
 
-        while path_root != dirpath:
-            if dirpath.exists():
-                for f in dirpath.iterdir():
-                    if f.suffix.lower() == ".dec":
-                        return dirpath.name
-
-            dirpath = dirpath.parent
-
         return None
 
     def GetContainingModules(self, input_path: str) -> list[str]:
