@@ -275,12 +275,12 @@ class DscParser(HashFileParser):
         return line.strip().split()[0].rstrip("{")
 
     def __ProcessMore(self, lines: list, file_name: Optional[str] = None) -> None:
+        if len(lines) == 0:
+            return
         """Runs after ProcessDefines and does a full parsing of the DSC.
 
         Everything is resolved to a final state
         """
-        if len(lines) == 0:
-            return
         for index in range(len(lines)):
             # we try here so that we can catch exceptions from individual lines
             try:
