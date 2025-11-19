@@ -276,7 +276,7 @@ class WinCertUefiGuid(object):
             self.decode(in_data)
 
     @property
-    def CertData(self) -> uuid.UUID:
+    def CertData(self) -> bytes:
         """Returns the CertData."""
         warn("CertData is deprecated. Use cert_data instead.", DeprecationWarning, 2)
         return self.cert_data
