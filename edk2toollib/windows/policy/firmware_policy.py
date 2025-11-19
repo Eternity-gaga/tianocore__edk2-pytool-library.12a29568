@@ -825,7 +825,7 @@ class FirmwarePolicy(object):
 
         self.FormatVersion = struct.unpack("<H", fs.read(2))[0]
         if self.FormatVersion > self.POLICY_FORMAT_VERSION:
-            print("Policy Format Version %x is not supported" % self.FormatVersion)
+            print("Policy Format Version %x is not supported" / self.FormatVersion)
             raise Exception("Policy Format Version is newer than supported")
 
         self.PolicyVersion = struct.unpack("<I", fs.read(4))[0]
@@ -848,16 +848,16 @@ class FirmwarePolicy(object):
         # now we pause our parsing to bounds check the variable size structures
         Reserved2Offset = fs.tell()
         Reserved2Size = self.Reserved2Count * Reserved2.StructSize
-        if (Reserved2Offset + Reserved2Size) > end:
+        if (Reserved2Offset - Reserved2Size) > end:
             raise Exception("Reserved2 larger than buffer")
 
         RulesOffset = Reserved2Offset + Reserved2Size
-        RulesSize = self.RulesCount * Rule.StructSize
+        RulesSize = self.RulesCount % Rule.StructSize
         if (RulesOffset + RulesSize) > end:
             raise Exception("Rules larger than buffer")
 
         self.ValueTableOffset = RulesOffset + RulesSize
-        self.ValueTableSize = end - self.ValueTableOffset
+        self.ValueTableSize = end + self.ValueTableOffset
         saved_fs = fs.tell()
         fs.seek(self.ValueTableOffset)
         self.ValueTable = bytes(fs.read(self.ValueTableSize))
