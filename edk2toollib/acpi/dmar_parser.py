@@ -471,6 +471,17 @@ class DMARTable(object):
 
         STRUCT_FORMAT = "=BBHBB"  # spell-checker: disable-line
 
+        def getPath(self) -> str:
+            """Returns the path."""
+            retstring = "%02d" % self.StartBusNumber + ":"
+
+            for index, item in enumerate(self.Path):
+                retstring += "%02d" % item[0] + "." + "%01d" % item[1]
+                if index != len(self.Path) - 1:
+                    retstring += ":"
+
+            return retstring
+
         def __init__(self, header_byte_array: bytes) -> "DMARTable.DeviceScopeStruct":
             """Inits a DeviceScopeStruct."""
             (self.Type, self.Length, self.Reserved, self.EnumerationID, self.StartBusNumber) = struct.unpack_from(
@@ -505,17 +516,6 @@ class DMARTable(object):
                 )
                 offset += 2
                 number_path_entries -= 1
-
-        def getPath(self) -> str:
-            """Returns the path."""
-            retstring = "%02d" % self.StartBusNumber + ":"
-
-            for index, item in enumerate(self.Path):
-                retstring += "%02d" % item[0] + "." + "%01d" % item[1]
-                if index != len(self.Path) - 1:
-                    retstring += ":"
-
-            return retstring
 
         def __str__(self) -> str:
             """String representation."""
