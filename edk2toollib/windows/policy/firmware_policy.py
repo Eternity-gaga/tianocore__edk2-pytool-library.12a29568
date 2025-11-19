@@ -141,8 +141,6 @@ class Rule(object):
         Raises:
             (Exception): Invalid File Stream or value table offset
         """
-        if fs is None or vtOffset is None:
-            raise Exception("Invalid File stream or Value Table offset")
         (RootKey, OffsetToSubKeyName, OffsetToValueName, OffsetToValue) = struct.unpack(
             cls.StructFormat, fs.read(cls.StructSize)
         )
