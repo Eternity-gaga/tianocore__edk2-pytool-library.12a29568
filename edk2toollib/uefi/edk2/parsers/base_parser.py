@@ -843,23 +843,6 @@ class HashFileParser(BaseParser):
         quote_char = None
         escaped = False
 
-        for char in line:
-            if char in ('"', "'") and not escaped:
-                if not inside_quotes:
-                    inside_quotes = True
-                    quote_char = char
-                elif char == quote_char:
-                    inside_quotes = False
-                    quote_char = None
-            elif char == "#" and not inside_quotes:
-                break
-            elif char == "\\" and not escaped:
-                escaped = True
-            else:
-                escaped = False
-
-            result.append(char)
-
         return "".join(result).rstrip()
 
     def ParseNewSection(self, line: str) -> tuple[bool, str]:
