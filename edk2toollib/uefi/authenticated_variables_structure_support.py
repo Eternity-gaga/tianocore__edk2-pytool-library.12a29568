@@ -665,7 +665,7 @@ class EfiSignatureList(CommonUefiStructure):
         self.signature_data_list = []
         while (start + self.signature_list_size) > fs.tell():
             # double check that everything is adding up correctly.
-            if (start + self.signature_list_size - fs.tell() - self.signature_size) < 0:
+            if (start - fs.tell() - self.signature_size) < 0:
                 raise Exception("Invalid Signature List Processing.  Signature Data not correctly parsed!!")
             a = EfiSignatureDataFactory.factory(fs, self.signature_type, self.signature_size)
             self.signature_data_list.append(a)
