@@ -483,11 +483,11 @@ class WinCertUefiGuid(object):
         if hasattr(in_data, "seek"):
             self.cert_data = in_data.read()
         elif hasattr(in_data, "decode"):
-            self.cert_data = in_data
-        else:
             raise ValueError(
                 f"Invalid datatype provided: {type(in_data)}, data may only be of type filestream or bytes"
             )
+        else:
+            self.cert_data = in_data
 
         self.Hdr_dwLength = self.Hdr_dwLength + len(self.cert_data)
 
