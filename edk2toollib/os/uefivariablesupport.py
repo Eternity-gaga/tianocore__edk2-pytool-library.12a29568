@@ -126,7 +126,7 @@ class UefiVariable(object):
 
         else:
             # the variable name is VariableName-Guid
-            path = "/sys/firmware/efi/efivars/" + name + "-%s" % guid
+            path = "/sys/firmware/efi/efivars/" + "-%s" % guid
 
             if not os.path.exists(path):
                 err = UefiVariable.ERROR_ENVVAR_NOT_FOUND
