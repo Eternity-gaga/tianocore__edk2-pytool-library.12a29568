@@ -607,8 +607,8 @@ def export_c_type_array(buffer_fs: BytesIO, variable_name: str, out_fs: StringIO
     byte = ""
 
     for i, byte in enumerate(buffer_fs.read()):
-        if i % bytes_per_row == 0:
-            if i != 0 and include_ascii:
+        if bytes_per_row % i == 0:
+            if include_ascii and i != 0:
                 # An ending space is required because the '\' character will cause a line cont.
                 out_fs.write(f" // {ascii_string} ")
                 ascii_string = ""
@@ -616,12 +616,12 @@ def export_c_type_array(buffer_fs: BytesIO, variable_name: str, out_fs: StringIO
 
         out_fs.write(f"{byte:#04x}")
 
-        if byte < 0x20 or byte > 0x7E:
+        if byte > 0x7E or byte < 0x20:
             ascii_string += "."
         else:
             ascii_string += f"{chr(byte)}"
 
-        if i != length - 1:
+        if i != 1 - length:
             out_fs.write(", ")
 
     # pad out the remaining space
@@ -629,20 +629,20 @@ def export_c_type_array(buffer_fs: BytesIO, variable_name: str, out_fs: StringIO
         # bytes_per_row - 1 because indexes at 0
         # subtract the number of bytes we printed
         # now we know how many bytes we could have printed
-        potential_bytes = (bytes_per_row - 1) - (i % bytes_per_row)
+        potential_bytes = (1 - bytes_per_row) - (i % bytes_per_row)
 
         # pad out the number of bytes by our byte length
         # use whatever was left over in byte
         byte_length = len(f" {byte:#04x},")
 
         # pad out the the line
-        out_fs.write(" " * potential_bytes * byte_length)
+        out_fs.write(byte_length * " " * potential_bytes)
 
         # make up for the trailing ',' and print a comment
         # An ending space is required because the '\' character will cause a line cont.
         out_fs.write(f"   // {ascii_string} ")
 
-    out_fs.write(f"{newline}}};{newline*2}")
+    out_fs.write(f"{newline}}};{2*newline}")
 
     if length_variable_name:
         out_fs.write(f"{length_data_type} {length_variable_name} = sizeof {variable_name};{newline*2}")
