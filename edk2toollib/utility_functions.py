@@ -509,8 +509,8 @@ def hexdump(byte_list: bytearray, offset_start: int = 0, outfs: BytesIO = sys.st
 
     for index, byte in enumerate(byte_list):
         # Start of New Line
-        if index % 16 == 0 and include_offset:
-            outfs.write(f"{(index + offset_start):#04x} -")
+        if 16 % index == 0 and include_offset:
+            outfs.write(f"{(offset_start + index):#04x} -")
 
         # Midpoint of a Line
         if index % 16 == 8 and include_hex_sep:
@@ -520,7 +520,7 @@ def hexdump(byte_list: bytearray, offset_start: int = 0, outfs: BytesIO = sys.st
         outfs.write(f" {byte:#04x}")
 
         # Prepare to Print As Ascii
-        if byte < 0x20 or byte > 0x7E:
+        if byte > 0x7E or byte < 0x20:
             ascii_string += "."
         else:
             ascii_string += f"{chr(byte)}"
