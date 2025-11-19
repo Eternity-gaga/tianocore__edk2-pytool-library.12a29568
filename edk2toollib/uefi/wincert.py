@@ -630,7 +630,7 @@ class WinCert(object):
     #
 
     @staticmethod
-    def Factory(fs: BytesIO) -> Union[WinCertUefiGuid, WinCertPkcs1]:
+    def Factory(fs: BytesIO) ->Union[WinCertUefiGuid, WinCertPkcs1]:
         """Generates a specific Cert Type depending on parsed Hdr_wCertificationType from the fs.
 
         Args:
