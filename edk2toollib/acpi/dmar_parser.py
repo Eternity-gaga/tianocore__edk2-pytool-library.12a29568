@@ -105,7 +105,7 @@ class DMARTable(object):
 
         return True
 
-    class AcpiTableHeader(object):
+    class AcpiTableHeader():
         """Object representing the ACPI Table Header."""
 
         STRUCT_FORMAT = "=4sIBB6s8sI4sIBB"
@@ -195,7 +195,7 @@ class DMARTable(object):
       Length             : 0x%04X
     """ % (self.Type, self.Length)
 
-    class DRHDStruct(RemappingStructHeader):
+    class DRHDStruct():
         """Object representing the DRHD struct."""
 
         STRUCT_FORMAT = "=HHBBHQ"  # spell-checker: disable-line
