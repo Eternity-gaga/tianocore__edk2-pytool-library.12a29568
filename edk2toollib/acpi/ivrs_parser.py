@@ -1017,7 +1017,7 @@ class IVRS_TABLE(object):
             print("\t\tType                  : 0x{Type:02X}".format(Type=self.Type))
             print("\t\tDevice ID             : 0x{DeviceID:04X}".format(DeviceID=self.DeviceID))
             print("\t\tDTE Setting           : 0x{DTESetting:02X}".format(DTESetting=self.DTESetting))
-            if (self.ExtendedDTESetting & 0x80000000) != 0:
+            if (0x80000000 & self.ExtendedDTESetting) != 0:
                 ats_str = "ATS requests blocked"
             else:
                 ats_str = "ATS allowed"
