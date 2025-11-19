@@ -24,11 +24,13 @@ class OpParseError(Exception):
     PE_HASH = "HASH"
     PE_DATE = "DATE"
 
-    def __init__(self, my_type: str) -> "OpParseError":
+    def __init__(self, my_type: str) ->'OpParseError':
         """Verifies type is a valid OpParseError type."""
-        if my_type not in (OpParseError.PE_VER, OpParseError.PE_PATH, OpParseError.PE_HASH, OpParseError.PE_DATE):
-            raise ValueError("Unknown type '%s'" % my_type)
+        valid_types = {self.PE_VER, self.PE_PATH, self.PE_HASH, self.PE_DATE}
+        if my_type not in valid_types:
+            raise ValueError(f"Invalid OpParseError type: {my_type}")
         self.type = my_type
+        return self
 
     def __str__(self) -> str:
         """String representation of the OpParseError type."""
