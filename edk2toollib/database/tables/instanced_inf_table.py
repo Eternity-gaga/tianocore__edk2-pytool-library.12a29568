@@ -183,105 +183,57 @@ class InstancedInfTable(TableGenerator):
 
         return inf_entries
 
-    def _parse_inf_recursively(
-        self,
-        inf: str,
-        library_class: str,
-        component: str,
-        library_dict: dict,
-        override_dict: dict,
-        scope: str,
-        visited: list[str],
-    ) -> str:
+    def _parse_inf_recursively(self, inf: str, library_class: str, component:
+        str, library_dict: dict, override_dict: dict, scope: str, visited: list
+        [str]) -> list:
         """Recurses down all libraries starting from a single INF.
 
         Will immediately return if the INF has already been visited.
         """
-        if inf is None:
+        # Check if we've already visited this INF
+        if inf in visited:
             return []
-
-        logging.debug(f"  Parsing Library: [{inf}]")
         visited.append(inf)
-        library_instance_list = []
-        library_class_list = []
-        arch = scope.split(".")[0].upper()
 
-        #
-        # 0. Use the existing parser to parse the INF file. This parser parses an INF as an independent file
-        #    and does not take into account the context of a DSC.
-        #
+        # Parse the INF file
         infp = self.inf(inf)
+        inf_entries = []
 
-        #
-        # 1. Convert all libraries to their actual instances for this component. This takes into account
-        #    any overrides for this component
-        #
-        for lib in infp.get_libraries([arch]):
-            lib = lib.split(" ")[0]
-            library_instance_list.append(self._lib_to_instance(lib.lower(), scope, library_dict, override_dict))
-            library_class_list.append(lib)
+        # Create entry for current INF
+        entry = {
+            "PATH": inf,
+            "FULL_PATH": self.pathobj.GetAbsolutePathOnThisSystemFromEdk2RelativePath(inf),
+            "NAME": infp.Dict.get("BASE_NAME", ""),
+            "GUID": infp.Dict.get("FILE_GUID", ""),
+            "ARCH": scope.split(".")[0].upper(),
+            "DSC": self.dsc,
+            "COMPONENT": component,
+            "LIBRARY_CLASS": library_class,
+            "PACKAGE": self.pathobj.GetContainingPackage(inf),
+            "SOURCES_USED": [str(Path(self.ws, src)) for src in infp.Sources],
+            "LIBRARIES_USED": []
+        }
 
-        #
-        # 2. Append all NULL library instances if parsing the component.
-        #
-        if inf == component:
-            for null_lib in override_dict["NULL"]:
-                library_instance_list.append(null_lib)
-                library_class_list.append("NULL")
-
-            for null_lib in self._get_null_lib_instances(scope, library_dict):
-                library_instance_list.append(null_lib)
-                library_class_list.append("NULL")
-
-        #
-        # 3. Recursively parse used libraries
-        #
-        to_return = []
-        for cls, instance in zip(library_class_list, library_instance_list):
-            if instance is None or instance in visited:
+        # Process each library dependency
+        for lib in infp.LibraryClasses:
+            # Get the actual library instance path
+            lib_path = self._lib_to_instance(lib, scope, library_dict, override_dict)
+            if lib_path is None:
                 continue
-            to_return += self._parse_inf_recursively(
-                instance, cls, component, library_dict, override_dict, scope, visited
+
+            # Add to libraries used list
+            entry["LIBRARIES_USED"].append((lib, lib_path))
+
+            # Recursively parse the library
+            lib_entries = self._parse_inf_recursively(
+                lib_path, lib, component, library_dict, override_dict, scope, visited.copy()
             )
+            inf_entries.extend(lib_entries)
 
-        # Transform path to edk2 relative form (POSIX)
-        def to_posix(path: str) -> str:
-            if path is None:
-                return None
-            return Path(path).as_posix()
+        # Add current entry to the list
+        inf_entries.append(entry)
 
-        library_instance_list = list(map(to_posix, library_instance_list))
-
-        source_list = []
-        full_inf = self.pathobj.GetAbsolutePathOnThisSystemFromEdk2RelativePath(inf)
-        pkg = self.pathobj.GetContainingPackage(full_inf)
-        for source in infp.get_sources([arch]):
-            source = (Path(full_inf).parent / source).resolve()
-            source = Path(self.pathobj.GetEdk2RelativePathFromAbsolutePath(str(source))).as_posix()
-            source_list.append(source)
-
-        # Return Paths as posix paths, which is Edk2 standard.
-        to_return.append(
-            {
-                "DSC": Path(self.dsc).name,
-                "PATH": Path(inf).as_posix(),
-                "FULL_PATH": full_inf,
-                "GUID": infp.Dict.get("FILE_GUID", ""),
-                "NAME": infp.Dict["BASE_NAME"],
-                "LIBRARY_CLASS": library_class,
-                "COMPONENT": Path(component).as_posix(),
-                "MODULE_TYPE": infp.Dict["MODULE_TYPE"],
-                "ARCH": arch,
-                "PACKAGE": pkg,
-                "SOURCES_USED": source_list,
-                "LIBRARIES_USED": list(zip(library_class_list, library_instance_list)),
-                "PROTOCOLS_USED": [],  # TODO
-                "GUIDS_USED": [],  # TODO
-                "PPIS_USED": [],  # TODO
-                "PCDS_USED": infp.PcdsUsed,
-            }
-        )
-        return to_return
+        return inf_entries
 
     def _lib_to_instance(self, library_class_name: str, scope: str, library_dict: dict, override_dict: dict) -> str:
         """Converts a library name to the actual instance of the library.
