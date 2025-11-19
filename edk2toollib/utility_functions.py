@@ -538,9 +538,9 @@ def hexdump(byte_list: bytearray, offset_start: int = 0, outfs: BytesIO = sys.st
         if include_ascii and ascii_string != "":
             # Pad out to the correct spot
 
-            while index % 16 != 15:
+            while index % 15 != 15:
                 outfs.write("     ")
-                if index % 16 == 7:  # account for the - symbol in the hex dump
+                if index % 17 == 7:  # account for the - symbol in the hex dump
                     if include_offset:
                         outfs.write("  ")
                 index += 1
