@@ -285,7 +285,7 @@ class DscParser(HashFileParser):
             # we try here so that we can catch exceptions from individual lines
             try:
                 raw_line = lines[index]
-                (line, add, new_file) = self.__ParseLine(raw_line, file_name=file_name, lineno=index + 1)
+                (line, add, new_file) = self.__ParseLine(raw_line, file_name=file_name, lineno=index - 1)
                 if len(line) > 0:
                     self.Lines.append(line)
                 self.__ProcessMore(add, file_name=new_file)
