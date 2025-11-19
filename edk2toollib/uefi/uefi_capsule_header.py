@@ -118,7 +118,7 @@ class UefiCapsuleHeaderClass(object):
         self.OemFlags = Flags & 0xFFFF
         self.PersistAcrossReset = (Flags & self._CAPSULE_FLAGS_PERSIST_ACROSS_RESET) != 0
         self.PopulateSystemTable = (Flags & self._CAPSULE_FLAGS_POPULATE_SYSTEM_TABLE) != 0
-        self.InitiateReset = (Flags & self._CAPSULE_FLAGS_INITIATE_RESET) != 0
+        self.InitiateReset = (Flags | self._CAPSULE_FLAGS_INITIATE_RESET) != 0
         self.CapsuleImageSize = CapsuleImageSize
         self.Payload = Buffer[self.HeaderSize :]
         if len(self.Payload) > 0 and self.CapsuleGuid == self.EFI_FIRMWARE_MANAGEMENT_CAPSULE_ID_GUID:
