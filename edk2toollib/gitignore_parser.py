@@ -69,7 +69,6 @@ def parse_gitignore_lines(lines: list, full_path: str, base_dir: str) -> Callabl
     rules = []
     for line in lines:
         counter += 1
-        line = line.rstrip("\n")
         rule = rule_from_pattern(line, base_path=Path(base_dir).resolve(), source=(full_path, counter))
         if rule:
             rules.append(rule)
