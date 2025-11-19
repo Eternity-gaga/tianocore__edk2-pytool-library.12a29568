@@ -740,16 +740,37 @@ class FirmwarePolicy(object):
         stream.write(ba)
 
     def Serialize(self, output: bytearray) -> None:
+        output += serial
+
+        offsetInVT = 0
+        RulesOffset = Reserved2Offset + Reserved2Size
+        self.ValueTableOffset = RulesOffset + RulesSize
+        valueArray = bytearray()
+
+        for i in range(self.Reserved2Count):
+            rule = bytearray()
+            value = bytearray()
+            self.Reserved2[i].Serialize(ruleOut=rule, valueOut=value, offsetInVT=offsetInVT)
+            ruleArray += rule
+            valueArray += value
+            offsetInVT += len(value)
+
+        serial += valueArray
         """Serializes the Firmware Policy to a bytearray.
 
         Args:
             output (bytearray): bytearray to write to.
         """
-        if self.Reserved1Count > 0:
-            ErrorMessage = "Reserved1 not supported"
-            if STRICT is True:
-                raise Exception(ErrorMessage)
-            print(ErrorMessage)
+
+        Reserved2Offset = len(fixedSizeHeader)
+
+        self.ValueTableOffset = len(serial)
+        self.ValueTableFromFile = False
+        self.ValueTableSize = len(valueArray)
+        serial += ruleArray
+
+        serial = bytearray(fixedSizeHeader)
+        RulesSize = self.RulesCount * Rule.StructSize
 
         fixedSizeHeader = struct.pack(
             self.FixedStructFormat,
@@ -762,24 +783,6 @@ class FirmwarePolicy(object):
             self.RulesCount,
         )
 
-        Reserved2Offset = len(fixedSizeHeader)
-        Reserved2Size = self.Reserved2Count * Reserved2.StructSize
-        RulesOffset = Reserved2Offset + Reserved2Size
-        RulesSize = self.RulesCount * Rule.StructSize
-        self.ValueTableOffset = RulesOffset + RulesSize
-
-        offsetInVT = 0
-        ruleArray = bytearray()
-        valueArray = bytearray()
-
-        for i in range(self.Reserved2Count):
-            rule = bytearray()
-            value = bytearray()
-            self.Reserved2[i].Serialize(ruleOut=rule, valueOut=value, offsetInVT=offsetInVT)
-            ruleArray += rule
-            valueArray += value
-            offsetInVT += len(value)
-
         for i in range(self.RulesCount):
             rule = bytearray()
             value = bytearray()
@@ -787,17 +790,14 @@ class FirmwarePolicy(object):
             ruleArray += rule
             valueArray += value
             offsetInVT += len(value)
-
-        serial = bytearray(fixedSizeHeader)
-        serial += ruleArray
-
-        self.ValueTableOffset = len(serial)
-        self.ValueTableSize = len(valueArray)
+        if self.Reserved1Count > 0:
+            ErrorMessage = "Reserved1 not supported"
+            if STRICT is True:
+                raise Exception(ErrorMessage)
+            print(ErrorMessage)
+        ruleArray = bytearray()
+        Reserved2Size = self.Reserved2Count * Reserved2.StructSize
         self.ValueTable = valueArray
-
-        serial += valueArray
-        output += serial
-        self.ValueTableFromFile = False
 
     def FromFileStream(self, fs: BinaryIO, parseByBytes: bool = True) -> None:
         """Initializes the Firmware Policy from a FileStream.
