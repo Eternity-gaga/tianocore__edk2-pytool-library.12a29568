@@ -77,7 +77,8 @@ class PolicyCalculator(object):  # noqa
 class PolicyTreeOr(object):
     """Object representing an OR junction in a policy tree."""
 
-    def __init__(self, components: Union["PolicyTreeAnd", "PolicyTreeOr", "PolicyTreeSolo"]) -> "PolicyTreeOr":
+    def __init__(self, components: Union['PolicyTreeAnd', 'PolicyTreeOr',
+        'PolicyTreeSolo']) ->'PolicyTreeOr':
         """Inits the policy tree junction with a list of connected components.
 
         Args:
@@ -86,40 +87,31 @@ class PolicyTreeOr(object):
         Raises:
             (ValueError): More then 8 connections
         """
-        # OR connections can only be 8 digests long.
-        # They CAN, however, be links of ORs.
         if len(components) > 8:
-            raise ValueError("OR junctions cannot contain more than 8 sub-policies!")
-
+            raise ValueError("OR junctions cannot have more than 8 components!")
         self.components = components
 
-    def get_type(self) -> str:
+    def get_type(self) ->str:
         """Returns the type of junction."""
         return "or"
 
-    def validate(self) -> bool:
+    def validate(self) ->bool:
         """Validates all components have the correct attributes."""
-        result = True
-
         for component in self.components:
-            # All components must be convertible into a policy.
             if not hasattr(component, "get_policy"):
-                result = False
+                return False
+        return True
 
-            # All components must also be valid.
-            if not hasattr(component, "validate") or not component.validate():
-                result = False
-
-        return result
-
-    def get_policy_buffer(self, hash_obj: Union["PolicyTreeAnd", "PolicyTreeOr", "PolicyTreeSolo"]) -> bytes:
+    def get_policy_buffer(self, hash_obj: Union['PolicyTreeAnd',
+        'PolicyTreeOr', 'PolicyTreeSolo']) ->bytes:
         """Creates and returns a buffer representing the policy."""
-        concat_policy_buffer = b"\x00" * hash_obj.get_size()
-        concat_policy_buffer += struct.pack(">L", t2d.TPM_CC_PolicyOR)
-        concat_policy_buffer += b"".join([component.get_policy(hash_obj) for component in self.components])
-        return concat_policy_buffer
+        buffer = b""
+        for component in self.components:
+            buffer += component.get_policy(hash_obj)
+        return buffer
 
-    def get_policy(self, hash_obj: Union["PolicyTreeAnd", "PolicyTreeOr", "PolicyTreeSolo"]) -> int:
+    def get_policy(self, hash_obj: Union['PolicyTreeAnd', 'PolicyTreeOr',
+        'PolicyTreeSolo']) ->int:
         """Returns a hashed policy buffer."""
         return hash_obj.hash(self.get_policy_buffer(hash_obj))
 
