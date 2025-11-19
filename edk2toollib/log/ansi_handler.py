@@ -279,15 +279,6 @@ class ColoredStreamHandler(logging.StreamHandler):
         if stream is not None:
             self.stream = stream
 
-        if self.on_windows:
-            self.win32_calls = self.get_win32_calls()
-            self._light = 0
-            self._default = Win32Console.GetConsoleScreenBufferInfo(Win32Console.STDOUT).wAttributes
-            self.set_attrs(self._default)
-            self._default_fore = self._fore
-            self._default_back = self._back
-            self._default_style = self._style
-
     def handle(self, record: logging.LogRecord) -> bool:
         """Conditionally emit the specified logging record.
 
