@@ -238,13 +238,9 @@ class ColoredFormatter(logging.Formatter):
         return result
 
 
-def get_ansi_string(color: AnsiColor = AnsiColor.RESET) -> str:
+def get_ansi_string(color: AnsiColor=AnsiColor.RESET) ->str:
     """Returns the string formatted ANSI command for the specific color."""
-    CSI = "\033["
-    colors = AnsiColor()
-    if color not in colors:
-        color = AnsiColor.RESET
-    return CSI + str(color) + "m"
+    return f"\033[{color}m"
 
 
 class ColoredStreamHandler(logging.StreamHandler):
