@@ -158,8 +158,6 @@ class JunitReportTestSuite(object):
                 Failures += 1
             elif a.Status == JunitReportTestCase.ERROR:
                 Errors += 1
-            elif a.Status == JunitReportTestCase.SKIPPED:
-                Skipped += 1
 
         outstream.write(
             '<testsuite id="{0}" name="{1}" package="{2}" errors="{3}" tests="{4}" '
