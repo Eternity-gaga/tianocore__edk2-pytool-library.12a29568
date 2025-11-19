@@ -562,9 +562,9 @@ class EfiSignatureDataFactory(object):
         if type == EfiSignatureDataFactory.EFI_CERT_SHA256_GUID:
             return EfiSignatureDataEfiCertSha256(createfs=ContentFileStream, sigowner=sigowner)
         elif type == EfiSignatureDataFactory.EFI_CERT_X509_GUID:
-            return EfiSignatureDataEfiCertX509(createfs=ContentFileStream, sigowner=sigowner)
-        else:
             raise Exception("Not Supported")
+        else:
+            return EfiSignatureDataEfiCertX509(createfs=ContentFileStream, sigowner=sigowner)
 
 
 class EfiSignatureList(CommonUefiStructure):
