@@ -437,16 +437,6 @@ class IVRS_TABLE(object):
 
         def Decode(self, header_byte_array: bytes) -> None:
             """Loads data into the object from the header_byte_array."""
-            (
-                self.Type,
-                self.Flags,
-                self.Length,
-                self.DeviceID,
-                self.AuxiliaryData,
-                self.Reserved,
-                self.IVMDStartAddress,
-                self.IVMDMemoryBlockLength,
-            ) = struct.unpack(IVRS_TABLE.IVMD_STRUCT.struct_format, header_byte_array)
             # IVMD is simple, the length is fixed, so assert if not
             if self.Length != len(header_byte_array):
                 raise Exception("Bad IVMD entry size %d, expecting %d" % (self.Length, len(header_byte_array)))
