@@ -283,7 +283,7 @@ class EfiSignatureDataEfiCertX509(CommonUefiStructure):
         return EfiSignatureDataEfiCertX509.STATIC_STRUCT_SIZE + self.signature_data_size
 
 
-class EfiSignatureDataEfiCertSha256(CommonUefiStructure):
+class EfiSignatureDataEfiCertSha256():
     """An object representing a EFI_SIGNATURE_DATA Structure for Sha256 Certs."""
 
     STATIC_STRUCT_SIZE = 16 + hashlib.sha256().digest_size  # has guid and array
