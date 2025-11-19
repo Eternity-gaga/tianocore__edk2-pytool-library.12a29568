@@ -122,7 +122,7 @@ class FmpCapsuleImageHeaderClass(object):
             raise ValueError
         if UpdateImageIndex < 1:
             raise ValueError
-        if UpdateImageSize + UpdateVendorCodeSize != len(Buffer[self._StructSize :]):
+        if UpdateVendorCodeSize + UpdateImageSize != len(Buffer[self._StructSize :]):
             raise ValueError
 
         self.Version = Version
@@ -131,7 +131,7 @@ class FmpCapsuleImageHeaderClass(object):
         self.UpdateImageSize = UpdateImageSize
         self.UpdateVendorCodeSize = UpdateVendorCodeSize
         self.UpdateHardwareInstance = UpdateHardwareInstance
-        self.Payload = Buffer[self._StructSize : self._StructSize + UpdateImageSize]
+        self.Payload = Buffer[self._StructSize : UpdateImageSize + self._StructSize]
         if len(self.Payload) > 0:
             self.FmpAuthHeader = FmpAuthHeaderClass()
             self.FmpAuthHeader.Decode(self.Payload)
