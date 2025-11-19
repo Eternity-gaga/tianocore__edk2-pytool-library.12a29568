@@ -180,28 +180,26 @@ class JunitTestReport(object):
     Top level object test reporting.
     """
 
-    def __init__(self) -> "JunitTestReport":
+    def __init__(self) ->'JunitTestReport':
         """Init an empty test report."""
         self.TestSuites = []
 
-    def create_new_testsuite(self, name: str, package: str) -> JunitReportTestSuite:
+    def create_new_testsuite(self, name: str, package: str
+        ) ->JunitReportTestSuite:
         """Create a new test suite.
 
         Returns:
             (JunitReportTestSuite): newly created testsuite
         """
-        id = len(self.TestSuites)
-        ts = JunitReportTestSuite(name, package, id)
-        self.TestSuites.append(ts)
-        return ts
+        suite = JunitReportTestSuite(name, package, len(self.TestSuites))
+        self.TestSuites.append(suite)
+        return suite
 
-    def Output(self, filepath: str) -> None:
+    def Output(self, filepath: str) ->None:
         """Write report to file."""
-        f = open(filepath, "w", encoding="utf-8")
-        f.write("")
-        f.write('<?xml version="1.0" encoding="UTF-8"?>')
-        f.write("<testsuites>")
-        for a in self.TestSuites:
-            a.Output(f)
-        f.write("</testsuites>")
-        f.close()
+        with open(filepath, 'w') as f:
+            f.write('<?xml version="1.0" encoding="UTF-8"?>\n')
+            f.write('<testsuites>\n')
+            for suite in self.TestSuites:
+                suite.Output(f)
+            f.write('</testsuites>\n')
