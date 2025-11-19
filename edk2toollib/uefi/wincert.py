@@ -334,14 +334,6 @@ class WinCertUefiGuid(object):
             raise ValueError("Invalid certificate type (EFI_CERT_TYPE_PKCS7_GUID)")
         self.Hdr_dwLength = self._StructSize + len(self.cert_data)
 
-        win_cert_header = struct.pack(
-            self._StructFormat,
-            self.Hdr_dwLength,
-            self.Hdr_wRevision,
-            self.Hdr_wCertificateType,
-            self.cert_type.bytes_le,
-        )
-
         return win_cert_header + self.cert_data
 
     def Decode(self, Buffer: BytesIO) -> bytes:
