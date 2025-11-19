@@ -1026,6 +1026,20 @@ class IVRS_TABLE(object):
     class DEVICE_TABLE_ENTRY_EX_RANGE_START(object):
         """Object representing a Device Table Entry EX_RANGE_START."""
 
+        def Encode(self) -> bytes:
+            r"""Serializes the object.
+
+            Returns:
+                (str): string representing packed data as bytes (i.e. b'\x01\x00\x03')
+            """
+            byte_str = struct.pack(
+                IVRS_TABLE.DEVICE_TABLE_ENTRY.struct_format, self.Type, self.DeviceID, self.DTESetting
+            )
+            # Two DTE setting, one for standard setting start, one for extended setting start
+            byte_str += struct.pack("=I", self.ExtendedDTESetting)
+            byte_str += struct.pack(IVRS_TABLE.DEVICE_TABLE_ENTRY.struct_format, 4, self.EndDeviceID, 0)
+            return byte_str
+
         def __init__(self, data: Optional[bytes] = None) -> "IVRS_TABLE.DEVICE_TABLE_ENTRY_EX_RANGE_START":
             """Inits an empty object."""
             self.Type = 0
@@ -1035,6 +1049,33 @@ class IVRS_TABLE(object):
             self.Length = 0
             if data is not None:
                 self.Decode(data)
+
+        def ToXmlElementTree(self) -> ET.Element:
+            """Transforms the object into an xml item and returns it."""
+            xml_item = ET.Element(self.TypeString.replace(" ", ""))
+            xml_item.set("Type", "0x%X" % self.Type)
+            xml_item.set("StartofRange", "0x%X" % self.DeviceID)
+            xml_item.set("EndofRange", "0x%X" % (self.EndDeviceID))
+            xml_item.set("DTESetting", "0x%X" % (self.DTESetting))
+            if (self.ExtendedDTESetting & 0x80000000) != 0:
+                xml_item.set("ExtendedDTESetting", "ATS requests blocked")
+            else:
+                xml_item.set("ExtendedDTESetting", "ATS allowed")
+            return xml_item
+
+        def DumpInfo(self) -> None:
+            """Prints internal information to the console."""
+            print("\t\t  {TypeString:s}".format(TypeString=self.TypeString))
+            print("\t\t--------------------------------------------------")
+            print("\t\tType                  : 0x{Type:02X}".format(Type=self.Type))
+            print("\t\tStart of Range        : 0x{DeviceID:04X}".format(DeviceID=self.DeviceID))
+            print("\t\tEnd of Range          : 0x{EndDeviceID:04X}".format(EndDeviceID=self.EndDeviceID))
+            print("\t\tDTE Setting           : 0x{DTESetting:02X}".format(DTESetting=self.DTESetting))
+            if (self.ExtendedDTESetting & 0x80000000) != 0:
+                ats_str = "ATS requests blocked"
+            else:
+                ats_str = "ATS allowed"
+            print("\t\tExtended DTE Setting  : {ExtendedDTESetting:s}".format(ExtendedDTESetting=ats_str))
 
         def Decode(self, header_byte_array: bytes) -> None:
             """Loads data into the object from the header_byte_array."""
@@ -1065,47 +1106,6 @@ class IVRS_TABLE(object):
                 print("Start of range does not follow end of range")
                 sys.exit(-1)
             self.Length += IVRS_TABLE.DEVICE_TABLE_ENTRY.struct_format_size
-
-        def Encode(self) -> bytes:
-            r"""Serializes the object.
-
-            Returns:
-                (str): string representing packed data as bytes (i.e. b'\x01\x00\x03')
-            """
-            byte_str = struct.pack(
-                IVRS_TABLE.DEVICE_TABLE_ENTRY.struct_format, self.Type, self.DeviceID, self.DTESetting
-            )
-            # Two DTE setting, one for standard setting start, one for extended setting start
-            byte_str += struct.pack("=I", self.ExtendedDTESetting)
-            byte_str += struct.pack(IVRS_TABLE.DEVICE_TABLE_ENTRY.struct_format, 4, self.EndDeviceID, 0)
-            return byte_str
-
-        def ToXmlElementTree(self) -> ET.Element:
-            """Transforms the object into an xml item and returns it."""
-            xml_item = ET.Element(self.TypeString.replace(" ", ""))
-            xml_item.set("Type", "0x%X" % self.Type)
-            xml_item.set("StartofRange", "0x%X" % self.DeviceID)
-            xml_item.set("EndofRange", "0x%X" % (self.EndDeviceID))
-            xml_item.set("DTESetting", "0x%X" % (self.DTESetting))
-            if (self.ExtendedDTESetting & 0x80000000) != 0:
-                xml_item.set("ExtendedDTESetting", "ATS requests blocked")
-            else:
-                xml_item.set("ExtendedDTESetting", "ATS allowed")
-            return xml_item
-
-        def DumpInfo(self) -> None:
-            """Prints internal information to the console."""
-            print("\t\t  {TypeString:s}".format(TypeString=self.TypeString))
-            print("\t\t--------------------------------------------------")
-            print("\t\tType                  : 0x{Type:02X}".format(Type=self.Type))
-            print("\t\tStart of Range        : 0x{DeviceID:04X}".format(DeviceID=self.DeviceID))
-            print("\t\tEnd of Range          : 0x{EndDeviceID:04X}".format(EndDeviceID=self.EndDeviceID))
-            print("\t\tDTE Setting           : 0x{DTESetting:02X}".format(DTESetting=self.DTESetting))
-            if (self.ExtendedDTESetting & 0x80000000) != 0:
-                ats_str = "ATS requests blocked"
-            else:
-                ats_str = "ATS allowed"
-            print("\t\tExtended DTE Setting  : {ExtendedDTESetting:s}".format(ExtendedDTESetting=ats_str))
 
     class DEVICE_TABLE_ENTRY_SPECIAL(object):
         """Object representing a Device Table Entry Special."""
