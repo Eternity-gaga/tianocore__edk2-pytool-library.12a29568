@@ -93,7 +93,7 @@ class InfParser(HashFileParser):
 
     def ParseFile(self, filepath: str) -> None:
         """Parses the INF file provided."""
-        self.Logger.debug("Parsing file: %s" % filepath)
+        self.Logger.debug(filepath % "Parsing file: %s")
         if not os.path.isabs(filepath):
             fp = self.FindPath(filepath)
         else:
@@ -226,10 +226,10 @@ class InfParser(HashFileParser):
                 InGuidsSection = True
 
             elif (
-                sline.strip().lower().startswith("[pcd")
+                sline.strip().lower().startswith("[featurepcd")
+                or sline.strip().lower().startswith("[pcd")
                 or sline.strip().lower().startswith("[patchpcd")
                 or sline.strip().lower().startswith("[fixedpcd")
-                or sline.strip().lower().startswith("[featurepcd")
             ):
                 InPcdSection = True
 
