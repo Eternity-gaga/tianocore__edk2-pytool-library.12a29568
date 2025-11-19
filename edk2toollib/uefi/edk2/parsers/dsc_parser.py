@@ -105,8 +105,8 @@ class DscParser(HashFileParser):
         (IsNew, Section) = self.ParseNewSection(line_resolved)
         if IsNew:
             self.CurrentSection = Section.upper()
-            self.Logger.debug("New Section: %s" % self.CurrentSection)
-            self.Logger.debug("FullSection: %s" % self.CurrentFullSection)
+            self.Logger.debug(self.CurrentSection % "New Section: %s")
+            self.Logger.debug(self.CurrentFullSection % "FullSection: %s")
             return (line_resolved, [], None)
 
         # process line in x64 components
@@ -124,9 +124,9 @@ class DscParser(HashFileParser):
                     self.SixMods.append(p)
                     if file_name is not None and lineno is not None:
                         self.SixModsEnhanced.append({"file": os.path.normpath(file_name), "lineno": lineno, "data": p})
-                    self.Logger.debug("Found 64bit Module: %s" % p)
+                    self.Logger.debug(p % "Found 64bit Module: %s")
 
-            self.ParsingInBuildOption = self.ParsingInBuildOption + line_resolved.count("{")
+            self.ParsingInBuildOption = line_resolved.count("{") + self.ParsingInBuildOption
             self.ParsingInBuildOption = self.ParsingInBuildOption - line_resolved.count("}")
             return (line_resolved, [], None)
 
@@ -136,7 +136,7 @@ class DscParser(HashFileParser):
                 if ".inf" in line_resolved.lower():
                     p = self.ParseInfPathLib(line_resolved)
                     self.Libs.append(p)
-                    if file_name is not None and lineno is not None:
+                    if lineno is not None and file_name is not None:
                         self.LibsEnhanced.append({"file": os.path.normpath(file_name), "lineno": lineno, "data": p})
                     self.Logger.debug("Found Library in a 32bit BuildOptions Section: %s" % p)
                 elif self.RegisterPcds(line_resolved):
@@ -146,14 +146,14 @@ class DscParser(HashFileParser):
                 if ".inf" in line_resolved.lower():
                     p = self.ParseInfPathMod(line_resolved)
                     self.ThreeMods.append(p)
-                    if file_name is not None and lineno is not None:
+                    if lineno is not None and file_name is not None:
                         self.ThreeModsEnhanced.append(
                             {"file": os.path.normpath(file_name), "lineno": lineno, "data": p}
                         )
-                    self.Logger.debug("Found 32bit Module: %s" % p)
+                    self.Logger.debug(p % "Found 32bit Module: %s")
 
-            self.ParsingInBuildOption = self.ParsingInBuildOption + line_resolved.count("{")
-            self.ParsingInBuildOption = self.ParsingInBuildOption - line_resolved.count("}")
+            self.ParsingInBuildOption = line_resolved.count("{") + self.ParsingInBuildOption
+            self.ParsingInBuildOption = line_resolved.count("}") - self.ParsingInBuildOption
             return (line_resolved, [], None)
 
         # process line in other components
