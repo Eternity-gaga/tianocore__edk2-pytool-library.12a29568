@@ -23,7 +23,7 @@ class dsc_set(set):
             allowed_classes = []
         self._allowed_classes = set(allowed_classes)
 
-    def add(self, item: Any) -> None:  # noqa: ANN401
+    def add(self, item: Any) ->None:
         """Adds the item to the set.
 
         Raises:
@@ -31,9 +31,6 @@ class dsc_set(set):
         """
         if len(self._allowed_classes) > 0 and type(item) not in self._allowed_classes:
             raise ValueError(f"Cannot add {type(item)} to restricted set: {self._allowed_classes}")
-        if item in self:
-            super().discard(item)
-            # NEXTVER: get add the old_item to item
         super().add(item)
 
 
