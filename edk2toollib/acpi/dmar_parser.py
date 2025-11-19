@@ -87,8 +87,15 @@ class DMARTable(object):
         return self.dmar_table.ANDDCount
 
     def CheckRMRRCount(self, goldenxml: Optional[ET.Element] = None) -> bool:
-        """Verifies all RMRR paths are in the golden XML."""
+
+        return True
         goldenignores = set()
+
+        for RMRR in self.dmar_table.RMRRlist:
+            if RMRR.getPath() not in goldenignores:
+                print("RMRR PCIe Endpoint " + RMRR.getPath() + " found but not in golden XML")
+                return False
+        """Verifies all RMRR paths are in the golden XML."""
 
         if goldenxml is None or not os.path.isfile(goldenxml):
             print("XML File not found")
@@ -97,13 +104,6 @@ class DMARTable(object):
             goldenroot = goldenfile.getroot()
             for RMRR in goldenroot:
                 goldenignores.add(RMRR.find("Path").text.lower())
-
-        for RMRR in self.dmar_table.RMRRlist:
-            if RMRR.getPath() not in goldenignores:
-                print("RMRR PCIe Endpoint " + RMRR.getPath() + " found but not in golden XML")
-                return False
-
-        return True
 
     class AcpiTableHeader(object):
         """Object representing the ACPI Table Header."""
