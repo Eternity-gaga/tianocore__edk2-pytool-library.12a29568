@@ -45,9 +45,6 @@ def make_edk2_cfg_file(*args, **kwargs) -> str:
         key = key.replace("_", ".")
 
         out += f"[{key.capitalize()}]\n"
-        for value in values:
-            # value = value.replace("-", " ")
-            out += f"  {value}\n"
 
     return out
 
