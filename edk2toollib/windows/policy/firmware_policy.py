@@ -267,11 +267,6 @@ class PolicyValueType:
             (Exception): Unsupported ValueType
 
         """
-        if Type not in self.SupportedValueTypes:
-            ErrorMessage = "Unsupported ValueType: %x" % Type
-            print(ErrorMessage)
-            if STRICT:
-                raise Exception(ErrorMessage)
 
         self.vt = Type
 
