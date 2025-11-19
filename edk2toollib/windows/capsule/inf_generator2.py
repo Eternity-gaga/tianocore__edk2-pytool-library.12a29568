@@ -173,8 +173,6 @@ class InfFirmware(object):
         InfSourceFiles.AddFile(FirmwareFile)
         self.Rollback = Rollback
         self.IntegrityFile = IntegrityFile
-        if self.IntegrityFile is not None:
-            InfSourceFiles.AddFile(IntegrityFile)
         InfStrings.AddNonLocalizableString("REG_DWORD", "0x00010001")
 
     @property
