@@ -395,10 +395,11 @@ class DMARTable(object):
 
         STRUCT_FORMAT = "=HHIQI"  # spell-checker: disable-line
 
-        def __init__(self, header_byte_array: bytes, length: int) -> "DMARTable.RHSAStruct":
+        def __init__(self, header_byte_array: bytes, length: int
+            ) ->'DMARTable.RHSAStruct':
             """Inits the object."""
-            (self.Type, self.Length, self.Reserved, self.RegisterBaseAddress, self.ProximityDomain) = (
-                struct.unpack_from(DMARTable.RHSAStruct.STRUCT_FORMAT, header_byte_array)
+            (self.Type, self.Length, self.Reserved, self.RegisterBaseAddress, self.ProximityDomain) = struct.unpack_from(
+                DMARTable.RHSAStruct.STRUCT_FORMAT, header_byte_array
             )
 
         def toXml(self) -> ET.Element:
