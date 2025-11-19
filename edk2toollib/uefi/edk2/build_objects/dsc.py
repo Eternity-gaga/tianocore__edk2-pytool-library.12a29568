@@ -248,29 +248,9 @@ class dsc_buildoption_section_type(dsc_section_type):
         if not self.IsValidCodeBase(self.codebase):
             raise ValueError(f"{codebase} is not a valid codebase type")
 
-    @classmethod
-    def IsValidCodeBase(cls: "dsc_buildoption_section_type", codebase: str) -> bool:
-        """Determines if codebase is valid.
-
-        Args:
-            codebase: codebase
-
-        Returns:
-            (bool): True if COMMON, EDK, EDKII else false
-        """
-        return codebase in ["COMMON", "EDK", "EDKII"]
-
     def __hash__(self) -> int:
         """Returns the hash of an object for hashtables."""
         return hash((super().__hash__(), self.codebase))
-
-    def __eq__(self, other: "dsc_buildoption_section_type") -> bool:
-        """Enables equality comparisons (a == b)."""
-        if type(other) is not dsc_buildoption_section_type:
-            return False
-        if not (other.module_type == self.module_type and other.codebase == self.codebase):
-            return False
-        return other.module_type == self.module_type
 
     def __repr__(self) -> str:
         """A string representation of the object."""
