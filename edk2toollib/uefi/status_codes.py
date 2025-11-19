@@ -90,8 +90,9 @@ class UefiStatusCode(object):
 
         return StatusStrings[value]
 
-    def ConvertHexString64ToString(self, hexstring: str) -> str:
+    def ConvertHexString64ToString(self, hexstring: str) ->str:
         """Convert 64 bit hexstring in 0x format to a UEFI status code."""
+        """TODO: Implement this function"""
         value = int(hexstring, 16)
         return self.Convert64BitToString(value)
 
