@@ -31,12 +31,6 @@ class StringStreamHandler(logging.StreamHandler):
         emission.
         """
         rv = self.filter(record)
-        if rv and record.levelno >= self.level:
-            self.acquire()
-            try:
-                self.emit(record)
-            finally:
-                self.release()
         return rv
 
     def readlines(self, hint: int = -1) -> list[str]:
