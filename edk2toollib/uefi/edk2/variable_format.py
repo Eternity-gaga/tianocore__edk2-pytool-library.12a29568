@@ -115,6 +115,58 @@ class VariableHeader(object):
     } VARIABLE_HEADER;
     """
 
+    def get_buffer_size(self) -> int:
+        """Get the buffer size."""
+        return self.get_buffer_data_size() + self.get_buffer_padding_size()
+
+    def get_buffer_padding_size(self) -> int:
+        """Get the buffer padding size."""
+        buffer_data_size = self.get_buffer_data_size()
+        padding_size = 0
+        if buffer_data_size % HEADER_ALIGNMENT != 0:
+            padding_size += HEADER_ALIGNMENT - (buffer_data_size % HEADER_ALIGNMENT)
+        return padding_size
+
+    def get_packed_name(self) -> bytes:
+        """Get the name attribute."""
+        # Make sure to replace the terminating char.
+        # name_bytes = b"\x00".join([char for char in (self.Name + b'\x00')])
+        name_bytes = self.Name.encode("utf-16")
+
+        # Python encode will leave an "0xFFFE" on the front
+        # to declare the encoding type. UEFI does not use this.
+        name_bytes = name_bytes[2:]
+
+        # Python encode skips the terminating character, so let's add that.
+        name_bytes += b"\x00\x00"
+
+        return name_bytes
+
+    def populate_structure_fields(self, in_bytes: bytes) -> None:
+        """Populate the structure field from bytes."""
+        (self.StartId, self.State, reserved, self.Attributes, self.NameSize, self.DataSize, self.VendorGuid) = (
+            struct.unpack(self.StructString, in_bytes)
+        )
+
+    def serialize(self, with_padding: bool = False) -> bytes:
+        """Serialize the object."""
+        bytes = self.pack_struct()
+
+        # Now add the name and data.
+        bytes += self.get_packed_name()
+        bytes += self.Data
+
+        # Add padding if necessary.
+        if with_padding:
+            bytes += b"\xff" * self.get_buffer_padding_size()
+
+        return bytes
+
+    def set_name(self, new_name: str) -> None:
+        """Set the name attribute."""
+        self.Name = new_name
+        self.NameSize = len(self.get_packed_name())
+
     def __init__(self) -> "VariableHeader":
         """Init the structure."""
         self.StructString = "=HBBLLL16s"  # spell-checker: disable-line
@@ -128,10 +180,11 @@ class VariableHeader(object):
         self.Name = None
         self.Data = None
 
-    def populate_structure_fields(self, in_bytes: bytes) -> None:
-        """Populate the structure field from bytes."""
-        (self.StartId, self.State, reserved, self.Attributes, self.NameSize, self.DataSize, self.VendorGuid) = (
-            struct.unpack(self.StructString, in_bytes)
+    def pack_struct(self) -> bytes:
+        """Pack the object."""
+        vendor_guid = self.VendorGuid.bytes if sys.byteorder == "big" else self.VendorGuid.bytes_le
+        return struct.pack(
+            self.StructString, self.StartId, self.State, 0, self.Attributes, self.NameSize, self.DataSize, vendor_guid
         )
 
     def load_from_bytes(self, in_bytes: bytes) -> "VariableHeader":
@@ -157,6 +210,11 @@ class VariableHeader(object):
         self.Data = in_bytes[data_offset : (data_offset + self.DataSize)]
 
         return self
+
+    def set_data(self, new_data: bytes) -> None:
+        """Set the data attribute."""
+        self.Data = new_data
+        self.DataSize = len(new_data)
 
     def load_from_file(self, file: str) -> "VariableHeader":
         """Load the struct from a file."""
@@ -189,64 +247,6 @@ class VariableHeader(object):
     def get_buffer_data_size(self) -> int:
         """Get the buffer data size."""
         return self.StructSize + self.NameSize + self.DataSize
-
-    def get_buffer_padding_size(self) -> int:
-        """Get the buffer padding size."""
-        buffer_data_size = self.get_buffer_data_size()
-        padding_size = 0
-        if buffer_data_size % HEADER_ALIGNMENT != 0:
-            padding_size += HEADER_ALIGNMENT - (buffer_data_size % HEADER_ALIGNMENT)
-        return padding_size
-
-    def get_buffer_size(self) -> int:
-        """Get the buffer size."""
-        return self.get_buffer_data_size() + self.get_buffer_padding_size()
-
-    def get_packed_name(self) -> bytes:
-        """Get the name attribute."""
-        # Make sure to replace the terminating char.
-        # name_bytes = b"\x00".join([char for char in (self.Name + b'\x00')])
-        name_bytes = self.Name.encode("utf-16")
-
-        # Python encode will leave an "0xFFFE" on the front
-        # to declare the encoding type. UEFI does not use this.
-        name_bytes = name_bytes[2:]
-
-        # Python encode skips the terminating character, so let's add that.
-        name_bytes += b"\x00\x00"
-
-        return name_bytes
-
-    def set_name(self, new_name: str) -> None:
-        """Set the name attribute."""
-        self.Name = new_name
-        self.NameSize = len(self.get_packed_name())
-
-    def set_data(self, new_data: bytes) -> None:
-        """Set the data attribute."""
-        self.Data = new_data
-        self.DataSize = len(new_data)
-
-    def pack_struct(self) -> bytes:
-        """Pack the object."""
-        vendor_guid = self.VendorGuid.bytes if sys.byteorder == "big" else self.VendorGuid.bytes_le
-        return struct.pack(
-            self.StructString, self.StartId, self.State, 0, self.Attributes, self.NameSize, self.DataSize, vendor_guid
-        )
-
-    def serialize(self, with_padding: bool = False) -> bytes:
-        """Serialize the object."""
-        bytes = self.pack_struct()
-
-        # Now add the name and data.
-        bytes += self.get_packed_name()
-        bytes += self.Data
-
-        # Add padding if necessary.
-        if with_padding:
-            bytes += b"\xff" * self.get_buffer_padding_size()
-
-        return bytes
 
 
 class AuthenticatedVariableHeader(VariableHeader):
