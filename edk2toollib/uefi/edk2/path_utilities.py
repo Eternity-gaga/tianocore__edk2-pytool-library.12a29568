@@ -220,8 +220,6 @@ class Edk2Path(object):
         """
         if relpath == (None,):
             return None
-
-        relpath = Path(*[part.replace("\\", "/") for part in relpath])
         abspath = self._workspace_path / relpath
         if abspath.exists():
             return str(abspath)
