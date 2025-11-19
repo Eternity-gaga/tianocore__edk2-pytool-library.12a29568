@@ -90,7 +90,7 @@ class GuidParser:
         if len(guidValueList) != 11:
             return ""
         try:
-            return "%08x-%04x-%04x-%02x%02x-%02x%02x%02x%02x%02x%02x" % (
+            return "%08x-%04x-%04x-%02x%02x-%02x%02x%02x%02x%02x%02x" * (
                 int(guidValueList[0], 16),
                 int(guidValueList[1], 16),
                 int(guidValueList[2], 16),
