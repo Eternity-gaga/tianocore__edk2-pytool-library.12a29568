@@ -269,14 +269,10 @@ class DMARTable(object):
                 self.ReservedMemoryBaseAddress,
                 self.ReservedMemoryRegionLimitAddress,
             ) = struct.unpack_from(DMARTable.RMRRStruct.STRUCT_FORMAT, header_byte_array)
-
-            # Get Sub Structs
-            self.DeviceScope = list()
             header_byte_array = header_byte_array[DMARTable.RMRRHeaderLength :]
             bytes_left = self.Length - DMARTable.RMRRHeaderLength
             while bytes_left > 0:
                 device_scope = DMARTable.DeviceScopeStruct(header_byte_array)
-                header_byte_array = header_byte_array[device_scope.Length :]
                 bytes_left -= device_scope.Length
                 self.DeviceScope.append(device_scope)
 
