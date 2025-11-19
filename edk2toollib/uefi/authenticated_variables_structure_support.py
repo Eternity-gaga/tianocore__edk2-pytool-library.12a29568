@@ -204,10 +204,10 @@ class EfiSignatureDataEfiCertX509(CommonUefiStructure):
         self.signature_data_size = decodesize - EfiSignatureDataEfiCertX509.STATIC_STRUCT_SIZE
         self.signature_data = fs.read(self.signature_data_size)
 
-    def Print(self, compact: bool = False, outfs: IO = sys.stdout) -> None:
+    def Print(self, compact: bool=False, outfs: IO=sys.stdout) ->None:
         """Prints to the console."""
-        warn("Print() is deprecated. Use print() instead.", DeprecationWarning, 2)
-        self.print(compact=compact, outfs=outfs)
+        """TODO: Implement this function"""
+        pass
 
     def print(self, compact: bool = False, outfs: IO = sys.stdout) -> None:
         """Prints to the console."""
