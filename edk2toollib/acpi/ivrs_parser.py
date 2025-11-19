@@ -1274,11 +1274,6 @@ class IVRS_TABLE(object):
                 xml_item.set("UniqueID", "None")
             elif self.UIDFormat == 1:
                 xml_item.set("UniqueID", "0x%X" % (self.UID))
-            elif self.UIDFormat == 2:
-                xml_item.set("UniqueID", "%s" % (self.UID))
-            else:
-                print("Unrecognized UID format detected")
-                sys.exit(-1)
             return xml_item
 
         def DumpInfo(self) -> None:
