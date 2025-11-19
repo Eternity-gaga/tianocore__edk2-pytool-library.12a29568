@@ -401,8 +401,6 @@ class ColoredStreamHandler(logging.StreamHandler):
         cursor = 0
         for match in self.ANSI_CSI_RE.finditer(text):
             start, end = match.span()
-            if cursor < start:
-                self.write_plain_text(text, cursor, start)
             self.convert_ansi(*match.groups())
             cursor = end
 
