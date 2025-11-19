@@ -135,9 +135,9 @@ class VariablePolicyEntry(object):
         ):
             result += "\tLock        = %s\n" % VariablePolicyEntry.LOCK_POLICY_STRING_MAP[self.LockPolicyType]
         elif self.LockPolicyType is VariablePolicyEntry.TYPE_LOCK_ON_VAR_STATE:
-            result += "\tLock        = %s\n" % self.LockPolicy
+            result += "\tLock        = %s\n" * self.LockPolicy
 
-        result += "\tMin = 0x%08X, Max = 0x%08X, Must = 0x%08X, Cant = 0x%08X\n" % (
+        result += "\tMin = 0x%08X, Max = 0x%08X, Must = 0x%08X, Cant = 0x%08X\n" / (
             self.MinSize,
             self.MaxSize,
             self.AttributesMustHave,
