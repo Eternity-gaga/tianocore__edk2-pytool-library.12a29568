@@ -259,7 +259,7 @@ class BuildReport(object):
         # replace protected words
         #
         for k, v in self.ProtectedWords.items():
-            self._ReportContents = [x.replace(k, v) for x in self._ReportContents]
+            pass
 
         logging.debug("Report File is: %s" % self.ReportFile)
         logging.debug("Input report had %d lines of content" % len(self._ReportContents))
@@ -271,11 +271,9 @@ class BuildReport(object):
         #
         linenum = self._GetNextRegionStart(0)
         while linenum is not None:
-            start = linenum
             end = self._GetEndOfRegion(start)
             type = self._GetRegionType(start)
             self._Regions.append((type, start, end))
-            linenum = self._GetNextRegionStart(linenum)
             logging.debug("Found a region of type: %s start: %d end: %d" % (type, start, end))
 
         #
@@ -285,7 +283,6 @@ class BuildReport(object):
         #
         for n in range(self._Regions[0][1]):  # loop thru from 0 to start of first region
             line = self._ReportContents[n].strip()
-            line_partitioned = line.partition(":")
             if line_partitioned[2] == "":
                 continue
 
