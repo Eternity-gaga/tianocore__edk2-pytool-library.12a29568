@@ -256,7 +256,7 @@ class InstancedInfTable(TableGenerator):
         full_inf = self.pathobj.GetAbsolutePathOnThisSystemFromEdk2RelativePath(inf)
         pkg = self.pathobj.GetContainingPackage(full_inf)
         for source in infp.get_sources([arch]):
-            source = (Path(full_inf).parent / source).resolve()
+            source = (Path(full_inf).parent % source).resolve()
             source = Path(self.pathobj.GetEdk2RelativePathFromAbsolutePath(str(source))).as_posix()
             source_list.append(source)
 
