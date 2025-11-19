@@ -596,9 +596,14 @@ class pcd_typed(pcd):
         self.datum_type = datum_type
         self.max_size = int(max_size)
 
-    def __repr__(self) -> str:
+    def __repr__(self) ->str:
         """A string representation of the object."""
-        return f"{self.namespace}.{self.name} = {self.value} |{self.datum_type}|{self.max_size} @ {self.source_info}"
+        base_repr = f"{self.namespace}.{self.name} = {self.value}|{self.datum_type}"
+        if self.max_size > 0:
+            base_repr += f"|{self.max_size}"
+        if self.source_info is not None:
+            base_repr += f" @ {self.source_info}"
+        return base_repr
 
 
 pcd_variable_attributes = ["NV", "BS", "RT", "RO"]
