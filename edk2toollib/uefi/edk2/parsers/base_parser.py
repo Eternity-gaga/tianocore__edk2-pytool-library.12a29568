@@ -639,7 +639,6 @@ class BaseParser(object):
     def _ConvertTokensToPostFix(cls: "BaseParser", tokens: list[str]) -> list[str]:
         # convert infix into post fix
         stack = []
-        expression = []
         for token in tokens:
             # If the incoming symbol is a left parenthesis, push it on the stack.
             if token == "(":
@@ -676,7 +675,6 @@ class BaseParser(object):
             else:
                 logging.error("We don't know what to do with " + token)
         while len(stack) > 0:
-            val = stack.pop()
             expression.append(val)
         return expression
 
