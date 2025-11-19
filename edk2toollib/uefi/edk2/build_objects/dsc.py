@@ -669,19 +669,10 @@ class build_option:
         EX: MSFT:*_*_*_CC_FLAGS = /D MDEPKG_NDEBUG
     """
 
-    # {FAMILY}:{TARGET}_{TAGNAME}_{ARCH}_{TOOLCODE}_{ATTRIBUTE}
-    def __init__(
-        self,
-        tool_code: str,
-        attribute: str,
-        data: str,
-        target: str = "*",
-        tagname: str = "*",
-        arch: str = "*",
-        family: Optional[str] = None,
-        replace: bool = False,
-        source_info: "source_info" = None,
-    ) -> "build_option":
+    def __init__(self, tool_code: str, attribute: str, data: str, target:
+        str='*', tagname: str='*', arch: str='*', family: Optional[str]=
+        None, replace: bool=False, source_info: 'source_info'=None
+        ) ->'build_option':
         """Inits a build_option object.
 
         Args:
@@ -703,45 +694,47 @@ class build_option:
             Typically, this field is used to help the build tools determine whether the line
             is used for Microsoft style Makefiles or the GNU style Makefile
         """
-        self.family = family
-        self.target = target
-        self.tagname = tagname
-        self.arch = arch
         self.tool_code = tool_code
         self.attribute = attribute
-        self.replace = replace
         self.data = data
+        self.target = target.upper() if target != '*' else target
+        self.tagname = tagname.upper() if tagname != '*' else tagname
+        self.arch = arch.upper() if arch != '*' else arch
+        self.family = family.upper() if family is not None else None
+        self.replace = replace
         self.source_info = source_info
 
-    def __eq__(self, other: "build_option") -> bool:
+    def __eq__(self, other: 'build_option') ->bool:
         """Enables equality comparisons (a == b)."""
         if type(other) is not build_option:
             return False
-        if self.family != other.family:
-            return False
-        if self.target != other.target:
-            return False
-        if self.tagname != other.tagname:
-            return False
-        if self.arch != other.arch:
-            return False
-        if self.tool_code != other.tool_code:
-            return False
-        if self.attribute != other.attribute:
-            return False
-        return True
+        return (self.tool_code == other.tool_code and
+                self.attribute == other.attribute and
+                self.target == other.target and
+                self.tagname == other.tagname and
+                self.arch == other.arch and
+                self.family == other.family)
 
-    def __hash__(self) -> int:
+    def __hash__(self) ->int:
         """Returns the hash of an object for hashtables."""
-        return hash(self.__repr__(False))
+        return hash((self.tool_code, self.attribute, self.target, 
+                    self.tagname, self.arch, self.family))
 
-    def __repr__(self, include_data: bool = True) -> str:
+    def __repr__(self, include_data: bool=True) ->str:
         """A string representation of the object."""
-        rep = "" if self.family is None else f"{self.family}:"
-        rep += "_".join((self.target, self.tagname, self.arch, self.tool_code, self.attribute))
+        family_part = f"{self.family}:" if self.family is not None else ""
+        target_part = self.target if self.target != '*' else '*'
+        tagname_part = self.tagname if self.tagname != '*' else '*'
+        arch_part = self.arch if self.arch != '*' else '*'
+        
+        base_str = (f"{family_part}{target_part}_"
+                   f"{tagname_part}_"
+                   f"{arch_part}_"
+                   f"{self.tool_code}.{self.attribute}")
+        
         if include_data:
-            rep += f"= {self.data}"
-        return rep
+            return f"{base_str} = {self.data}"
+        return base_str
 
 
 class default_store:
